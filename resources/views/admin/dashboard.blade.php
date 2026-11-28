@@ -77,7 +77,7 @@
                 </div>
                 <div>
                     <div class="text-2xl font-black text-slate-900 dark:text-white">{{ $totalBookings }}</div>
-                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ $paidBookings }} Lunas · {{ $pendingBookings }} Pending</div>
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ $mvPaidBookings ?? $paidBookings }} Lunas (MV) · {{ $pendingBookings }} Pending</div>
                 </div>
             </div>
 
@@ -86,8 +86,8 @@
                     <i class="fa-solid fa-money-bill-wave"></i>
                 </div>
                 <div>
-                    <div class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</div>
-                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Pendapatan</div>
+                    <div class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">Rp {{ number_format($mvTotalRevenue ?? $totalRevenue, 0, ',', '.') }}</div>
+                    <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pendapatan MV Bulanan</div>
                 </div>
             </div>
 
@@ -101,6 +101,67 @@
                 </div>
             </div>
         </div>
+
+        <!-- Ringkasan MV & View Detail (MSBD) -->
+        @if(isset($monthlyReport) && $monthlyReport->isNotEmpty())
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Pendapatan Bulanan (<code>mv_pendapatan_bulanan</code>)</h3>
+                    <span class="text-[10px] text-slate-400">Refresh: {{ $mvLastRefreshed ?? '-' }}</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[10px]">
+                                <th class="py-2 pr-3">Bulan</th>
+                                <th class="py-2 pr-3 text-right">Booking Lunas</th>
+                                <th class="py-2 text-right">Pendapatan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            @foreach($monthlyReport as $row)
+                            <tr>
+                                <td class="py-2 pr-3 font-mono font-bold">{{ $row->bulan }}</td>
+                                <td class="py-2 pr-3 text-right">{{ $row->jumlah_booking }}</td>
+                                <td class="py-2 text-right font-bold text-indigo-600 dark:text-indigo-400">Rp {{ number_format($row->pendapatan, 0, ',', '.') }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Detail Transaksi Terbaru (<code>v_booking_detail</code>)</h3>
+                    <span class="text-[10px] text-slate-400">{{ ($bookingDetails ?? collect())->count() }} baris</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-500 uppercase text-[10px]">
+                                <th class="py-2 pr-3">Kode</th>
+                                <th class="py-2 pr-3">Pemesan</th>
+                                <th class="py-2 pr-3">Metode</th>
+                                <th class="py-2 text-right">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+                            @foreach(($bookingDetails ?? collect())->take(6) as $det)
+                            <tr>
+                                <td class="py-2 pr-3 font-mono font-bold">{{ $det->booking_code }}</td>
+                                <td class="py-2 pr-3 truncate max-w-[140px]">{{ $det->pemesan ?? '-' }}</td>
+                                <td class="py-2 pr-3 uppercase font-mono">{{ $det->method ?? $det->payment_status }}</td>
+                                <td class="py-2 text-right font-bold">Rp {{ number_format($det->total_price, 0, ',', '.') }}</td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        @endif
 
         <!-- Navigation Tabs -->
         <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto pb-1 text-xs">

@@ -15,7 +15,7 @@ class MsbdDb
     public function ownBookings(int $userId)
     {
         DB::statement('REPLACE INTO app_session_user(conn_id,user_id) VALUES (CONNECTION_ID(), ?)', [$userId]);
-        return DB::table('v_booking_own')->get();
+        return DB::table('v_booking_own')->orderByDesc('id')->get();
     }
     public function report()
     {

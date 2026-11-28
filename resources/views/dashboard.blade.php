@@ -157,21 +157,26 @@
                                     </div>
 
                                     <!-- Details row -->
+                                    @php
+                                        $ktpPlain = $item->no_ktp ?? '';
+                                        try { $ktpPlain = \Illuminate\Support\Facades\Crypt::decryptString($ktpPlain); } catch (\Throwable $e) {}
+                                        $ktpMask = strlen($ktpPlain) >= 10 ? substr($ktpPlain, 0, 6) . '******' . substr($ktpPlain, -4) : ($ktpPlain ?: 'Terdaftar');
+                                    @endphp
                                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 text-xs">
                                         <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                                             <span class="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">Check-in (14.00)</span>
-                                            <span class="font-bold text-slate-800 dark:text-white">{{ $item->checkin_date ? $item->checkin_date->format('d M Y') : '-' }}</span>
+                                            <span class="font-bold text-slate-800 dark:text-white">{{ $item->checkin_date ? \Carbon\Carbon::parse($item->checkin_date)->format('d M Y') : '-' }}</span>
                                             <span class="text-[10px] text-indigo-600 dark:text-indigo-400 block font-semibold">{{ $item->checkin_time ?? '14:00 WIB' }}</span>
                                         </div>
                                         <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                                             <span class="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">Check-out (12.00)</span>
-                                            <span class="font-bold text-slate-800 dark:text-white">{{ $item->checkout_date ? $item->checkout_date->format('d M Y') : '-' }}</span>
+                                            <span class="font-bold text-slate-800 dark:text-white">{{ $item->checkout_date ? \Carbon\Carbon::parse($item->checkout_date)->format('d M Y') : '-' }}</span>
                                             <span class="text-[10px] text-purple-600 dark:text-purple-400 block font-semibold">{{ $item->checkout_time ?? '12:00 WIB' }}</span>
                                         </div>
                                         <div class="bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700">
                                             <span class="text-slate-400 dark:text-slate-400 block text-[10px] uppercase font-bold">NIK KTP Pemesan</span>
                                             <span class="font-mono font-bold text-slate-800 dark:text-white text-[11px]">
-                                                {{ strlen($item->no_ktp ?? '') >= 10 ? substr($item->no_ktp, 0, 6) . '******' . substr($item->no_ktp, -4) : ($item->no_ktp ?? 'Terdaftar') }}
+                                                {{ $ktpMask }}
                                             </span>
                                             <span class="text-[10px] text-emerald-600 dark:text-emerald-400 block font-semibold">Terverifikasi</span>
                                         </div>
@@ -307,7 +312,7 @@
                         </div>
                         <div class="flex justify-between py-2 border-b border-slate-100 dark:border-slate-700">
                             <span class="text-slate-400">Penyimpanan Riwayat</span>
-                            <span class="font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">Database SQLite</span>
+                            <span class="font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded">MariaDB 11.8 (v_booking_own)</span>
                         </div>
                         <div class="flex justify-between py-2">
                             <span class="text-slate-400">Terdaftar Pada</span>

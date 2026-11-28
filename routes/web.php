@@ -82,8 +82,8 @@ Route::post('/payment', [PaymentController::class, 'process'])->name('payment.pr
 Route::get('/payment/success', [PaymentController::class, 'success'])->name('payment.success');
 
 // User Dashboard & Profile (Laravel Breeze)
-Route::get('/dashboard', function () {
-    $bookings = auth()->check() ? auth()->user()->bookings : collect();
+Route::get('/dashboard', function (\App\Services\MsbdDb $msbd) {
+    $bookings = auth()->check() ? $msbd->ownBookings((int) auth()->id()) : collect();
     return view('dashboard', compact('bookings'));
 })->middleware(['auth', 'verified'])->name('dashboard');
 

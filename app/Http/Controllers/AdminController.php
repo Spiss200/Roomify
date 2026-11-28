@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\MsbdDb;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
 class AdminController extends Controller
 {
+    public function __construct(protected MsbdDb $msbd) {}
     /**
      * Ensure only admin users can access this controller.
      */
@@ -29,11 +31,16 @@ class AdminController extends Controller
 
         $tab = $request->query('tab', 'overview');
 
-        // Statistics
+        // Statistics (dari MV & ringkasan transaksi)
         $totalUsers = User::count();
         $totalBookings = Booking::count();
-        $totalRevenue = Booking::where('payment_status', 'paid')->sum('total_price');
-        $paidBookings = Booking::where('payment_status', 'paid')->count();
+        $monthlyReport = $this->msbd->report();
+        $bookingDetails = $this->msbd->detail();
+        $mvPaidBookings = (int) $monthlyReport->sum('jumlah_booking');
+        $mvTotalRevenue = (int) $monthlyReport->sum('pendapatan');
+        $mvLastRefreshed = $monthlyReport->max('refreshed_at');
+        $totalRevenue = $mvTotalRevenue;
+        $paidBookings = $mvPaidBookings;
         $pendingBookings = Booking::where('payment_status', 'pending')->count();
 
         // Users with their booking destinations
@@ -71,6 +78,11 @@ class AdminController extends Controller
             'totalRevenue',
             'paidBookings',
             'pendingBookings',
+            'monthlyReport',
+            'bookingDetails',
+            'mvPaidBookings',
+            'mvTotalRevenue',
+            'mvLastRefreshed',
             'users',
             'bookings',
             'hotelsList'
