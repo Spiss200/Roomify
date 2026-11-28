@@ -2,8 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
 use App\Services\FusekiClient;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
@@ -105,14 +110,57 @@ class BookingController extends Controller
         $checkin  = \Carbon\Carbon::parse($validated['checkin']);
         $checkout = \Carbon\Carbon::parse($validated['checkout']);
         $nights   = max(1, $checkin->diffInDays($checkout));
+        $roomPrice = (int) $validated['room_price'];
+        $subtotal  = $roomPrice * $nights;
         $bookingCode = 'RMF-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
 
+        try {
+            $bookingModel = DB::transaction(function () use ($validated, $bookingCode, $roomPrice, $nights, $subtotal) {
+                $created = Booking::create([
+                    'booking_code'     => $bookingCode,
+                    'user_id'          => Auth::id(),
+                    'hotel_id'         => $validated['hotel_id'],
+                    'hotel_name'       => $validated['hotel_name'],
+                    'hotel_foto'       => $validated['hotel_foto'] ?? null,
+                    'room_type'        => $validated['room_type'],
+                    'room_price'       => $roomPrice,
+                    'checkin_date'     => $validated['checkin'],
+                    'checkin_time'     => '14:00 WIB',
+                    'checkout_date'    => $validated['checkout'],
+                    'checkout_time'    => '12:00 WIB',
+                    'nights'           => $nights,
+                    'guests'           => (int) $validated['guests'],
+                    'guest_name'       => $validated['name'],
+                    'guest_email'      => $validated['email'],
+                    'guest_phone'      => $validated['phone'],
+                    'no_ktp'           => $validated['no_ktp'],
+                    'special_requests' => $validated['special_requests'] ?? null,
+                    'subtotal'         => $subtotal,
+                    'tax'              => 0,
+                    'total_price'      => 0,
+                    'payment_method'   => 'pending',
+                    'payment_status'   => 'pending',
+                ]);
+
+                return $created->refresh();
+            });
+        } catch (QueryException $e) {
+            if ($e->getCode() === '45000' || str_contains($e->getMessage(), '45000') || str_contains($e->getMessage(), 'Kamar penuh')) {
+                throw ValidationException::withMessages([
+                    'room_type' => 'Kamar penuh pada rentang tanggal tersebut. Silakan pilih tipe kamar atau tanggal lain.',
+                ]);
+            }
+            throw $e;
+        }
+
         session(['booking' => array_merge($validated, [
-            'booking_code'  => $bookingCode,
-            'checkin_time'  => '14:00 WIB',
-            'checkout_time' => '12:00 WIB',
+            'booking_id'    => $bookingModel->id,
+            'booking_code'  => $bookingModel->booking_code,
+            'checkin_time'  => $bookingModel->checkin_time,
+            'checkout_time' => $bookingModel->checkout_time,
             'nights'        => $nights,
-            'subtotal'      => (int) $validated['room_price'] * $nights,
+            'subtotal'      => $subtotal,
+            'total_price'   => (int) $bookingModel->total_price,
         ])]);
 
         return redirect()->route('payment.show');
