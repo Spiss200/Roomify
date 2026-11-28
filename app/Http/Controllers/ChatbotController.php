@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -845,7 +846,8 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
 
         $userBookings = [];
         if (Auth::check()) {
-            $bookings = Booking::where('user_id', Auth::id())
+            $bookings = DB::table('v_booking_public')
+                ->where('user_id', Auth::id())
                 ->orderByDesc('id')
                 ->take(3)
                 ->get();
@@ -1449,7 +1451,7 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
      */
     protected function lookupBookingByCode(string $code): JsonResponse
     {
-        $booking = Booking::where('booking_code', $code)->first();
+        $booking = DB::table('v_booking_public')->where('booking_code', $code)->first();
 
         if (! $booking) {
             return response()->json([
@@ -1468,12 +1470,12 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             default => ucfirst((string) ($booking->payment_status ?? 'Pending')),
         };
 
-        $ktpMasked = $booking->no_ktp ? substr($booking->no_ktp, 0, 6).'******'.substr($booking->no_ktp, -4) : 'Sudah terverifikasi';
+        $ktpMasked = 'Terenkripsi & Terlindungi (lihat di Dashboard)';
         $totalPrice = 'Rp '.number_format((int) ($booking->total_price ?? 0), 0, ',', '.');
         $checkinTime = $booking->checkin_time ?? '14:00 WIB';
         $checkoutTime = $booking->checkout_time ?? '12:00 WIB';
-        $checkinDate = $booking->checkin_date?->format('Y-m-d') ?? (string) $booking->checkin_date;
-        $checkoutDate = $booking->checkout_date?->format('Y-m-d') ?? (string) $booking->checkout_date;
+        $checkinDate = $booking->checkin_date ? \Carbon\Carbon::parse($booking->checkin_date)->format('Y-m-d') : '-';
+        $checkoutDate = $booking->checkout_date ? \Carbon\Carbon::parse($booking->checkout_date)->format('Y-m-d') : '-';
         $roomsCount = (int) ($booking->rooms_count ?? 1);
         $guestsCount = (int) ($booking->guests ?? $booking->guests_count ?? 1);
 
@@ -1518,7 +1520,8 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
         }
 
         $user = Auth::user();
-        $bookings = Booking::where('user_id', $user->id)
+        $bookings = DB::table('v_booking_public')
+            ->where('user_id', $user->id)
             ->orderBy('id', 'desc')
             ->take(3)
             ->get();
@@ -1542,7 +1545,7 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             $num = $idx + 1;
             $statusBadge = ($b->payment_status === 'paid') ? '✅ Lunas' : '⏳ '.ucfirst((string) $b->payment_status);
             $price = 'Rp '.number_format((int) $b->total_price, 0, ',', '.');
-            $checkinDate = $b->checkin_date?->format('Y-m-d') ?? (string) $b->checkin_date;
+            $checkinDate = $b->checkin_date ? \Carbon\Carbon::parse($b->checkin_date)->format('Y-m-d') : '-';
             $listText .= "{$num}. **{$b->hotel_name}** (`{$b->booking_code}`)\n"
                 ."   • Check-In: {$checkinDate} (14:00 WIB)\n"
                 ."   • Status: {$statusBadge} · Total: {$price}\n\n";

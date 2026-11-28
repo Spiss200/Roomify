@@ -59,7 +59,7 @@ class AdminController extends Controller
                 $sub->where('booking_code', 'like', "%{$q}%")
                     ->orWhere('guest_name', 'like', "%{$q}%")
                     ->orWhere('hotel_name', 'like', "%{$q}%")
-                    ->orWhere('no_ktp', 'like', "%{$q}%");
+                    ->orWhere('guest_email', 'like', "%{$q}%");
             });
         }
         $bookings = $bookingsQuery->paginate(15, ['*'], 'bookings_page');

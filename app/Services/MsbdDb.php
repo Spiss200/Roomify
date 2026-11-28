@@ -25,4 +25,12 @@ class MsbdDb
     {
         return DB::table('v_booking_detail')->orderByDesc('id')->get();
     }
+    public function publicBookingByCode(string $code)
+    {
+        return DB::table('v_booking_public')->where('booking_code', $code)->first();
+    }
+    public function publicBookingsByUser(int $userId, int $limit = 3)
+    {
+        return DB::table('v_booking_public')->where('user_id', $userId)->orderByDesc('id')->take($limit)->get();
+    }
 }
