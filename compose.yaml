@@ -1,24 +1,22 @@
 services:
-  postgres:
-    image: postgres:16
-    container_name: roomify-postgres
+  mariadb:
+    image: mariadb:11.4
+    container_name: roomify-mariadb
     restart: unless-stopped
     environment:
-      POSTGRES_DB: roomify
-      POSTGRES_USER: roomify
-      POSTGRES_PASSWORD: roomify_secret
+      MARIADB_DATABASE: roomify
+      MARIADB_USER: roomify
+      MARIADB_PASSWORD: roomify_secret
+      MARIADB_ROOT_PASSWORD: root_secret
     ports:
-      # Pakai port host 5433 agar tidak bentrok dengan compose praktikum msbd-2026 (port 5432)
-      - "5433:5432"
+      - "3306:3306"
     volumes:
-      - roomify_pgdata:/var/lib/postgresql/data
+      - roomify_mydata:/var/lib/mysql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U roomify -d roomify"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 10
-      start_period: 5s
-
 volumes:
-  roomify_pgdata:
-    name: roomify_pgdata
+  roomify_mydata:
+    name: roomify_mydata
