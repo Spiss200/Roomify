@@ -1,0 +1,121 @@
+// Roomify × MSBD — Entity Relationship Diagram (DBML) [M02]
+// Target Engine: MariaDB 11.8 native (database: roomify)
+
+Project Roomify_MSBD {
+  database_type: 'MariaDB'
+  Note: 'Skema transaksional Roomify (OLTP + analitik MV + audit terpartisi). Katalog hotel/landmark berada di Fuseki RDF.'
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  email_verified_at timestamp [null]
+  password varchar(255) [not null]
+  is_admin tinyint(1) [not null, default: 0]
+  remember_token varchar(100) [null]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+Table bookings {
+  id bigint [pk, increment]
+  booking_code varchar(255) [not null, unique]
+  user_id bigint [null, ref: > users.id, note: 'ON DELETE SET NULL']
+  hotel_id varchar(255) [not null, note: 'Referensi eksternal ke URI roomify:hotel-xxx di Fuseki']
+  hotel_name varchar(255) [not null]
+  hotel_foto varchar(255) [null]
+  room_type varchar(255) [not null]
+  room_price int [not null]
+  checkin_date date [not null]
+  checkin_time varchar(255) [not null, default: '14:00 WIB']
+  checkout_date date [not null]
+  checkout_time varchar(255) [not null, default: '12:00 WIB']
+  nights int [not null, default: 1]
+  guests int [not null, default: 1]
+  guest_name varchar(255) [not null]
+  guest_email varchar(255) [not null]
+  guest_phone varchar(255) [not null]
+  no_ktp varchar(255) [not null, note: 'Ciphertext Laravel encrypted cast']
+  special_requests text [null]
+  subtotal int [not null]
+  tax int [not null]
+  total_price int [not null, note: 'Dihitung trg_bookings_total -> fn_hitung_total']
+  payment_method varchar(255) [null]
+  payment_status varchar(255) [not null, default: 'paid']
+  created_at timestamp [null]
+  updated_at timestamp [null]
+
+  indexes {
+    (user_id, created_at) [name: 'idx_bookings_user_created']
+    (hotel_id, checkin_date, checkout_date) [name: 'idx_bookings_hotel_dates']
+  }
+}
+
+Table payments {
+  id bigint [pk, increment]
+  booking_id bigint [not null, ref: > bookings.id, note: 'ON DELETE CASCADE']
+  method varchar(30) [not null, default: 'pending']
+  amount int [not null, note: 'CHECK (amount > 0)']
+  status varchar(20) [not null, default: 'pending', note: 'CHECK status IN (pending,success,failed,expired)']
+  reference varchar(64) [null, note: 'INV-<seq_invoice> atau REF-...']
+  paid_at datetime [null]
+  created_at datetime [null]
+  updated_at datetime [null]
+
+  indexes {
+    status [name: 'idx_payments_status']
+  }
+}
+
+Table room_inventory {
+  id bigint [pk, increment]
+  hotel_id varchar(80) [not null]
+  room_type varchar(80) [not null]
+  allotment int [not null, default: 5, note: 'CHECK (allotment >= 0)']
+
+  indexes {
+    (hotel_id, room_type) [unique, name: 'uq_inv']
+  }
+}
+
+Table audit_log {
+  id bigint [increment]
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  table_name varchar(40) [not null]
+  row_id bigint [not null, note: 'Logis merujuk bookings.id atau payments.id']
+  action varchar(10) [not null]
+  old_data json [null]
+  new_data json [null]
+  db_user varchar(80) [not null]
+
+  indexes {
+    (id, created_at) [pk]
+  }
+  Note: 'Partisi RANGE (TO_DAYS(created_at)): p202611, p202612, pmax'
+}
+
+Table mv_pendapatan_bulanan {
+  bulan date [pk]
+  jumlah_booking int [not null]
+  pendapatan bigint [not null]
+  refreshed_at datetime [not null]
+  Note: 'Diperbarui tiap 5 menit oleh EVENT evt_refresh_mv'
+}
+
+Table app_session_user {
+  conn_id bigint [pk, note: 'MariaDB CONNECTION_ID()']
+  user_id bigint [not null, ref: > users.id]
+  set_at datetime [not null, default: `CURRENT_TIMESTAMP`]
+  Note: 'Tabel konteks RLS-emulasi untuk view v_booking_own; dibersihkan evt_purge_session'
+}
+
+Table reviews {
+  id bigint [pk, increment]
+  created_at timestamp [null]
+  updated_at timestamp [null]
+}
+
+// Relasi logis tambahan (dipertahankan sebagai catatan lintas tabel/trigger)
+Ref: bookings.(hotel_id, room_type) > room_inventory.(hotel_id, room_type)
+Ref: audit_log.row_id > bookings.id
