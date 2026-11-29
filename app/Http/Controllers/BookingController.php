@@ -175,4 +175,47 @@ class BookingController extends Controller
 
         return view('payment.success', compact('booking', 'invoice'));
     }
+
+    /**
+     * Endpoint daftar booking + payments untuk demonstrasi N+1 (lazy vs eager), tanpa kolom sensitif no_ktp.
+     */
+    public function listWithPayments(Request $request)
+    {
+        $mode = $request->query('mode', 'eager');
+        $limit = max(1, min(50, (int) $request->query('limit', 25)));
+        $cols = ['id', 'booking_code', 'hotel_id', 'hotel_name', 'room_type', 'price_per_night', 'total_price', 'payment_status'];
+
+        if ($mode === 'lazy') {
+            $bookings = Booking::select($cols)->orderBy('id')->limit($limit)->get();
+            $data = $bookings->map(function (Booking $b) {
+                $payments = $b->payments; // memicu N+1 query per baris
+                return [
+                    'id' => $b->id,
+                    'booking_code' => $b->booking_code,
+                    'hotel_name' => $b->hotel_name,
+                    'total_price' => $b->total_price,
+                    'payment_status' => $b->payment_status,
+                    'payments_count' => $payments->count(),
+                ];
+            });
+        } else {
+            $bookings = Booking::select($cols)->with('payments:id,booking_id,method,amount,status,reference')->orderBy('id')->limit($limit)->get();
+            $data = $bookings->map(function (Booking $b) {
+                return [
+                    'id' => $b->id,
+                    'booking_code' => $b->booking_code,
+                    'hotel_name' => $b->hotel_name,
+                    'total_price' => $b->total_price,
+                    'payment_status' => $b->payment_status,
+                    'payments_count' => $b->payments->count(),
+                ];
+            });
+        }
+
+        return response()->json([
+            'mode' => $mode,
+            'count' => $data->count(),
+            'items' => $data,
+        ]);
+    }
 }

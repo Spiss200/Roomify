@@ -75,6 +75,7 @@ Route::get('/api/landmark-eksternal/{id}', [LandmarkEksternalController::class, 
 Route::get('/hotel/{id}/book', [BookingController::class, 'showForm'])->name('booking.form');
 Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
 Route::post('/hotel/{id}/book', [BookingController::class, 'store']);
+Route::get('/api/msbd/bookings-payments', [BookingController::class, 'listWithPayments'])->name('api.msbd.bookings-payments');
 
 // Payment Flow
 Route::get('/payment', [PaymentController::class, 'show'])->name('payment.show');
