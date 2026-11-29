@@ -1,0 +1,22 @@
+=== TRANSAKSI EKSEKUSI SPARQL ROOMIFY ===
+Endpoint: http://localhost:3030/Roomify
+Dataset: 209 hotel, 25 landmark, ~12.154 triple
+
+--- Q1: Hotel murah (<500rb) rating >4.0 --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- Q2: Hotel di jalan Yamin (CONTAINS) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- Q3: Kamar Grand Sakura Hotel (JOIN hasRoom) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- Q4: Statistik fasilitas (COUNT + GROUP BY) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- Q5: Hotel + landmark terdekat (nearLandmark) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- G6: ASK -> true (ada hotel bintang >=4) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- G7: ASK -> false (tidak ada hotel <50rb) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- G8: OPTIONAL (hotel tanpa harga = Dhaksina) --- ERROR: Expecting value: line 1 column 1 (char 0)
+
+--- G9: Provenance (GROUP BY sumber) --- ERROR: Expecting value: line 1 column 1 (char 0)
+

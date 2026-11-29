@@ -45,3 +45,9 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+## Frontend quality gate — Modern Web Guidance
+Before creating/modifying any HTML/Blade/CSS/JS/TS in this repo, load the
+modern-web-guidance skill and query its CLI for the relevant guide; apply
+baseline-compatible, accessible, performant patterns (keyboard focus & inert,
+prefers-reduced-motion, labelled forms, semantic landmarks, no layout shift).
+After changes, run the MWG legacy scan on touched files and fix issues before committing.
