@@ -1,0 +1,10 @@
+# Konfigurasi MariaDB 11.8 untuk Roomify MSBD (binlog aktif untuk PITR & replikasi + event scheduler + slow query log)
+[mariadb]
+event_scheduler=ON
+slow_query_log=ON
+long_query_time=1
+server-id=1
+log_bin=mariadb-bin
+binlog_format=ROW
+expire_logs_days=7
+log_bin_trust_function_creators=ON
