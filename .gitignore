@@ -38,3 +38,4 @@ database/database.sqlite
 /storage/msbd/
 /docs/msbd/backup/*_drill_*.sql
 *.zip
+*.sql.gz
