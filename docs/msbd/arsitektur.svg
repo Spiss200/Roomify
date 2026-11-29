@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect width="960" height="540" fill="#f8fafc"/>
+  <text x="480" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">Arsitektur Polyglot &amp; Taksonomi Beban Kerja — Roomify x MSBD</text>
+
+  <!-- App Layer -->
+  <rect x="60" y="64" width="840" height="84" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="480" y="90" text-anchor="middle" font-size="15" font-weight="bold" fill="#0369a1">Aplikasi Web Laravel 13 (Runtime DB User: roomify_app - Least Privilege)</text>
+  <text x="480" y="114" text-anchor="middle" font-size="12" fill="#0c4a6e">BookingController | PaymentController (MsbdDb::pay) | AdminController (MV + Detail) | ChatbotController (v_booking_public) | HotelController</text>
+  <text x="480" y="134" text-anchor="middle" font-size="11" fill="#334155">Enkripsi Aplikasi: no_ktp (AES-256-CBC) | Query Parameter Binding | DB::transaction + SAVEPOINT</text>
+
+  <!-- Arrows -->
+  <line x1="210" y1="148" x2="210" y2="195" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="210,200 205,190 215,190" fill="#0f172a"/>
+  <line x1="480" y1="148" x2="480" y2="195" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="480,200 475,190 485,190" fill="#0f172a"/>
+  <line x1="770" y1="148" x2="770" y2="195" stroke="#0f172a" stroke-width="2"/>
+  <polygon points="770,200 765,190 775,190" fill="#0f172a"/>
+
+  <!-- OLTP Box -->
+  <rect x="40" y="202" width="320" height="230" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="200" y="228" text-anchor="middle" font-size="14" font-weight="bold" fill="#15803d">1. Beban Kerja OLTP (MariaDB :3306)</text>
+  <text x="200" y="248" text-anchor="middle" font-size="11" fill="#166534">Primary Read/Write | CP (Consistency + Partition)</text>
+  <text x="58" y="274" font-size="11" fill="#1e293b">• Tabel Inti: users, bookings (559), payments (509),</text>
+  <text x="68" y="290" font-size="11" fill="#1e293b">reviews (555), room_inventory, app_session_user</text>
+  <text x="58" y="312" font-size="11" fill="#1e293b">• Kontrol Integritas DB: 6 Trigger (overbook, total,</text>
+  <text x="68" y="328" font-size="11" fill="#1e293b">auto_payment, audit), sp_proses_pembayaran</text>
+  <text x="58" y="350" font-size="11" fill="#1e293b">• View Keamanan: v_booking_own, v_booking_public</text>
+  <text x="58" y="372" font-size="11" fill="#1e293b">• Partisi Range: audit_log (p202611, p202612, pmax)</text>
+  <text x="58" y="394" font-size="11" fill="#1e293b">• Indeks: idx_bookings_dash_cover, ft_bookings_hotel_name</text>
+  <text x="58" y="416" font-size="11" fill="#15803d" font-weight="bold">• Binlog ROW aktif -&gt; PITR + Replikasi</text>
+
+  <!-- Analytics Box -->
+  <rect x="380" y="202" width="250" height="230" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+  <text x="505" y="228" text-anchor="middle" font-size="14" font-weight="bold" fill="#a16207">2. Analitik &amp; Pelaporan</text>
+  <text x="505" y="248" text-anchor="middle" font-size="11" fill="#854d0e">Ringkasan MV + Async Replica (:3308)</text>
+  <text x="396" y="274" font-size="11" fill="#1e293b">• mv_pendapatan_bulanan</text>
+  <text x="406" y="290" font-size="11" fill="#1e293b">(refresh EVENT 5 menit)</text>
+  <text x="396" y="312" font-size="11" fill="#1e293b">• v_booking_detail (Join Report)</text>
+  <text x="396" y="334" font-size="11" fill="#1e293b">• Query Analitik C07:</text>
+  <text x="406" y="350" font-size="11" fill="#1e293b">Recursive CTE, Window, ROLLUP</text>
+  <text x="396" y="372" font-size="11" fill="#1e293b">• User Read-Only: roomify_report</text>
+  <text x="396" y="394" font-size="11" fill="#1e293b">• Replica :3308 (read_only=1)</text>
+  <text x="396" y="416" font-size="11" fill="#854d0e" font-weight="bold">• Posisi: Emulasi HTAP Ringan</text>
+
+  <!-- Semantic Box -->
+  <rect x="650" y="202" width="270" height="230" rx="10" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+  <text x="785" y="228" text-anchor="middle" font-size="14" font-weight="bold" fill="#7e22ce">3. Graf Semantik (Fuseki)</text>
+  <text x="785" y="248" text-anchor="middle" font-size="11" fill="#6b21a8">Katalog Hotel &amp; Landmark (SPARQL)</text>
+  <text x="666" y="274" font-size="11" fill="#1e293b">• Apache Jena Fuseki (RDF Triple)</text>
+  <text x="666" y="296" font-size="11" fill="#1e293b">• 209 Hotel Medan, Kamar, Tarif,</text>
+  <text x="676" y="312" font-size="11" fill="#1e293b">Koordinat &amp; Landmark Sekitar</text>
+  <text x="666" y="334" font-size="11" fill="#1e293b">• Read-Only dari jalur transaksi</text>
+  <text x="666" y="356" font-size="11" fill="#1e293b">• Tanpa 2PC dengan MariaDB</text>
+  <text x="666" y="378" font-size="11" fill="#1e293b">• Fallback lokal di FusekiClient</text>
+  <text x="666" y="416" font-size="11" fill="#7e22ce" font-weight="bold">• AP (Eventual / Read Catalog)</text>
+
+  <!-- Replication Arrow -->
+  <line x1="360" y1="360" x2="380" y2="360" stroke="#b45309" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="370" y="352" text-anchor="middle" font-size="9" fill="#b45309">binlog</text>
+
+  <!-- Footer -->
+  <rect x="40" y="452" width="880" height="64" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="480" y="476" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">Keputusan Deployment: On-Premises Native MariaDB + Fuseki (Bukan DBaaS)</text>
+  <text x="480" y="498" text-anchor="middle" font-size="11" fill="#334155">Biaya rendah &amp; terprediksi | Kendali penuh cnf/binlog/partisi | Sesuai kapasitas tim | Kedaulatan data PII (UU PDP, retensi dump 7 hari)</text>
+</svg>
