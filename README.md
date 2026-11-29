@@ -2,7 +2,7 @@
 
 Tugas besar mata kuliah **Web Semantik** dan **Manajemen Sistem Basis Data**.
 
-Roomify adalah website pencarian hotel di Kota Medan. Data hotel hasil scraping diubah menjadi **RDF**, disimpan di **Apache Jena Fuseki**, lalu dicari lewat **SPARQL** dari aplikasi **Laravel**. Data transaksi (user, booking, ulasan) disimpan di **SQLite**.
+Roomify adalah website pencarian hotel di Kota Medan dengan arsitektur multi-database: data hotel hasil scraping diubah menjadi **RDF**, disimpan di **Apache Jena Fuseki**, lalu dicari lewat **SPARQL** dari aplikasi **Laravel**; sementara seluruh data transaksi (user, booking, pembayaran, ulasan, audit log) disimpan di **MariaDB 11.8**.
 
 ## Fitur
 
@@ -39,7 +39,7 @@ Roomify adalah website pencarian hotel di Kota Medan. Data hotel hasil scraping 
 |---|---|
 | Backend | Laravel 13, PHP 8.3+ |
 | Triplestore | Apache Jena Fuseki 5.1.0 (SPARQL) |
-| Database aplikasi | SQLite |
+| Database transaksi (OLTP) | MariaDB 11.8 (native port `3306`, opsi Docker Compose `3307`, replica `3308`) |
 | Frontend | Blade, Tailwind CSS |
 | Peta | Google Maps JavaScript API |
 | Scraping dan konversi | Python |
@@ -90,7 +90,67 @@ Namespace: `https://roomify.example/ontology#`
 
 Lima contoh query SPARQL (hotel murah berkolam renang, hotel di jalan tertentu, kamar satu hotel, statistik fasilitas, hotel dekat landmark) ada di `semantic/rdf/queries/demo_queries.sparql`.
 
-## Cara Menjalankan (Windows)
+## Cara Menjalankan & Operasional Basis Data (MariaDB 11.8 + Fuseki)
+
+> **PERINGATAN DATA HIDUP (LARANGAN `migrate:fresh` / `db:wipe`)**
+> Database `roomify` berisi data transaksi hidup (**559 bookings**, 162 users, 555 reviews, 509 payments, 559+ audit_log).
+> **DILARANG keras** menjalankan `php artisan migrate:fresh` atau `php artisan db:wipe` terhadap database `roomify`.
+> Seluruh pengujian otomatis (`php artisan test`) wajib berjalan pada database terisolasi **`roomify_test`** (sudah dikonfigurasi di `phpunit.xml`).
+
+### A. Setup MariaDB Native (Port `3306`) — Rekomendasi Utama
+1. Buat database, user `roomify`, dan aktifkan `event_scheduler`:
+   ```bash
+   sudo mariadb < database/msbd/00_setup.sql
+   sudo bash database/msbd/05_host_prereqs.sh
+   ```
+   Skrip `05_host_prereqs.sh` mengaktifkan binary log (`database/msbd/99-roomify-binlog.cnf` -> `/etc/mysql/mariadb.conf.d/99-roomify.cnf`), membuat database tes `roomify_test` / `roomify_restore_test` / `roomify_pitr_test`, user replikasi `repl`, dan hak *least privilege* role `app_rw`.
+2. Jalankan migrasi **aman (non-destruktif)**:
+   ```bash
+   php artisan migrate --force
+   ```
+3. **Transfer data awal dari SQLite ke MariaDB** (bila migrasi dari data SQLite lama):
+   ```bash
+   php artisan msbd:transfer
+   ```
+   Perintah ini menyalin tabel transaksi secara idempoten dengan `@msbd_loading = 1` agar trigger otomatis tidak menggandakan data historis.
+
+### B. Opsi Docker Compose (Port `3307`)
+Jika menjalankan MariaDB via container (`compose.yaml`) berdampingan dengan MariaDB native `3306`, ubah pemetaan port di `compose.yaml` menjadi `"3307:3306"` lalu jalankan:
+```bash
+docker compose up -d
+# Set DB_PORT=3307 pada .env sementara untuk mengarah ke container
+```
+
+### C. Role Keamanan & UU PDP
+Skrip [database/msbd/02_roles.sql](database/msbd/02_roles.sql) menerapkan pemisahan hak (*least privilege*):
+- **`roomify_app` (role `app_rw`)**: dipakai oleh `.env` runtime Laravel (`DB_USERNAME=roomify_app`), hanya memiliki DML pada tabel/view aplikasi + `EXECUTE` pada `sp_proses_pembayaran` & `fn_hitung_total`, **ditolak** mengakses `audit_log`, `migrations`, `roomify_test`, dan seluruh perintah DDL.
+- **`roomify_report` (role `app_report`)**: *read-only* khusus pelaporan pada `v_booking_detail`, `mv_pendapatan_bulanan`, dan `audit_log`.
+- **Masking & Penghapusan Data (PDP)**: kolom `no_ktp` dienkripsi aplikasi (`Crypt`), view `v_booking_public` mengecualikan `no_ktp`, dan skrip [database/msbd/07_pdp_purge.sh](database/msbd/07_pdp_purge.sh) meng-anonimkan data subjek serta menghapus dump berusia `> 7 hari` (lihat [docs/msbd/pdp.md](docs/msbd/pdp.md)).
+
+### D. Event Scheduler MariaDB
+MariaDB menjalankan 3 event terjadwal (`SET GLOBAL event_scheduler = ON`):
+1. `evt_refresh_mv` (tiap 5 menit): memperbarui tabel ringkasan `mv_pendapatan_bulanan`.
+2. `evt_expire_unpaid` (tiap 5 menit): menandai `bookings` berstatus `pending` > 2 jam menjadi `expired`.
+3. `evt_purge_session` (tiap 1 jam): membersihkan baris koneksi mati pada `app_session_user`.
+
+### E. Backup, PITR, dan Replikasi (`3306 -> 3308`)
+- **Backup & Restore logis**: `bash database/msbd/03_backup_restore.sh` (memakai `mariadb-dump --single-transaction --routines --triggers --events`).
+- **Point-in-Time Recovery (PITR)**: lihat panduan pada [docs/msbd/pitr.md](docs/msbd/pitr.md) menggunakan binary log `mariadb-bin` berformat `ROW`.
+- **Replikasi asinkron**: jalankan replica `3308` dengan `bash database/msbd/06_replica_3308.sh` (lihat [docs/msbd/replication.md](docs/msbd/replication.md)).
+
+### F. Verifikasi Lengkap MSBD (`C01`–`C18`) & Tes Otomatis
+```bash
+# Jalankan seluruh tes fitur Laravel (pada roomify_test)
+php artisan test
+
+# Jalankan seluruh verifikasi MSBD C01..C17 sekaligus
+bash docs/msbd/verifikasi/RUN_ALL.sh
+```
+Laporan pemetaan lengkap P1–P12 tersedia di [docs/msbd/laporan.md](docs/msbd/laporan.md).
+
+---
+
+## Cara Menjalankan Aplikasi Web (Lengkap)
 
 ### Prasyarat
 PHP 8.3+ (ekstensi `pdo_sqlite`, `sqlite3`, `mbstring`, `openssl`, `curl`, `fileinfo` aktif di `php.ini`), Composer, Node.js, Java 17+, Apache Jena Fuseki 5.1.0.
@@ -181,7 +241,8 @@ tests/Feature          Tes otomatis
 - **Kualitas data:** sebagian alamat hotel muncul berulang, dan harga tipe kamar tampak dihitung dari harga dasar. Data dasar (nama, koordinat, rating, harga mulai) berasal dari scraping, sedangkan kelengkapan lainnya perlu diverifikasi.
 - **Landmark:** RDF menyimpan satu landmark terdekat per hotel (jarak lurus), sedangkan halaman detail menampilkan lima landmark terdekat (haversine). `WikidataClient` masih ada di kode tetapi tidak dipakai lagi oleh halaman detail.
 - **Pembayaran** hanya simulasi, status langsung `paid`.
-- **Keamanan:** nomor KTP tersimpan tanpa enkripsi di SQLite dan dapat dicari dari panel admin. API key Google Maps tertulis sebagai nilai bawaan di `config/services.php`.
+- **Tes otomatis:** `php artisan test` menjalankan **63 tes** (termasuk 6 tes fitur MariaDB pada `roomify_test`: overbook trigger, idempotency `sp_proses_pembayaran`, isolasi `v_booking_own`, migrasi expand–contract, masking `no_ktp`, dan konsistensi kartu admin dengan `mv_pendapatan_bulanan`).
+- **Keamanan & Enkripsi:** kolom `no_ktp` dienkripsi menggunakan Laravel `Crypt` (`'encrypted'`), view publik `v_booking_public` mengecualikan `no_ktp`, dan runtime aplikasi berjalan memakai user `roomify_app` (*least privilege*). API key Google Maps bawaan di `config/services.php` sebaiknya ditimpa via `.env`.
 
 ## Tim
 
