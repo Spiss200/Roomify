@@ -17,7 +17,7 @@ BEGIN NOT ATOMIC
 
   -- 1. Buat booking uji sementara berstatus pending (memicu trigger total & auto_payment)
   INSERT INTO bookings (
-    booking_code, user_id, hotel_id, hotel_name, room_type, room_price,
+    booking_code, user_id, hotel_id, hotel_name, room_type, price_per_night,
     checkin_date, checkout_date, nights, guests, guest_name, guest_email,
     guest_phone, no_ktp, subtotal, tax, total_price, payment_method, payment_status,
     created_at, updated_at

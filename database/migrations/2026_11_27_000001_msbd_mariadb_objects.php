@@ -6,7 +6,11 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        DB::unprepared(file_get_contents(database_path('msbd/01_objek.sql')));
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+        $sql = preg_replace('/^\s*USE\s+roomify\s*;\s*$/mi', '', file_get_contents(database_path('msbd/01_objek.sql')));
+        DB::unprepared($sql);
         Schema::table('bookings', function ($t) {
             if (!Schema::hasIndex('bookings','idx_bookings_user_created')) $t->index(['user_id','created_at'],'idx_bookings_user_created');
             if (!Schema::hasIndex('bookings','idx_bookings_hotel_dates')) $t->index(['hotel_id','checkin_date','checkout_date'],'idx_bookings_hotel_dates');

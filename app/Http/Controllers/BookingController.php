@@ -123,7 +123,7 @@ class BookingController extends Controller
                     'hotel_name'       => $validated['hotel_name'],
                     'hotel_foto'       => $validated['hotel_foto'] ?? null,
                     'room_type'        => $validated['room_type'],
-                    'room_price'       => $roomPrice,
+                    'price_per_night'  => $roomPrice,
                     'checkin_date'     => $validated['checkin'],
                     'checkin_time'     => '14:00 WIB',
                     'checkout_date'    => $validated['checkout'],

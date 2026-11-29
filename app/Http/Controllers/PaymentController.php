@@ -50,7 +50,7 @@ class PaymentController extends Controller
                         'hotel_name'       => $booking['hotel_name'],
                         'hotel_foto'       => $booking['hotel_foto'] ?? null,
                         'room_type'        => $booking['room_type'],
-                        'room_price'       => (int) $booking['room_price'],
+                        'price_per_night'  => (int) ($booking['price_per_night'] ?? $booking['room_price']),
                         'checkin_date'     => $booking['checkin'],
                         'checkin_time'     => $booking['checkin_time'] ?? '14:00 WIB',
                         'checkout_date'    => $booking['checkout'],

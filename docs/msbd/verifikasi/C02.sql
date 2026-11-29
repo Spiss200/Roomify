@@ -25,7 +25,7 @@ BEGIN NOT ATOMIC
 
   -- 1. Insert booking pertama (total_price diisi 0, harus dioverride fn_hitung_total)
   INSERT INTO bookings (
-    booking_code, user_id, hotel_id, hotel_name, room_type, room_price,
+    booking_code, user_id, hotel_id, hotel_name, room_type, price_per_night,
     checkin_date, checkout_date, nights, guests, guest_name, guest_email,
     guest_phone, no_ktp, subtotal, tax, total_price, payment_method, payment_status,
     created_at, updated_at
@@ -48,7 +48,7 @@ BEGIN NOT ATOMIC
 
   -- 2. Insert booking kedua pada tanggal bertabrakan (harus ditolak trigger overbook)
   INSERT INTO bookings (
-    booking_code, user_id, hotel_id, hotel_name, room_type, room_price,
+    booking_code, user_id, hotel_id, hotel_name, room_type, price_per_night,
     checkin_date, checkout_date, nights, guests, guest_name, guest_email,
     guest_phone, no_ktp, subtotal, tax, total_price, payment_method, payment_status,
     created_at, updated_at

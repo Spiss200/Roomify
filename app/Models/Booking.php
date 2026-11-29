@@ -16,6 +16,7 @@ class Booking extends Model
         'hotel_name',
         'hotel_foto',
         'room_type',
+        'price_per_night',
         'room_price',
         'checkin_date',
         'checkin_time',
@@ -38,7 +39,7 @@ class Booking extends Model
     protected $casts = [
         'checkin_date' => 'date',
         'checkout_date' => 'date',
-        'room_price' => 'integer',
+        'price_per_night' => 'integer',
         'nights' => 'integer',
         'guests' => 'integer',
         'subtotal' => 'integer',
@@ -46,6 +47,16 @@ class Booking extends Model
         'total_price' => 'integer',
         'no_ktp' => 'encrypted',
     ];
+
+    public function getRoomPriceAttribute(): ?int
+    {
+        return isset($this->attributes['price_per_night']) ? (int) $this->attributes['price_per_night'] : null;
+    }
+
+    public function setRoomPriceAttribute($value): void
+    {
+        $this->attributes['price_per_night'] = (int) $value;
+    }
 
     public function user()
     {

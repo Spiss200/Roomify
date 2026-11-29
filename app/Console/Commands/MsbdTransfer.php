@@ -21,6 +21,9 @@ class MsbdTransfer extends Command
         foreach ($rows as $row) {
             $data = [];
             foreach ($row as $k => $v) if (in_array($k, $target, true)) $data[$k] = $v;
+            if ($table === 'bookings' && !in_array('room_price', $target, true) && in_array('price_per_night', $target, true) && isset($row['room_price'])) {
+                $data['price_per_night'] = $row['room_price'];
+            }
             if (!isset($data['id'])) continue;
             if ($table === 'bookings' && ($data['payment_status'] ?? '') === 'unpaid') $data['payment_status'] = 'pending';
             DB::table($table)->updateOrInsert(['id' => $data['id']], $data);
