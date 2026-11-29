@@ -184,9 +184,14 @@ class BookingController extends Controller
         $mode = $request->query('mode', 'eager');
         $limit = max(1, min(50, (int) $request->query('limit', 25)));
         $cols = ['id', 'booking_code', 'hotel_id', 'hotel_name', 'room_type', 'price_per_night', 'total_price', 'payment_status'];
+        $q = $request->query('q');
 
         if ($mode === 'lazy') {
-            $bookings = Booking::select($cols)->orderBy('id')->limit($limit)->get();
+            $query = Booking::select($cols)->orderBy('id')->limit($limit);
+            if ($q !== null && $q !== '') {
+                $query->where('hotel_name', 'like', "%{$q}%");
+            }
+            $bookings = $query->get();
             $data = $bookings->map(function (Booking $b) {
                 $payments = $b->payments; // memicu N+1 query per baris
                 return [
@@ -199,7 +204,11 @@ class BookingController extends Controller
                 ];
             });
         } else {
-            $bookings = Booking::select($cols)->with('payments:id,booking_id,method,amount,status,reference')->orderBy('id')->limit($limit)->get();
+            $query = Booking::select($cols)->with('payments:id,booking_id,method,amount,status,reference')->orderBy('id')->limit($limit);
+            if ($q !== null && $q !== '') {
+                $query->where('hotel_name', 'like', "%{$q}%");
+            }
+            $bookings = $query->get();
             $data = $bookings->map(function (Booking $b) {
                 return [
                     'id' => $b->id,
