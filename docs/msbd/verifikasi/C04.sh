@@ -5,7 +5,7 @@ set -euo pipefail
 
 mariadb -h 127.0.0.1 -P 3306 -u roomify -proomify_secret < docs/msbd/verifikasi/C04.sql
 
-php artisan tinker --execute='
+DB_USERNAME=roomify DB_PASSWORD=roomify_secret php artisan tinker --execute='
 use App\Models\Booking;
 use Illuminate\Support\Facades\DB;
 
