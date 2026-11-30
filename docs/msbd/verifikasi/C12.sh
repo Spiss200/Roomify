@@ -36,7 +36,15 @@ ME="$(whoami)"
 
 cleanup_pitr() {
   if [[ -f "$PITR_PID" ]]; then
-    kill "$(cat "$PITR_PID")" 2>/dev/null || true
+    local pid
+    pid="$(cat "$PITR_PID" 2>/dev/null || true)"
+    if [[ -n "$pid" ]]; then
+      kill "$pid" 2>/dev/null || true
+      for _ in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.2
+      done
+    fi
   fi
 }
 trap cleanup_pitr EXIT
@@ -95,7 +103,7 @@ mariadb-binlog --read-from-remote-server -h "$DB_HOST" -P 3306 -u "$DB_USER" -p"
 
 mariadb -S "$PITR_SOCK" -u "$ME" roomify_pitr_test -e "SELECT id, booking_code, guest_name FROM pitr_demo ORDER BY id; SELECT COUNT(*) AS pitr_rows_pulih FROM pitr_demo;"
 cleanup_pitr
-rm -rf "$PITR_DIR"
+rm -rf "$PITR_DIR" || true
 # HARUS: pitr_rows_pulih = 3 (RMF-PITR-01, RMF-PITR-02, RMF-PITR-03 semuanya pulih)
 
 echo "=== 3. REPLIKASI ASINKRON PRIMARY (3306) -> REPLICA (3308) ==="
