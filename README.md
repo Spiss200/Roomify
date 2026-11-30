@@ -254,3 +254,8 @@ tests/Feature          Tes otomatis
 | 251502129 | Mar'ie Rizqullah | Frontend |
 | 251402138 | Randi Abdiansyah | Backend |
 | 251402059 | Agi Aginta | Backend |
+## Catatan kredensial MariaDB
+- **Runtime aplikasi** (`.env`): `DB_USERNAME=roomify_app` — *least privilege*, hanya boleh DML pada tabel bisnis + SELECT view publik. Tidak bisa baca `audit_log`, tidak bisa DDL.
+- **Migrasi / tinker admin**: jalankan dengan kredensial owner, misalnya
+  `DB_USERNAME=roomify DB_PASSWORD=roomify_secret php artisan migrate --force`.
+- Peringatan `chown`/`chmod` pada `auth_pam_tool_dir` saat inisialisasi instans PITR (C12) adalah **non-fatal**; instans tetap menyala dan PITR berjalan normal.

@@ -1,3 +1,6 @@
+-- Diminta: bukti tiap objek MSBD bisa diulang (Bab 3 laporan).
+-- Dipilih: SELECT langsung dari information_schema + tabel ringkasan; file tunggal idempoten.
+-- Alternatif: test suite Laravel (ditolak: butuh aplikasi jalan, tidak mandiri).
 -- Diminta: bukti tiap objek bisa diulang (Bab 3 laporan).
 USE roomify;
 SELECT 'FUNCTION' AS objek, fn_hitung_total(350000,2,0.11) AS hasil;

@@ -39,3 +39,5 @@ database/database.sqlite
 /docs/msbd/backup/*_drill_*.sql
 *.zip
 *.sql.gz
+*.sql
+hasil_sparql.txt
