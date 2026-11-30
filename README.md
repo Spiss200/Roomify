@@ -124,6 +124,11 @@ docker compose up -d
 ### C. Role Keamanan & UU PDP
 Skrip [database/msbd/02_roles.sql](database/msbd/02_roles.sql) menerapkan pemisahan hak (*least privilege*):
 - **`roomify_app` (role `app_rw`)**: dipakai oleh `.env` runtime Laravel (`DB_USERNAME=roomify_app`), hanya memiliki DML pada tabel/view aplikasi + `EXECUTE` pada `sp_proses_pembayaran` & `fn_hitung_total`, **ditolak** mengakses `audit_log`, `migrations`, `roomify_test`, dan seluruh perintah DDL.
+- **Pemisahan user runtime vs migrasi**: runtime aplikasi memakai `DB_USERNAME=roomify_app`, sedangkan operasi DDL/migrasi/seeding atau `C04.sh` (tinker) harus memakai user `roomify` (atau override sementara):
+  ```bash
+  # Contoh menjalankan migrasi dengan user DDL (tanpa mengubah .env permanen)
+  DB_USERNAME=roomify DB_PASSWORD=roomify_secret php artisan migrate --force
+  ```
 - **`roomify_report` (role `app_report`)**: *read-only* khusus pelaporan pada `v_booking_detail`, `mv_pendapatan_bulanan`, dan `audit_log`.
 - **Masking & Penghapusan Data (PDP)**: kolom `no_ktp` dienkripsi aplikasi (`Crypt`), view `v_booking_public` mengecualikan `no_ktp`, dan skrip [database/msbd/07_pdp_purge.sh](database/msbd/07_pdp_purge.sh) meng-anonimkan data subjek serta menghapus dump berusia `> 7 hari` (lihat [docs/msbd/pdp.md](docs/msbd/pdp.md)).
 
@@ -137,6 +142,7 @@ MariaDB menjalankan 3 event terjadwal (`SET GLOBAL event_scheduler = ON`):
 - **Backup & Restore logis**: `bash database/msbd/03_backup_restore.sh` (memakai `mariadb-dump --single-transaction --routines --triggers --events`).
 - **Point-in-Time Recovery (PITR)**: lihat panduan pada [docs/msbd/pitr.md](docs/msbd/pitr.md) menggunakan binary log `mariadb-bin` berformat `ROW`.
 - **Replikasi asinkron**: jalankan replica `3308` dengan `bash database/msbd/06_replica_3308.sh` (lihat [docs/msbd/replication.md](docs/msbd/replication.md)).
+  > **Catatan `C12.sh`:** peringatan `chown` saat verifikasi `C12.sh` tanpa hak root pada direktori WSL/mounted bersifat **non-fatal** selama replica `3308` aktif (`Slave_IO_Running=Yes`, `Slave_SQL_Running=Yes`, `Seconds_Behind_Master=0`).
 
 ### F. Verifikasi Lengkap MSBD (`C01`–`C18`) & Tes Otomatis
 ```bash

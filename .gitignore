@@ -37,3 +37,7 @@ database/database.sqlite
 # Runtime replikasi & drill backup MSBD
 /storage/msbd/
 /docs/msbd/backup/*_drill_*.sql
+
+# Arsip & dump terkompresi
+*.zip
+*.sql.gz

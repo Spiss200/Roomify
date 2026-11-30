@@ -52,7 +52,7 @@ for entry in "${TASKS[@]}"; do
   echo "========================================================================"
   echo "MENJALANKAN ${CODE} (${FILE})"
   echo "--- Ekspektasi (-- HARUS:) ---"
-  grep -E "^-- HARUS:|^# HARUS:" "$FILE" || true
+  grep -E "^[[:space:]]*-- HARUS:|^[[:space:]]*# HARUS:" "$FILE" || true
   echo "------------------------------"
 
   RC=0
