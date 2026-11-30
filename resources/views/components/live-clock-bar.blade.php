@@ -123,6 +123,10 @@
             } else {
                 document.documentElement.classList.remove('dark');
             }
+            const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+            if (colorSchemeMeta) {
+                colorSchemeMeta.setAttribute('content', effective);
+            }
 
             // Update segmented buttons visual state
             const btnAuto = document.getElementById('theme-btn-auto');

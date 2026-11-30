@@ -46,7 +46,8 @@
                 <!-- Theme Switcher Toggle -->
                 <button type="button"
                         onclick="cycleThemeMode()"
-                        class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition"
+                        class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition focus-visible:outline-2 focus-visible:outline-blue-600"
+                        aria-label="Ganti Tema"
                         title="Ganti Tema">
                     <i class="fa-solid fa-moon hidden dark:inline text-amber-300 text-sm"></i>
                     <i class="fa-solid fa-sun inline dark:hidden text-amber-500 text-sm"></i>

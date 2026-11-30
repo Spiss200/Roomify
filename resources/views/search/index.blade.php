@@ -3,14 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Hasil Pencarian Hotel — Roomify</title>
+    <title>Hasil Pencarian Hotel â€” Roomify</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
     <!-- Open Graph / RDFa Metadata -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Hasil Pencarian Hotel — Roomify Medan">
+    <meta property="og:title" content="Hasil Pencarian Hotel â€” Roomify Medan">
     <meta property="og:description" content="Temukan dan jelajahi 312 hotel di Medan dengan integrasi SPARQL, RDFa semantik, dan navigasi Google Maps.">
     <meta property="og:image" content="{{ asset('favicon.svg') }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -21,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -67,9 +68,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -79,8 +80,13 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();
@@ -187,9 +193,27 @@
         }
 
         /* Scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        :root {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 #f1f5f9;
+        }
+        html.dark {
+            scrollbar-color: #334155 #0b0f19;
+        }
+
+        :focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
 
         /* Logo gradient */
         .logo-gradient {
@@ -264,10 +288,13 @@
         }
 
         /* Custom Scrollbar */
-        .custom-scrollbar::-webkit-scrollbar { width: 5px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        html.dark .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; }
+        .custom-scrollbar {
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        html.dark .custom-scrollbar {
+            scrollbar-color: #334155 transparent;
+        }
 
         /* Dark Mode Comprehensive Styling */
         html.dark body {
@@ -384,7 +411,7 @@
                 @if(request('q') || request('landmark'))
                     <p class="text-sm text-slate-500 mt-0.5">
                         @if(request('q'))<span class="font-medium text-slate-700">"{{ request('q') }}"</span>@endif
-                        @if(request('landmark')) · Dekat <span class="font-medium text-slate-700">{{ request('landmark') }}</span>@endif
+                        @if(request('landmark')) Â· Dekat <span class="font-medium text-slate-700">{{ request('landmark') }}</span>@endif
                     </p>
                 @endif
             </div>
@@ -512,7 +539,7 @@
                                 <label class="cursor-pointer">
                                     <input type="radio" name="rating" value="{{ $star }}" class="sr-only peer" {{ request('rating') == $star ? 'checked' : '' }}>
                                     <div class="text-center py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 hover:border-amber-300 transition">
-                                        {{ $star }}★
+                                        {{ $star }}â˜…
                                     </div>
                                 </label>
                             @endforeach
@@ -589,11 +616,11 @@
                             <select id="sort" name="sort"
                                     class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-2.5 py-1.5 pr-7 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 transition appearance-none">
                                 <option value=""          {{ !request('sort') ? 'selected' : '' }}>Relevansi</option>
-                                <option value="terdekat"  {{ request('sort') == 'terdekat' ? 'selected' : '' }}>📍 Terdekat dari Lokasi Saya</option>
-                                <option value="harga_asc" {{ request('sort') == 'harga_asc' ? 'selected' : '' }}>💲 Harga Terendah</option>
-                                <option value="harga_desc"{{ request('sort') == 'harga_desc' ? 'selected' : '' }}>💰 Harga Tertinggi</option>
-                                <option value="rating"    {{ request('sort') == 'rating' ? 'selected' : '' }}>⭐ Rating Tertinggi</option>
-                                <option value="nama"      {{ request('sort') == 'nama' ? 'selected' : '' }}>🔤 Nama A–Z</option>
+                                <option value="terdekat"  {{ request('sort') == 'terdekat' ? 'selected' : '' }}>ðŸ“ Terdekat dari Lokasi Saya</option>
+                                <option value="harga_asc" {{ request('sort') == 'harga_asc' ? 'selected' : '' }}>ðŸ’² Harga Terendah</option>
+                                <option value="harga_desc"{{ request('sort') == 'harga_desc' ? 'selected' : '' }}>ðŸ’° Harga Tertinggi</option>
+                                <option value="rating"    {{ request('sort') == 'rating' ? 'selected' : '' }}>â­ Rating Tertinggi</option>
+                                <option value="nama"      {{ request('sort') == 'nama' ? 'selected' : '' }}>ðŸ”¤ Nama Aâ€“Z</option>
                             </select>
                             <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
                         </div>
@@ -662,7 +689,7 @@
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-map-location-dot text-blue-300 text-sm"></i>
                             <span class="text-white font-semibold text-sm">Peta Hotel Medan</span>
-                            <span class="text-blue-300 text-xs font-medium">· {{ count($hotels ?? []) }} lokasi</span>
+                            <span class="text-blue-300 text-xs font-medium">Â· {{ count($hotels ?? []) }} lokasi</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <button type="button" onclick="detectUserLocation()" id="btn-detect-loc" class="px-3 py-1 rounded-lg bg-blue-600/70 hover:bg-blue-600 text-white text-xs font-bold border border-blue-400/40 flex items-center gap-1.5 transition shadow-sm">
@@ -682,7 +709,7 @@
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                             <span class="font-extrabold text-indigo-200">Rute Aktif:</span>
                             <span id="map-route-destination" class="font-bold text-white truncate max-w-[160px] sm:max-w-xs">Hotel Tujuan</span>
-                            <span id="map-route-stats" class="px-2 py-0.5 rounded-full bg-indigo-800 text-[11px] font-semibold text-emerald-300">0 km · 0 mnt</span>
+                            <span id="map-route-stats" class="px-2 py-0.5 rounded-full bg-indigo-800 text-[11px] font-semibold text-emerald-300">0 km Â· 0 mnt</span>
                             <span id="map-route-engine-badge" class="px-2 py-0.5 rounded-full bg-blue-900 text-[10px] font-bold text-blue-200">OSRM Engine</span>
                         </div>
                         <div class="flex items-center gap-2">
@@ -1146,7 +1173,7 @@
                         <path d="M19 2C10.7 2 4 8.7 4 17c0 11.3 15 29 15 29s15-17.7 15-29c0-8.3-6.7-15-15-15z"
                               fill="url(#mg${idx})" filter="url(#shadow${idx})"/>
                         <circle cx="19" cy="17" r="8" fill="white" opacity="0.95"/>
-                        <text x="19" y="21" text-anchor="middle" font-size="10" fill="#2563eb" font-weight="bold" font-family="Inter,sans-serif">🏨</text>
+                        <text x="19" y="21" text-anchor="middle" font-size="10" fill="#2563eb" font-weight="bold" font-family="Inter,sans-serif">ðŸ¨</text>
                     </svg>`;
 
                 const marker = new google.maps.Marker({
@@ -1162,7 +1189,7 @@
                 });
 
                 const stars = parseInt(hotel.bintang ?? hotel.starRating ?? 0);
-                const starStr = '★'.repeat(Math.min(stars, 5));
+                const starStr = 'â˜…'.repeat(Math.min(stars, 5));
                 const price = parseInt(hotel.harga ?? hotel.startPrice ?? 0);
                 const priceStr = price > 0 ? 'Rp ' + price.toLocaleString('id-ID') : 'Hubungi kami';
                 const safeName = (hotel.nama ?? 'Hotel').replace(/'/g, "\\'");
@@ -1174,7 +1201,7 @@
                         </div>
                         ${stars > 0 ? `<div style="color:#f59e0b; font-size:12px; margin-bottom:4px;">${starStr}</div>` : ''}
                         <div style="font-size:11px; color:#64748b; margin-bottom:6px; display:flex; align-items:flex-start; gap:4px;">
-                            <span style="color:#3b82f6;">📍</span>
+                            <span style="color:#3b82f6;">ðŸ“</span>
                             ${hotel.alamat ?? 'Medan, Sumatera Utara'}
                         </div>
                         <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; padding-top:8px; border-top:1px solid #e2e8f0;">
@@ -1182,9 +1209,9 @@
                             <div style="display:flex; gap:4px;">
                                 <button type="button" onclick="startNavigationToHotel(${lat}, ${lng}, '${safeName}')"
                                         style="background:#059669; color:white; font-size:10px; font-weight:700; padding:4px 8px; border-radius:8px; border:none; cursor:pointer;">
-                                    🧭 Rute
+                                    ðŸ§­ Rute
                                 </button>
-                                <a href="/hotel/${hotel.id ?? ''}" style="background:linear-gradient(135deg,#2563eb,#4f46e5); color:white; font-size:10px; font-weight:700; padding:4px 10px; border-radius:8px; text-decoration:none;">Detail →</a>
+                                <a href="/hotel/${hotel.id ?? ''}" style="background:linear-gradient(135deg,#2563eb,#4f46e5); color:white; font-size:10px; font-weight:700; padding:4px 10px; border-radius:8px; text-decoration:none;">Detail â†’</a>
                             </div>
                         </div>
                     </div>`;
@@ -1233,7 +1260,7 @@
                         <path d="M22 2C12.06 2 4 10.06 4 20c0 13.5 18 34 18 34s18-20.5 18-34c0-9.94-8.06-18-18-18z"
                               fill="url(#lmGrad)" filter="url(#lmShadow)" stroke="#ffffff" stroke-width="2"/>
                         <circle cx="22" cy="20" r="9" fill="white"/>
-                        <text x="22" y="24" text-anchor="middle" font-size="11">🏛️</text>
+                        <text x="22" y="24" text-anchor="middle" font-size="11">ðŸ›ï¸</text>
                     </svg>`;
 
                 const lmPos = { lat: parseFloat(landmarkInfo.lat), lng: parseFloat(landmarkInfo.lon) };
@@ -1253,7 +1280,7 @@
                 const lmInfoWindow = new google.maps.InfoWindow({
                     content: `
                         <div style="font-family:Inter,sans-serif;padding:6px;min-width:190px;">
-                            <span style="font-size:10px;font-weight:800;color:#b45309;text-transform:uppercase;background:#fef3c7;padding:2px 6px;border-radius:4px;">🏛️ Landmark Pencarian</span>
+                            <span style="font-size:10px;font-weight:800;color:#b45309;text-transform:uppercase;background:#fef3c7;padding:2px 6px;border-radius:4px;">ðŸ›ï¸ Landmark Pencarian</span>
                             <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:4px;">${landmarkInfo.name}</div>
                             <div style="font-size:11px;color:#64748b;margin-top:2px;">Pusat koordinat pencarian hotel sekitar</div>
                         </div>`,
@@ -1465,7 +1492,7 @@
 
             if (routeBar) routeBar.classList.remove('hidden');
             if (destTextEl) destTextEl.innerText = destName;
-            if (statsText) statsText.innerText = `${distText} · ${durText}`;
+            if (statsText) statsText.innerText = `${distText} Â· ${durText}`;
             if (engineBadge) engineBadge.innerText = engineName;
 
             if (gmapsBtn) {
@@ -1806,10 +1833,10 @@
             const params = new URLSearchParams(window.location.search);
             let label = [];
             if (params.get('landmark')) label.push(params.get('landmark'));
-            if (params.get('rating')) label.push(params.get('rating') + '★');
-            if (params.get('price_max')) label.push('≤' + (parseInt(params.get('price_max'))/1000) + 'k');
+            if (params.get('rating')) label.push(params.get('rating') + 'â˜…');
+            if (params.get('price_max')) label.push('â‰¤' + (parseInt(params.get('price_max'))/1000) + 'k');
             if (params.get('with_price') === '1') label.push('Ada Harga');
-            const name = label.length > 0 ? label.join(' · ') : 'Filter ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            const name = label.length > 0 ? label.join(' Â· ') : 'Filter ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
 
             const presets = JSON.parse(localStorage.getItem('roomify_filter_presets') || '[]');
             presets.unshift({ name, url: currentUrl });
