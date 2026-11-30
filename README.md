@@ -226,6 +226,18 @@ Terdapat 46 tes: autentikasi, alur booking dan pembayaran, filter bintang dan ha
 | `/dashboard` | Dashboard pengguna (perlu login) |
 | `/profile` | Profil pengguna (perlu login) |
 | `/admin` | Panel admin (khusus admin) |
+| `/msbd` | Demo live 13 seksi MSBD (read-only) |
+
+## Frontend Quality Gate (Modern Web Guidance)
+
+Seluruh perubahan HTML, Blade, CSS, dan JS pada repositori ini mengikuti aturan **Modern Web Guidance (MWG)** yang terpasang pada empat file instruksi (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, dan `.github/copilot-instructions.md`):
+
+- **Semantik & Aksesibilitas:** landmark HTML (`header`/`nav`/`main`/`footer`), satu `<h1>` per halaman, setiap form control memiliki `<label>`, fokus keyboard terlihat (`:focus-visible`), serta `inert`/`aria-hidden` pada latar saat modal terbuka.
+- **Gerak & Tata Letak:** menghormati `prefers-reduced-motion`, mencegah *layout shift* dengan dimensi/rasio eksplisit pada media, dan *lazy-load* untuk gambar di bawah lipatan.
+- **Kontras & Pola Modern:** rasio kontras teks minimal `4.5:1`, indikator tidak bergantung pada warna saja, serta menggunakan pola CSS/JS baseline modern.
+- **Pemindaian Otomatis:** jalankan `npx modern-web-guidance@latest legacy-scan resources/views` dan `npx modern-web-guidance@latest legacy-scan public` sebelum commit (hasil pemindaian terakhir: **0 findings**).
+
+> **Catatan instalasi skill:** Folder `.agents/skills/modern-web-guidance` belum tersedia di dalam repositori, sehingga skill dipasang per-mesin dan gate dijalankan melalui 4 pointer instruksi + CLI `npx modern-web-guidance@latest`.
 
 ## Struktur Folder
 
