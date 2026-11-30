@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pesan Hotel – Roomify</title>
+    <title>Pesan Hotel â€“ Roomify</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -41,9 +42,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -53,8 +54,13 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();
@@ -156,7 +162,7 @@
                     </div>
                     <div class="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400 font-semibold">
                         <i class="fa fa-clock-rotate-left"></i>
-                        <span>Check-in 14:00 WIB · Check-out 12:00 WIB</span>
+                        <span>Check-in 14:00 WIB Â· Check-out 12:00 WIB</span>
                     </div>
                 </div>
             </div>
@@ -169,7 +175,7 @@
                 <div class="space-y-3">
                     <div class="flex justify-between items-center text-sm">
                         <span class="text-slate-600 dark:text-slate-400">Tipe Kamar</span>
-                        <span class="font-bold text-slate-900 dark:text-white" id="summary-room-type">–</span>
+                        <span class="font-bold text-slate-900 dark:text-white" id="summary-room-type">â€“</span>
                     </div>
                     <div class="flex justify-between items-center text-sm">
                         <span class="text-slate-600 dark:text-slate-400">Harga per malam</span>

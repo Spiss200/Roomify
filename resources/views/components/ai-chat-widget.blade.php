@@ -221,7 +221,7 @@
         function renderWelcomeState() {
             const container = document.getElementById('chat-messages');
             if (!container) return;
-            container.innerHTML = '';
+            container.replaceChildren();
 
             const welcomeDiv = document.createElement('div');
             welcomeDiv.className = 'flex items-start gap-2.5';

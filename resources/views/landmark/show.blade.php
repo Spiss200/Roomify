@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $landmark['nama'] }} – Landmark & Hotel Terdekat Medan | Roomify</title>
+    <title>{{ $landmark['nama'] }} â€“ Landmark & Hotel Terdekat Medan | Roomify</title>
 
     <!-- Open Graph Metadata -->
     <meta property="og:type" content="place">
-    <meta property="og:title" content="{{ $landmark['nama'] }} – Wisata Medan & Hotel Terdekat">
+    <meta property="og:title" content="{{ $landmark['nama'] }} â€“ Wisata Medan & Hotel Terdekat">
     <meta property="og:description" content="Temukan rekomendasi hotel terdekat di sekitar {{ $landmark['nama'] }}, {{ $landmark['alamat'] ?? 'Kota Medan' }}.">
     <meta property="og:image" content="{{ asset($landmark['foto'] ?? 'images/placeholder.svg') }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -23,7 +24,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -69,9 +70,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -81,8 +82,13 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();
@@ -275,7 +281,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                     <span class="font-extrabold text-blue-300">Rute dari Landmark:</span>
                     <span id="landmark-route-destination" class="font-bold text-white truncate max-w-[200px]">Hotel Tujuan</span>
-                    <span id="landmark-route-stats" class="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] font-semibold text-emerald-300">0 km · 0 mnt</span>
+                    <span id="landmark-route-stats" class="px-2 py-0.5 rounded-full bg-slate-800 text-[11px] font-semibold text-emerald-300">0 km Â· 0 mnt</span>
                     <span id="landmark-route-engine-badge" class="px-2 py-0.5 rounded-full bg-indigo-900 text-[10px] font-bold text-indigo-200">OSRM Engine</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -485,7 +491,7 @@
                     <path d="M19 2C10.7 2 4 8.7 4 17c0 11.3 15 29 15 29s15-17.7 15-29c0-8.3-6.7-15-15-15z"
                           fill="url(#lmg)" filter="url(#lmsh)" stroke="#ffffff" stroke-width="2"/>
                     <circle cx="19" cy="17" r="9" fill="#ffffff"/>
-                    <text x="19" y="21" text-anchor="middle" font-size="11" font-weight="bold">🏛️</text>
+                    <text x="19" y="21" text-anchor="middle" font-size="11" font-weight="bold">ðŸ›ï¸</text>
                 </svg>`;
 
             const marker = new google.maps.Marker({
@@ -502,7 +508,7 @@
 
             const lmInfo = new google.maps.InfoWindow({
                 content: `<div style="font-family:Inter,sans-serif;padding:6px;max-width:200px;">
-                    <span style="font-size:10px;font-weight:800;color:#d97706;text-transform:uppercase;">🏛️ Landmark</span>
+                    <span style="font-size:10px;font-weight:800;color:#d97706;text-transform:uppercase;">ðŸ›ï¸ Landmark</span>
                     <h4 style="font-size:13px;font-weight:900;margin:2px 0;color:#0f172a;">${LANDMARK.name}</h4>
                 </div>`
             });
@@ -538,7 +544,7 @@
                             <div style="margin-top:6px;display:flex;gap:4px;">
                                 <button type="button" onclick="startRouteFromLandmark(${h.latitude}, ${h.longitude}, '${addslashes(h.nama)}')"
                                         style="background:#059669;color:white;font-size:10px;font-weight:700;padding:3px 8px;border-radius:6px;border:none;cursor:pointer;">
-                                    🧭 Rute
+                                    ðŸ§­ Rute
                                 </button>
                                 <a href="/hotel/${h.id}" style="color:#2563eb;font-size:11px;font-weight:bold;align-self:center;">Detail &rarr;</a>
                             </div>
@@ -638,7 +644,7 @@
 
             if (bar) bar.classList.remove('hidden');
             if (destEl) destEl.innerText = destName;
-            if (statsEl) statsEl.innerText = `${distStr} · ${durStr}`;
+            if (statsEl) statsEl.innerText = `${distStr} Â· ${durStr}`;
             if (badge) badge.innerText = engineName;
             if (gmapsBtn) {
                 gmapsBtn.href = `https://www.google.com/maps/dir/?api=1&origin=${origin.lat},${origin.lng}&destination=${dest.lat},${dest.lng}&travelmode=driving`;

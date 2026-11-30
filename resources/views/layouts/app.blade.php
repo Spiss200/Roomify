@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Dashboard Member – Roomify' }}</title>
+    <title>{{ $title ?? 'Dashboard Member â€“ Roomify' }}</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
@@ -15,7 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Font Awesome 6.5 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -58,9 +59,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -70,8 +71,13 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();

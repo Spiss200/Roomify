@@ -11,6 +11,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\LandmarkEksternalController;
 use App\Http\Controllers\LandmarkController;
 use App\Http\Controllers\SemantikController;
+use App\Http\Controllers\MsbdDemoController;
 use App\Services\FusekiClient;
 
 /*
@@ -61,6 +62,9 @@ Route::get('/landmark/{id}', [LandmarkController::class, 'show'])->name('landmar
 Route::get('/semantik', [SemantikController::class, 'index'])->name('semantik.index');
 Route::post('/api/semantik/query', [SemantikController::class, 'executeQuery'])->name('semantik.query');
 Route::get('/semantik/download/{file}', [SemantikController::class, 'downloadFile'])->name('semantik.download');
+
+// Demo Live MSBD (13 Seksi Read-Only)
+Route::get('/msbd', [MsbdDemoController::class, 'index'])->name('msbd.index');
 
 // Search & Autocomplete
 Route::get('/search', [SearchController::class, 'index'])->name('search');

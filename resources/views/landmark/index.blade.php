@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>24 Landmark & Destinasi Ikonik Kota Medan – Roomify</title>
+    <title>24 Landmark & Destinasi Ikonik Kota Medan â€“ Roomify</title>
 
     <!-- Open Graph Metadata -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="24 Landmark & Destinasi Ikonik Kota Medan – Roomify">
+    <meta property="og:title" content="24 Landmark & Destinasi Ikonik Kota Medan â€“ Roomify">
     <meta property="og:description" content="Jelajahi seluruh landmark bersejarah, budaya, dan religi di Kota Medan serta temukan hotel terdekat berbasis Web Semantik.">
     <meta property="og:image" content="{{ asset('favicon.svg') }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -23,7 +24,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -69,9 +70,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -81,8 +82,13 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();
@@ -156,7 +162,7 @@
             <div class="relative z-10 max-w-3xl">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-blue-200 text-xs font-bold mb-3 border border-white/20 backdrop-blur-md">
                     <i class="fa-solid fa-landmark text-amber-300"></i>
-                    <span>Direktori Web Semantik • 24 Titik Acuan</span>
+                    <span>Direktori Web Semantik â€¢ 24 Titik Acuan</span>
                 </div>
                 <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-tight mb-3">
                     Landmark & Destinasi Ikonik Kota Medan
@@ -183,7 +189,7 @@
                                 class="bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-200 rounded-xl px-3 py-3 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-md">
                             <option value="ulasan" {{ $sort === 'ulasan' ? 'selected' : '' }}>Ulasan Terbanyak</option>
                             <option value="rating" {{ $sort === 'rating' ? 'selected' : '' }}>Rating Tertinggi</option>
-                            <option value="nama"   {{ $sort === 'nama' ? 'selected' : '' }}>Nama A–Z</option>
+                            <option value="nama"   {{ $sort === 'nama' ? 'selected' : '' }}>Nama Aâ€“Z</option>
                         </select>
                         <button type="submit"
                                 class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-1.5 shrink-0">
@@ -314,7 +320,7 @@
 
                             <!-- Mini Geo Tag -->
                             <div class="text-[10px] font-mono text-slate-400 dark:text-slate-400 mb-3" property="schema:geo" typeof="schema:GeoCoordinates">
-                                <span>Lat: <strong class="text-slate-600 dark:text-slate-300" property="schema:latitude">{{ $lm['lat'] }}</strong></span> ·
+                                <span>Lat: <strong class="text-slate-600 dark:text-slate-300" property="schema:latitude">{{ $lm['lat'] }}</strong></span> Â·
                                 <span>Lon: <strong class="text-slate-600 dark:text-slate-300" property="schema:longitude">{{ $lm['lon'] }}</strong></span>
                             </div>
                         </div>
@@ -391,7 +397,7 @@
                         <path d="M19 2C10.7 2 4 8.7 4 17c0 11.3 15 29 15 29s15-17.7 15-29c0-8.3-6.7-15-15-15z"
                               fill="url(#lmg_${lm.id})" stroke="#ffffff" stroke-width="2"/>
                         <circle cx="19" cy="17" r="7.5" fill="#ffffff"/>
-                        <text x="19" y="20.5" text-anchor="middle" font-size="9">🏛️</text>
+                        <text x="19" y="20.5" text-anchor="middle" font-size="9">ðŸ›ï¸</text>
                     </svg>`;
 
                 const marker = new google.maps.Marker({
@@ -407,7 +413,7 @@
 
                 const info = new google.maps.InfoWindow({
                     content: `<div style="font-family:Inter,sans-serif;padding:6px;max-width:220px;">
-                        <span style="font-size:10px;font-weight:800;color:#d97706;text-transform:uppercase;">🏛️ ${lm.kat}</span>
+                        <span style="font-size:10px;font-weight:800;color:#d97706;text-transform:uppercase;">ðŸ›ï¸ ${lm.kat}</span>
                         <h4 style="font-size:13px;font-weight:900;margin:2px 0;color:#0f172a;">${lm.nama}</h4>
                         <p style="font-size:11px;color:#64748b;margin:0 0 8px;">${lm.alamat ?? 'Kota Medan'}</p>
                         <div style="display:flex;gap:6px;">

@@ -124,6 +124,11 @@ docker compose up -d
 ### C. Role Keamanan & UU PDP
 Skrip [database/msbd/02_roles.sql](database/msbd/02_roles.sql) menerapkan pemisahan hak (*least privilege*):
 - **`roomify_app` (role `app_rw`)**: dipakai oleh `.env` runtime Laravel (`DB_USERNAME=roomify_app`), hanya memiliki DML pada tabel/view aplikasi + `EXECUTE` pada `sp_proses_pembayaran` & `fn_hitung_total`, **ditolak** mengakses `audit_log`, `migrations`, `roomify_test`, dan seluruh perintah DDL.
+- **Pemisahan user runtime vs migrasi**: runtime aplikasi memakai `DB_USERNAME=roomify_app`, sedangkan operasi DDL/migrasi/seeding atau `C04.sh` (tinker) harus memakai user `roomify` (atau override sementara):
+  ```bash
+  # Contoh menjalankan migrasi dengan user DDL (tanpa mengubah .env permanen)
+  DB_USERNAME=roomify DB_PASSWORD=roomify_secret php artisan migrate --force
+  ```
 - **`roomify_report` (role `app_report`)**: *read-only* khusus pelaporan pada `v_booking_detail`, `mv_pendapatan_bulanan`, dan `audit_log`.
 - **Masking & Penghapusan Data (PDP)**: kolom `no_ktp` dienkripsi aplikasi (`Crypt`), view `v_booking_public` mengecualikan `no_ktp`, dan skrip [database/msbd/07_pdp_purge.sh](database/msbd/07_pdp_purge.sh) meng-anonimkan data subjek serta menghapus dump berusia `> 7 hari` (lihat [docs/msbd/pdp.md](docs/msbd/pdp.md)).
 
@@ -137,6 +142,7 @@ MariaDB menjalankan 3 event terjadwal (`SET GLOBAL event_scheduler = ON`):
 - **Backup & Restore logis**: `bash database/msbd/03_backup_restore.sh` (memakai `mariadb-dump --single-transaction --routines --triggers --events`).
 - **Point-in-Time Recovery (PITR)**: lihat panduan pada [docs/msbd/pitr.md](docs/msbd/pitr.md) menggunakan binary log `mariadb-bin` berformat `ROW`.
 - **Replikasi asinkron**: jalankan replica `3308` dengan `bash database/msbd/06_replica_3308.sh` (lihat [docs/msbd/replication.md](docs/msbd/replication.md)).
+  > **Catatan `C12.sh`:** peringatan `chown` saat verifikasi `C12.sh` tanpa hak root pada direktori WSL/mounted bersifat **non-fatal** selama replica `3308` aktif (`Slave_IO_Running=Yes`, `Slave_SQL_Running=Yes`, `Seconds_Behind_Master=0`).
 
 ### F. Verifikasi Lengkap MSBD (`C01`–`C18`) & Tes Otomatis
 ```bash
@@ -220,6 +226,18 @@ Terdapat 46 tes: autentikasi, alur booking dan pembayaran, filter bintang dan ha
 | `/dashboard` | Dashboard pengguna (perlu login) |
 | `/profile` | Profil pengguna (perlu login) |
 | `/admin` | Panel admin (khusus admin) |
+| `/msbd` | Demo live 13 seksi MSBD (read-only) |
+
+## Frontend Quality Gate (Modern Web Guidance)
+
+Seluruh perubahan HTML, Blade, CSS, dan JS pada repositori ini mengikuti aturan **Modern Web Guidance (MWG)** yang terpasang pada empat file instruksi (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, dan `.github/copilot-instructions.md`):
+
+- **Semantik & Aksesibilitas:** landmark HTML (`header`/`nav`/`main`/`footer`), satu `<h1>` per halaman, setiap form control memiliki `<label>`, fokus keyboard terlihat (`:focus-visible`), serta `inert`/`aria-hidden` pada latar saat modal terbuka.
+- **Gerak & Tata Letak:** menghormati `prefers-reduced-motion`, mencegah *layout shift* dengan dimensi/rasio eksplisit pada media, dan *lazy-load* untuk gambar di bawah lipatan.
+- **Kontras & Pola Modern:** rasio kontras teks minimal `4.5:1`, indikator tidak bergantung pada warna saja, serta menggunakan pola CSS/JS baseline modern.
+- **Pemindaian Otomatis:** jalankan `npx modern-web-guidance@latest legacy-scan resources/views` dan `npx modern-web-guidance@latest legacy-scan public` sebelum commit (hasil pemindaian terakhir: **0 findings**).
+
+> **Catatan instalasi skill:** Folder `.agents/skills/modern-web-guidance` belum tersedia di dalam repositori, sehingga skill dipasang per-mesin dan gate dijalankan melalui 4 pointer instruksi + CLI `npx modern-web-guidance@latest`.
 
 ## Struktur Folder
 

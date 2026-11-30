@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $hotel['nama'] ?? 'Detail Hotel' }} – Roomify</title>
+    <title>{{ $hotel['nama'] ?? 'Detail Hotel' }} â€“ Roomify</title>
 
     <!-- Open Graph Metadata -->
     <meta property="og:type" content="hotel">
-    <meta property="og:title" content="{{ $hotel['nama'] ?? 'Hotel' }} – Roomify">
+    <meta property="og:title" content="{{ $hotel['nama'] ?? 'Hotel' }} â€“ Roomify">
     <meta property="og:description" content="{{ \Illuminate\Support\Str::limit($hotel['deskripsi'] ?? 'Pesan kamar nyaman di ' . ($hotel['nama'] ?? 'Hotel') . ' Medan dengan Roomify.', 150) }}">
     <meta property="og:image" content="{{ asset($hotel['foto'] ?? 'images/placeholder.svg') }}">
     <meta property="og:url" content="{{ url()->current() }}">
@@ -23,7 +24,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Tailwind CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -58,9 +59,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -70,8 +71,13 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();
@@ -81,7 +87,7 @@
         * { font-family: 'Inter', sans-serif; }
         body { scroll-behavior: smooth; }
 
-        /* ── Navbar glass ── */
+        /* â”€â”€ Navbar glass â”€â”€ */
         .navbar-glass {
             background: rgba(255,255,255,0.85);
             backdrop-filter: blur(16px);
@@ -89,79 +95,79 @@
             border-bottom: 1px solid rgba(255,255,255,0.4);
         }
 
-        /* ── Gradient hero ── */
+        /* â”€â”€ Gradient hero â”€â”€ */
         .hero-gradient { background: linear-gradient(135deg,#1e1b4b 0%,#312e81 30%,#4338ca 60%,#4f46e5 100%); }
 
-        /* ── Lightbox ── */
+        /* â”€â”€ Lightbox â”€â”€ */
         #lightbox { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; align-items:center; justify-content:center; }
         #lightbox.active { display:flex; }
         #lightbox img { max-width:90vw; max-height:88vh; border-radius:12px; object-fit:contain; }
 
-        /* ── Sticky booking card ── */
+        /* â”€â”€ Sticky booking card â”€â”€ */
         .booking-card { position:sticky; top:88px; }
 
-        /* ── Star filled/empty ── */
+        /* â”€â”€ Star filled/empty â”€â”€ */
         .star-filled { color:#f59e0b; }
         .star-empty  { color:#d1d5db; }
 
-        /* ── Read-more clamp ── */
+        /* â”€â”€ Read-more clamp â”€â”€ */
         .clamped { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; }
 
-        /* ── Thumbnail active ── */
+        /* â”€â”€ Thumbnail active â”€â”€ */
         .thumb-active { ring:2px; ring-offset:2px; ring-color:#4f46e5; border:2px solid #4f46e5; }
 
-        /* ── Facility icon pill ── */
+        /* â”€â”€ Facility icon pill â”€â”€ */
         .fac-pill { display:flex; align-items:center; gap:8px; padding:10px 14px; background:white; border:1px solid #e0e7ff; border-radius:12px; font-size:0.875rem; font-weight:500; color:#3730a3; transition:all .2s; }
         .fac-pill:hover { background:#eef2ff; border-color:#c7d2fe; }
 
-        /* ── Room card ── */
+        /* â”€â”€ Room card â”€â”€ */
         .room-card { background:white; border:1px solid #e5e7eb; border-radius:16px; padding:20px; transition:all .2s; }
         .room-card:hover { border-color:#818cf8; box-shadow:0 8px 24px rgba(99,102,241,.12); transform:translateY(-2px); }
 
-        /* ── Rating badge colors ── */
+        /* â”€â”€ Rating badge colors â”€â”€ */
         .badge-excellent { background:#059669; }
         .badge-good { background:#2563eb; }
         .badge-average { background:#d97706; }
 
-        /* ── Google Maps ── */
+        /* â”€â”€ Google Maps â”€â”€ */
         #hotel-map { width:100%; height:400px; border-radius:16px; border:1px solid #e5e7eb; }
 
-        /* ── Landmark list ── */
+        /* â”€â”€ Landmark list â”€â”€ */
         .landmark-item { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid #f1f5f9; }
         .landmark-item:last-child { border-bottom:none; }
 
-        /* ── Review placeholder card ── */
+        /* â”€â”€ Review placeholder card â”€â”€ */
         .review-card { background:white; border:1px solid #e5e7eb; border-radius:16px; padding:20px; }
 
-        /* ── Gradient button ── */
+        /* â”€â”€ Gradient button â”€â”€ */
         .btn-gradient { background:linear-gradient(135deg,#1d4ed8,#2563eb); color:white; font-weight:700; border-radius:12px; transition:all .2s; }
         .btn-gradient:hover { background:linear-gradient(135deg,#1e40af,#1d4ed8); box-shadow:0 4px 14px rgba(37,99,235,.35); transform:translateY(-1px); }
 
-        /* ── Section header underline ── */
+        /* â”€â”€ Section header underline â”€â”€ */
         .section-title { font-size:1.25rem; font-weight:800; color:#1e1b4b; display:flex; align-items:center; gap:8px; margin-bottom:1.25rem; }
         .section-title::after { content:''; flex:1; height:2px; background:linear-gradient(90deg,#e0e7ff,transparent); border-radius:2px; }
 
-        /* ── Pulsing dot ── */
+        /* â”€â”€ Pulsing dot â”€â”€ */
         @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:.4;} }
         .pulse-dot { animation:pulse-dot 2s infinite; }
 
-        /* ── Street View toggle btn ── */
+        /* â”€â”€ Street View toggle btn â”€â”€ */
         .sv-btn { background:white; border:1px solid #e5e7eb; border-radius:8px; padding:8px 14px; font-size:.8rem; font-weight:600; color:#4338ca; cursor:pointer; transition:all .2s; }
         .sv-btn:hover { background:#eef2ff; border-color:#818cf8; }
         .sv-btn.active { background:#4338ca; color:white; border-color:#4338ca; }
 
-        /* ── Share toast ── */
+        /* â”€â”€ Share toast â”€â”€ */
         #share-toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1e1b4b; color:white; padding:10px 20px; border-radius:30px; font-size:.875rem; font-weight:600; opacity:0; transition:opacity .3s; pointer-events:none; z-index:9000; }
         #share-toast.show { opacity:1; }
 
-        /* ── Scroll-to-top ── */
+        /* â”€â”€ Scroll-to-top â”€â”€ */
         #scroll-top { position:fixed; bottom:28px; right:24px; background:linear-gradient(135deg,#4338ca,#6366f1); color:white; border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 16px rgba(99,102,241,.4); opacity:0; transition:opacity .3s; z-index:999; }
         #scroll-top.show { opacity:1; }
 
-        /* ── Responsive tweaks ── */
+        /* â”€â”€ Responsive tweaks â”€â”€ */
         @media(max-width:1024px) { .booking-card { position:relative; top:auto; } }
 
-        /* ── Dark Mode Cohesion ── */
+        /* â”€â”€ Dark Mode Cohesion â”€â”€ */
         html.dark body { background: #0b0f19 !important; color: #f1f5f9 !important; }
         html.dark .navbar-glass { background: rgba(11, 15, 25, 0.9) !important; border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important; }
         html.dark .bg-white { background-color: #1e293b !important; color: #f1f5f9 !important; border-color: rgba(255, 255, 255, 0.1) !important; }
@@ -176,9 +182,9 @@
 </head>
 <body class="bg-slate-50 antialiased min-h-screen" typeof="schema:Hotel roomify:Hotel" about="https://roomify.example/ontology#{{ $id }}">
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      STICKY TOP BAR: LIVE CLOCK & NAVBAR
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <div class="sticky top-0 z-50">
     <x-live-clock-bar />
     <x-navbar active="search" />
@@ -195,9 +201,9 @@
     </div>
 </div>
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      PHOTO GALLERY
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 @if(!empty($hotel['galeri']))
 <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-5">
     <!-- Hero Image -->
@@ -262,12 +268,12 @@
     <img id="lightbox-img" src="" alt="Foto hotel" onclick="event.stopPropagation()">
 </div>
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      MAIN CONTENT
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6 pb-16">
 
-    <!-- ── HOTEL HEADER ── -->
+    <!-- â”€â”€ HOTEL HEADER â”€â”€ -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
             <!-- Left: Name + meta -->
@@ -300,7 +306,7 @@
                     @endif
                     <span class="text-xs text-slate-400 font-medium">
                         <i class="fa-regular fa-comment-dots"></i>
-                        {{ $hotel['jumlahReview'] ?? '—' }} ulasan
+                        {{ $hotel['jumlahReview'] ?? 'â€”' }} ulasan
                     </span>
                 </div>
 
@@ -368,15 +374,15 @@
         </div>
     </div>
 
-    <!-- ── TWO-COLUMN LAYOUT ── -->
+    <!-- â”€â”€ TWO-COLUMN LAYOUT â”€â”€ -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- ════════════════════════════════
+        <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
              LEFT COLUMN (content)
-        ════════════════════════════════ -->
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
         <div class="lg:col-span-2 space-y-6">
 
-            <!-- ── DESCRIPTION ── -->
+            <!-- â”€â”€ DESCRIPTION â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <h2 class="section-title"><i class="fa-solid fa-align-left text-indigo-500"></i>Deskripsi Hotel</h2>
                 <div id="desc-text" class="clamped text-slate-600 leading-relaxed text-sm" property="roomify:description schema:description">
@@ -390,7 +396,7 @@
                 @endif
             </div>
 
-            <!-- ── FACILITIES ── -->
+            <!-- â”€â”€ FACILITIES â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <h2 class="section-title"><i class="fa-solid fa-star text-indigo-500"></i>Fasilitas Utama</h2>
                 @if(!empty($hotel['fasilitas']))
@@ -410,7 +416,7 @@
                         elseif(str_contains($fl,'lift') || str_contains($fl,'elevator')) $icon = 'fa-elevator';
                         elseif(str_contains($fl,'laundry') || str_contains($fl,'cuci')) $icon = 'fa-shirt';
                         elseif(str_contains($fl,'tv') || str_contains($fl,'televisi')) $icon = 'fa-tv';
-                        elseif(str_contains($fl,'minibar') || str_contains($fl,'bar') || str_contains($fl,'café') || str_contains($fl,'cafe')) $icon = 'fa-mug-hot';
+                        elseif(str_contains($fl,'minibar') || str_contains($fl,'bar') || str_contains($fl,'cafÃ©') || str_contains($fl,'cafe')) $icon = 'fa-mug-hot';
                     @endphp
                     <span rel="roomify:hasFacility" class="fac-pill">
                         <i class="fa-solid {{ $icon }} text-indigo-500"></i>
@@ -426,7 +432,7 @@
                 @endif
             </div>
 
-            <!-- ── ROOM TYPES ── -->
+            <!-- â”€â”€ ROOM TYPES â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <h2 class="section-title"><i class="fa-solid fa-bed text-indigo-500"></i>Tipe Kamar Tersedia</h2>
                 @if(!empty($hotel['kamar']))
@@ -482,7 +488,7 @@
                 @endif
             </div>
 
-            <!-- ── GOOGLE MAPS ── -->
+            <!-- â”€â”€ GOOGLE MAPS â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="section-title mb-0"><i class="fa-solid fa-map-pin text-indigo-500"></i>Lokasi & Navigasi Hotel</h2>
@@ -496,7 +502,7 @@
                     </div>
                 </div>
 
-                <!-- ── LIVE ROUTE & DIRECTIONS CONTROLS ── -->
+                <!-- â”€â”€ LIVE ROUTE & DIRECTIONS CONTROLS â”€â”€ -->
                 <div class="mb-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="flex items-center gap-3">
@@ -518,8 +524,8 @@
                                 <span>Dari Posisi Saya</span>
                             </button>
                             <select id="travel-mode-select" onchange="onTravelModeChanged()" class="bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-2.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400">
-                                <option value="DRIVING">🚗 Berkendara</option>
-                                <option value="WALKING">🚶 Jalan Kaki</option>
+                                <option value="DRIVING">ðŸš— Berkendara</option>
+                                <option value="WALKING">ðŸš¶ Jalan Kaki</option>
                             </select>
                         </div>
                     </div>
@@ -528,16 +534,16 @@
                     <div class="mt-3 pt-3 border-t border-slate-200/70 flex flex-wrap items-center gap-2 text-xs">
                         <span class="text-slate-400 text-[11px] font-semibold">Atau rute dari titik awal Medan:</span>
                         <button type="button" onclick="calculateRouteFromCoords(3.5928, 98.6748, 'Stasiun Kereta Api Medan (KM 0)')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 font-semibold text-[11px] transition shadow-xs">
-                            🚆 Stasiun Medan (KM 0)
+                            ðŸš† Stasiun Medan (KM 0)
                         </button>
                         <button type="button" onclick="calculateRouteFromCoords(3.5995, 98.8330, 'Bandara Internasional Kualanamu')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 font-semibold text-[11px] transition shadow-xs">
-                            ✈️ Bandara Kualanamu
+                            âœˆï¸ Bandara Kualanamu
                         </button>
                         <button type="button" onclick="calculateRouteFromCoords(3.5793, 98.6820, 'Istana Maimun')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 font-semibold text-[11px] transition shadow-xs">
-                            🏛️ Istana Maimun
+                            ðŸ›ï¸ Istana Maimun
                         </button>
                         <button type="button" onclick="calculateRouteFromCoords(3.5857, 98.6722, 'Sun Plaza Medan')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 text-slate-700 font-semibold text-[11px] transition shadow-xs">
-                            🛍️ Sun Plaza
+                            ðŸ›ï¸ Sun Plaza
                         </button>
                     </div>
 
@@ -587,7 +593,7 @@
                 </div>
             </div>
 
-            <!-- ── NEARBY LANDMARKS ── -->
+            <!-- â”€â”€ NEARBY LANDMARKS â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <h2 class="section-title"><i class="fa-solid fa-landmark text-indigo-500"></i>Landmark Terdekat</h2>
                 @if(!empty($hotel['landmarks']))
@@ -615,12 +621,12 @@
                 @endif
             </div>
 
-            <!-- ── LANDMARK EKSTERNAL (SPARQL DBpedia / Wikidata) ── -->
+            <!-- â”€â”€ LANDMARK EKSTERNAL (SPARQL DBpedia / Wikidata) â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                     <h2 class="section-title mb-0">
                         <i class="fa-solid fa-globe text-emerald-500"></i>
-                        Landmark sekitar — sumber: {{ strtolower($hotel['external_source'] ?? 'dbpedia') }}
+                        Landmark sekitar â€” sumber: {{ strtolower($hotel['external_source'] ?? 'dbpedia') }}
                     </h2>
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <i class="fa-solid fa-network-wired text-xs"></i>
@@ -658,7 +664,7 @@
                 @endif
             </div>
 
-            <!-- ── REVIEWS PLACEHOLDER ── -->
+            <!-- â”€â”€ REVIEWS PLACEHOLDER â”€â”€ -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
                 <div class="flex items-center justify-between mb-5">
                     <h2 class="section-title mb-0"><i class="fa-solid fa-star text-indigo-500"></i>Ulasan Tamu</h2>
@@ -724,9 +730,9 @@
             </div>
         </div>
 
-        <!-- ════════════════════════════════
+        <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
              RIGHT COLUMN: Quick Reservation & Policy Highlights
-        ════════════════════════════════ -->
+        â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
         <div>
             <div id="booking-card" class="booking-card">
                 <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-indigo-100 dark:border-slate-800 overflow-hidden">
@@ -748,7 +754,7 @@
                         <div class="flex items-center gap-1.5 mt-2">
                             <i class="fa-solid fa-star text-amber-400 text-xs"></i>
                             <span class="text-white text-xs font-bold">{{ number_format((float)($hotel['rating'] ?? 0), 1) }}</span>
-                            <span class="text-indigo-300 text-xs">· {{ $hotel['jumlahReview'] ?? 0 }} ulasan wisatawan</span>
+                            <span class="text-indigo-300 text-xs">Â· {{ $hotel['jumlahReview'] ?? 0 }} ulasan wisatawan</span>
                         </div>
                         @endif
                     </div>
@@ -830,9 +836,9 @@
     </div>
 </main>
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      RDF METADATA MODAL (RDFa, JSON-LD, Turtle, SPARQL)
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <div id="rdf-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 relative max-h-[90vh] flex flex-col">
 
@@ -983,16 +989,16 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
 </div>
 
 <!-- Share Toast -->
-<div id="share-toast">Link disalin ke clipboard! 🎉</div>
+<div id="share-toast">Link disalin ke clipboard! ðŸŽ‰</div>
 
 <!-- Scroll to Top -->
 <div id="scroll-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
     <i class="fa-solid fa-arrow-up text-sm"></i>
 </div>
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      GOOGLE MAPS API
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <script>
     // Hotel coordinates from PHP with safe parsing
     const HOTEL_LAT = parseFloat("{{ $hotel['latitude'] ?? '3.5952' }}") || 3.5952;
@@ -1211,7 +1217,7 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
 
                 const originEl = document.getElementById('route-origin-text');
                 if (originEl) {
-                    originEl.innerText = `Dari: ${originName} → Menuju ${HOTEL_NAME}`;
+                    originEl.innerText = `Dari: ${originName} â†’ Menuju ${HOTEL_NAME}`;
                 }
 
                 const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${originCoords.lat},${originCoords.lng}&destination=${HOTEL_LAT},${HOTEL_LNG}&travelmode=${modeVal.toLowerCase()}`;
@@ -1230,7 +1236,7 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
                             </span>
                             <div class="flex-1">
                                 <div class="text-white font-medium">${st.instructions}</div>
-                                <div class="text-[10px] text-slate-400 mt-0.5">${st.distance.text} · ${st.duration.text}</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">${st.distance.text} Â· ${st.duration.text}</div>
                             </div>
                         </div>
                     `).join('');
@@ -1303,7 +1309,7 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
 
                 const originEl = document.getElementById('route-origin-text');
                 if (originEl) {
-                    originEl.innerText = `Dari: ${originName} → Menuju ${HOTEL_NAME}`;
+                    originEl.innerText = `Dari: ${originName} â†’ Menuju ${HOTEL_NAME}`;
                 }
 
                 const gmapsBtn = document.getElementById('btn-open-gmaps-nav');
@@ -1380,7 +1386,7 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
         const summaryEl = document.getElementById('route-summary-text');
         if (summaryEl) summaryEl.innerHTML = `Navigasi Jalur Langsung`;
         const originEl = document.getElementById('route-origin-text');
-        if (originEl) originEl.innerText = `Dari: ${originName} → Menuju ${HOTEL_NAME}`;
+        if (originEl) originEl.innerText = `Dari: ${originName} â†’ Menuju ${HOTEL_NAME}`;
     }
 
     function switchToMap() {
@@ -1416,11 +1422,11 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
     src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.key') }}&callback=initMap&libraries=places,geometry">
 </script>
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      PAGE SCRIPTS
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <script>
-    // ── Gallery / Lightbox ──
+    // â”€â”€ Gallery / Lightbox â”€â”€
     const galleryImages = @json(array_map(fn($g) => asset($g), $hotel['galeri'] ?? []));
     let currentPhotoIdx = 0;
 
@@ -1467,7 +1473,7 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
         if (e.key === 'Escape') closeLightbox(e);
     });
 
-    // ── Description toggle ──
+    // â”€â”€ Description toggle â”€â”€
     function toggleDesc() {
         const el = document.getElementById('desc-text');
         const btn = document.getElementById('desc-toggle-txt');
@@ -1483,7 +1489,7 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
         }
     }
 
-    // ── Booking price calculator ──
+    // â”€â”€ Booking price calculator â”€â”€
     function calcNights() {
         const checkin = new Date(document.getElementById('checkin').value);
         const checkout = new Date(document.getElementById('checkout').value);
@@ -1504,19 +1510,19 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
         document.getElementById('total-price').textContent = 'Rp ' + Math.round(total).toLocaleString('id-ID');
     }
 
-    // ── Guest counter ──
+    // â”€â”€ Guest counter â”€â”€
     function adjustGuests(delta) {
         const inp = document.getElementById('guests');
         const val = parseInt(inp.value) + delta;
         if (val >= 1 && val <= 10) inp.value = val;
     }
 
-    // ── Scroll to booking ──
+    // â”€â”€ Scroll to booking â”€â”€
     function scrollToBooking() {
         document.getElementById('booking-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // ── Share hotel ──
+    // â”€â”€ Share hotel â”€â”€
     function shareHotel() {
         const url = window.location.href;
         if (navigator.share) {
@@ -1530,13 +1536,13 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
         }
     }
 
-    // ── Scroll-to-top button ──
+    // â”€â”€ Scroll-to-top button â”€â”€
     const scrollBtn = document.getElementById('scroll-top');
     window.addEventListener('scroll', () => {
         scrollBtn.classList.toggle('show', window.scrollY > 400);
     });
 
-    // ── Init on load ──
+    // â”€â”€ Init on load â”€â”€
     document.addEventListener('DOMContentLoaded', () => {
         // Fetch SPARQL Eksternal via vanilla JS
         const hotelId = "{{ $id }}";
@@ -1593,9 +1599,9 @@ SELECT ?nama ?alamat ?deskripsi ?bintang ?rating ?jumlahReview ?harga ?lat ?lon 
     });
 </script>
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      SECTION: LANDMARK SEKITAR (SPARQL EKSTERNAL)
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <section id="section-landmark-eksternal" class="max-w-7xl mx-auto px-4 sm:px-6 mb-12">
     <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100 dark:border-slate-700">

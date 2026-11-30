@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pemesanan Berhasil – Roomify</title>
+    <title>Pemesanan Berhasil â€“ Roomify</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -27,17 +28,17 @@
             var mode = localStorage.getItem('theme_mode') || 'auto';
             var effectiveTheme = (mode === 'auto') ? window.getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         })();
 
         window.applyRoomifyTheme = function(theme) {
             if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         };
 
@@ -154,19 +155,19 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Hotel Tujuan</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{{ $booking['hotel_name'] ?? '–' }}</p>
+                            <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{{ $booking['hotel_name'] ?? 'â€“' }}</p>
                             <p class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5">Kota Medan</p>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Tipe Kamar</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{{ $booking['room_type'] ?? '–' }}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $booking['nights'] ?? 1 }} Malam · {{ $booking['guests'] ?? 1 }} Tamu</p>
+                            <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{{ $booking['room_type'] ?? 'â€“' }}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $booking['nights'] ?? 1 }} Malam Â· {{ $booking['guests'] ?? 1 }} Tamu</p>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Jadwal Check-in</p>
                             <p class="font-extrabold text-slate-900 dark:text-white text-sm">
                                 @php
-                                    try { echo \Carbon\Carbon::parse($booking['checkin'] ?? '')->isoFormat('D MMMM YYYY'); } catch(\Exception $e) { echo $booking['checkin'] ?? '–'; }
+                                    try { echo \Carbon\Carbon::parse($booking['checkin'] ?? '')->isoFormat('D MMMM YYYY'); } catch(\Exception $e) { echo $booking['checkin'] ?? 'â€“'; }
                                 @endphp
                             </p>
                             <span class="inline-block text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded mt-1">Mulai pukul 14:00 WIB</span>
@@ -175,15 +176,15 @@
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Jadwal Check-out</p>
                             <p class="font-extrabold text-slate-900 dark:text-white text-sm">
                                 @php
-                                    try { echo \Carbon\Carbon::parse($booking['checkout'] ?? '')->isoFormat('D MMMM YYYY'); } catch(\Exception $e) { echo $booking['checkout'] ?? '–'; }
+                                    try { echo \Carbon\Carbon::parse($booking['checkout'] ?? '')->isoFormat('D MMMM YYYY'); } catch(\Exception $e) { echo $booking['checkout'] ?? 'â€“'; }
                                 @endphp
                             </p>
                             <span class="inline-block text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2 py-0.5 rounded mt-1">Maksimal pukul 12:00 WIB</span>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Nama Pemesan</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm">{{ $booking['name'] ?? '–' }}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $booking['email'] ?? '–' }}</p>
+                            <p class="font-extrabold text-slate-900 dark:text-white text-sm">{{ $booking['name'] ?? 'â€“' }}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $booking['email'] ?? 'â€“' }}</p>
                         </div>
                         <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
                             <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Identitas e-KTP (NIK)</p>

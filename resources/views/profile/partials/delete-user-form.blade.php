@@ -31,6 +31,7 @@
                 <input id="password"
                        name="password"
                        type="password"
+                       autocomplete="current-password"
                        class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:border-rose-600 focus:ring-4 focus:ring-rose-500/20"
                        placeholder="Masukkan kata sandi untuk konfirmasi..." />
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1.5 text-xs text-rose-500" />

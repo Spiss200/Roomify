@@ -26,3 +26,27 @@ Dokumen ini memetakan seluruh materi Manajemen Sistem Basis Data (**P1–P12**) 
 ## Ringkasan Verifikasi Otomatis Total
 
 Seluruh skrip verifikasi `C01`–`C17` dijalankan berurutan oleh [docs/msbd/verifikasi/RUN_ALL.sh](docs/msbd/verifikasi/RUN_ALL.sh) dan diuji pada dataset hidup **559 bookings** (dengan tes fitur PHPUnit terisolasi pada database `roomify_test`).
+
+### Verifikasi Halaman Demo `/msbd` (C19) & Frontend Quality Gate (MWG)
+
+| Kode | Topik / Cakupan | Implementasi | File Verifikasi |
+| :--- | :--- | :--- | :--- |
+| **C19** | Halaman demo live `/msbd` (13 seksi read-only: ringkasan objek `information_schema`, `fn_hitung_total(350000,2,0.11)` = `777000`, demo trigger dalam transaksi `rollBack`, idempotency `sp_proses_pembayaran` SQLSTATE `45000`, `v_booking_detail`, `v_booking_own` via `app_session_user`, `mv_pendapatan_bulanan`, `EVENTS`, `PARTITIONS`, `EXPLAIN`, CTE + window `SUM/LAG OVER`, `roomify_restore_test.bookings`, matriks role) | [app/Http/Controllers/MsbdDemoController.php](app/Http/Controllers/MsbdDemoController.php), [resources/views/msbd/index.blade.php](resources/views/msbd/index.blade.php), [resources/views/msbd/_table.blade.php](resources/views/msbd/_table.blade.php) | [docs/msbd/verifikasi/C19.sh](docs/msbd/verifikasi/C19.sh) |
+
+**Catatan Modern Web Guidance (MWG):**
+- Gate kualitas frontend terpasang di `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, dan `.github/copilot-instructions.md`.
+- Folder `.agents/skills/modern-web-guidance` belum ada di repositori; skill dipasang per-mesin dan gate aktif melalui 4 pointer instruksi tersebut + CLI `npx modern-web-guidance@latest`.
+- Pemindaian `legacy-scan` pada `resources/views` dan `public` menghasilkan **0 findings** setelah perbaikan aksesibilitas, `:focus-visible`, `prefers-reduced-motion`, `color-scheme`, dan konsistensi UTF-8.
+
+---
+
+## Lampiran Hash Commit Final (Fase D — Branch `feat/ui-msbd`)
+
+| Task | Deskripsi Singkat | Hash Commit |
+| :--- | :--- | :--- |
+| **D0** | Rapikan `.gitignore` (`*.zip`, `*.sql.gz`), grep `HARUS:` di `RUN_ALL.sh`, header `04_verifikasi.sql`, catatan `README.md` | `9af7145` |
+| **D1** | Pasang frontend quality gate Modern Web Guidance di 4 pointer instruksi | `d805a77` |
+| **D2** | Tambah halaman demo live `/msbd` (13 seksi read-only) dan verifikasi `C19.sh` | `16b2520` |
+| **D3** | Polish frontend berpandu MWG pada `resources/views` dan perbaikan encoding/JS | `b684995` |
+| **D4** | Perbaiki race condition `cleanup_pitr` di `C12.sh` & verifikasi total (`RUN_ALL.sh` exit 0, 63 tests passed, HTTP 200, Fuseki 209 hotel, 559 bookings) | `6c85499` |
+| **D5** | Pembaruan `README.md` (seksi MWG & rute `/msbd`) dan `docs/msbd/laporan.md` (baris `C19`, catatan MWG, lampiran hash commit) | *(commit D5)* |

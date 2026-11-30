@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>SPARQL Playground & Ontologi Web Semantik – Roomify Medan</title>
+    <title>SPARQL Playground & Ontologi Web Semantik â€“ Roomify Medan</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,9 +56,9 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -67,15 +68,20 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') document.documentElement.classList.add('dark');
-                else document.documentElement.classList.remove('dark');
+                if (nextMode === 'dark') {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                }
             }
         }
         initTheme();
     </script>
 
     <!-- FontAwesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <style>
         * { font-family: 'Inter', sans-serif; }
@@ -212,7 +218,7 @@
                             <div>
                                 <div class="flex justify-between text-xs font-semibold mb-1">
                                     <span>Minimum Rating:</span>
-                                    <span id="filter-rating-val" class="text-emerald-600 font-bold">4.0 ★</span>
+                                    <span id="filter-rating-val" class="text-emerald-600 font-bold">4.0 â˜…</span>
                                 </div>
                                 <input type="range" id="filter-rating-input" min="3.0" max="5.0" step="0.1" value="4.0"
                                        class="w-full accent-emerald-600" oninput="updateFilterQuery()">
@@ -537,7 +543,7 @@ SELECT ?nama ?harga ?bintang ?alamat WHERE {
             const p = document.getElementById('filter-price-input').value;
             const r = document.getElementById('filter-rating-input').value;
             document.getElementById('filter-price-val').innerText = 'Rp ' + parseInt(p).toLocaleString('id-ID');
-            document.getElementById('filter-rating-val').innerText = parseFloat(r).toFixed(1) + ' ★';
+            document.getElementById('filter-rating-val').innerText = parseFloat(r).toFixed(1) + ' â˜…';
 
             const query = `PREFIX roomify: <https://roomify.example/ontology#>
 SELECT ?nama ?harga ?rating WHERE {

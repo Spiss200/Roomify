@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Roomify – Pesan Hotel Nyaman & Murah di Kota Medan</title>
+    <title>Roomify â€“ Pesan Hotel Nyaman & Murah di Kota Medan</title>
     <meta name="description" content="Temukan 312 hotel terbaik di Medan dekat landmark populer seperti Istana Maimun, Sun Plaza, dan Stasiun Kereta Api. Garansi harga hemat, check-in instan, dan navigasi Google Maps.">
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -16,7 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <!-- Font Awesome 6.5 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- Tailwind CDN with custom config -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -85,9 +86,9 @@
         }
         function applyTheme(theme) {
             if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
         function toggleTheme() {
@@ -116,7 +117,7 @@
             color: #f1f5f9;
         }
 
-        /* ─── Hero Ambient Mesh with Authentic Landmark Backdrop ─── */
+        /* â”€â”€â”€ Hero Ambient Mesh with Authentic Landmark Backdrop â”€â”€â”€ */
         .hero-mesh {
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.96) 60%, #f8fafc 100%),
                         url('/images/landmarks/masjid-raya.jpg') center/cover no-repeat;
@@ -128,7 +129,7 @@
             background-attachment: fixed;
         }
 
-        /* ─── Glassmorphism ─── */
+        /* â”€â”€â”€ Glassmorphism â”€â”€â”€ */
         .glass-nav {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(20px);
@@ -165,7 +166,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        /* ─── Gradients & Typography ─── */
+        /* â”€â”€â”€ Gradients & Typography â”€â”€â”€ */
         .text-gradient {
             background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #3b82f6 100%);
             -webkit-background-clip: text;
@@ -189,7 +190,7 @@
             box-shadow: 0 8px 20px 0 rgba(37, 99, 235, 0.35);
         }
 
-        /* ─── Landmark Card ─── */
+        /* â”€â”€â”€ Landmark Card â”€â”€â”€ */
         .landmark-card {
             border-radius: 22px;
             overflow: hidden;
@@ -229,7 +230,7 @@
             transform: scale(1.08);
         }
 
-        /* ─── Form Inputs ─── */
+        /* â”€â”€â”€ Form Inputs â”€â”€â”€ */
         .search-input {
             background: #ffffff;
             border: 1.5px solid #cbd5e1;
@@ -257,7 +258,7 @@
             box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.2);
         }
 
-        /* ─── Facility Chips ─── */
+        /* â”€â”€â”€ Facility Chips â”€â”€â”€ */
         .fac-chip {
             display: inline-flex;
             align-items: center;
@@ -286,7 +287,7 @@
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
         }
 
-        /* ─── Autocomplete Dropdown ─── */
+        /* â”€â”€â”€ Autocomplete Dropdown â”€â”€â”€ */
         #suggest-box {
             position: absolute;
             top: 100%;
@@ -331,17 +332,17 @@
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased overflow-x-hidden">
 
-{{-- ═══════════════════════════════════════════════════════════
+{{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      TOP LIVE SYSTEM CLOCK & STICKY GLASS NAVBAR
-═══════════════════════════════════════════════════════════ --}}
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
 <div class="fixed top-0 left-0 right-0 z-50">
     <x-live-clock-bar />
     <x-navbar active="home" />
 </div>
 
-{{-- ═══════════════════════════════════════════════════════════
+{{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      HERO SECTION WITH GLOWING MESH & COMPREHENSIVE SEARCH
-═══════════════════════════════════════════════════════════ --}}
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
 <section class="hero-mesh pt-32 pb-20 px-4 sm:px-6 lg:px-8 relative overflow-hidden min-h-[85vh] flex items-center">
     <div class="max-w-7xl mx-auto w-full relative z-10">
 
@@ -373,7 +374,7 @@
                 <div class="text-xs text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider mt-1">Landmark Ikonik</div>
             </div>
             <div class="glass-card rounded-2xl p-4 text-center transform transition-transform hover:-translate-y-1">
-                <div class="text-2xl sm:text-3xl font-black text-gradient-gold">4.8★</div>
+                <div class="text-2xl sm:text-3xl font-black text-gradient-gold">4.8â˜…</div>
                 <div class="text-xs text-slate-600 dark:text-slate-300 font-semibold uppercase tracking-wider mt-1">Rating Kepuasan</div>
             </div>
             <div class="glass-card rounded-2xl p-4 text-center transform transition-transform hover:-translate-y-1">
@@ -382,7 +383,7 @@
             </div>
         </div>
 
-        <!-- ── GLASS SEARCH BOX ── -->
+        <!-- â”€â”€ GLASS SEARCH BOX â”€â”€ -->
         <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto shadow-2xl relative">
             <form action="{{ url('/search') }}" method="GET" id="search-form">
 
@@ -416,7 +417,7 @@
                                 <option value="">Semua Landmark Medan (25 Lokasi)</option>
                                 @foreach($landmarks ?? [] as $lm)
                                     <option value="{{ $lm['nama'] }}" {{ request('landmark') == $lm['nama'] ? 'selected' : '' }}>
-                                        📍 {{ $lm['nama'] }} ({{ $lm['kat'] ?? 'Landmark' }})
+                                        ðŸ“ {{ $lm['nama'] }} ({{ $lm['kat'] ?? 'Landmark' }})
                                     </option>
                                 @endforeach
                             </select>
@@ -434,9 +435,9 @@
                         </label>
                         <select name="star" class="search-input">
                             <option value="">Semua Bintang</option>
-                            <option value="5" {{ request('star') == '5' ? 'selected' : '' }}>⭐⭐⭐⭐⭐ 5 Bintang</option>
-                            <option value="4" {{ request('star') == '4' ? 'selected' : '' }}>⭐⭐⭐⭐ 4+ Bintang</option>
-                            <option value="3" {{ request('star') == '3' ? 'selected' : '' }}>⭐⭐⭐ 3+ Bintang</option>
+                            <option value="5" {{ request('star') == '5' ? 'selected' : '' }}>â­â­â­â­â­ 5 Bintang</option>
+                            <option value="4" {{ request('star') == '4' ? 'selected' : '' }}>â­â­â­â­ 4+ Bintang</option>
+                            <option value="3" {{ request('star') == '3' ? 'selected' : '' }}>â­â­â­ 3+ Bintang</option>
                         </select>
                     </div>
 
@@ -513,9 +514,9 @@
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════════════════════════
+{{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      DESTINASI LANDMARK MEDAN (13 ICONIC LANDMARKS)
-═══════════════════════════════════════════════════════════ --}}
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
 <section id="destinasi" class="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-900/60 border-t border-b border-slate-200 dark:border-white/5 relative">
     <div class="max-w-7xl mx-auto">
 
@@ -597,9 +598,9 @@
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════════════════════════
+{{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      HOTEL PILIHAN PREMIUM MEDAN (CURATED SHOWCASE)
-═══════════════════════════════════════════════════════════ --}}
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
 <section id="hotel-pilihan" class="py-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-900 relative">
     <div class="max-w-7xl mx-auto">
 
@@ -683,7 +684,7 @@
                             <i class="fa-solid fa-star text-[10px]"></i> {{ $hotel['star'] }} Bintang
                         </div>
                         <div class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm text-slate-800 text-[11px] font-bold px-2 py-0.5 rounded-lg">
-                            ⭐ {{ $hotel['rating'] }} <span class="text-slate-400">({{ $hotel['reviews'] }})</span>
+                            â­ {{ $hotel['rating'] }} <span class="text-slate-400">({{ $hotel['reviews'] }})</span>
                         </div>
                         <div class="absolute bottom-2 left-3 text-white text-xs font-semibold flex items-center gap-1">
                             <i class="fa-solid fa-route text-indigo-400"></i> {{ $hotel['landmark'] }}
@@ -729,9 +730,9 @@
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════════════════════════
+{{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      KEUNGGULAN MEMESAN DI ROOMIFY
-═══════════════════════════════════════════════════════════ --}}
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
 <section id="keunggulan" class="py-24 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-white/5 relative">
     <div class="max-w-7xl mx-auto">
 
@@ -817,17 +818,17 @@
     </div>
 </section>
 
-{{-- ═══════════════════════════════════════════════════════════
+{{-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      FOOTER
-═══════════════════════════════════════════════════════════ --}}
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• --}}
 <x-footer />
 
 <!-- Floating AI Chatbot Widget -->
 <x-ai-chat-widget />
 
-<!-- ══════════════════════════════════════════════════════
+<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
      SCRIPTS: AUTOCOMPLETE & SCROLL
-════════════════════════════════════════════════════════ -->
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
 <script>
     // Autocomplete /suggest
     const searchInput = document.getElementById('search-q');

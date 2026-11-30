@@ -2,6 +2,8 @@
 -- Dipilih: SELECT langsung dari information_schema + tabel ringkasan; file tunggal idempoten.
 -- Alternatif: test suite Laravel (ditolak: butuh aplikasi jalan, tidak mandiri).
 -- Diminta: bukti tiap objek bisa diulang (Bab 3 laporan).
+-- Dipilih: eksekusi ulang langsung terhadap objek live di schema roomify (function, view, MV, audit_log, partisi, event, trigger, procedure).
+-- Alternatif: verifikasi statis dari file DDL tanpa menguji objek live di MariaDB.
 USE roomify;
 SELECT 'FUNCTION' AS objek, fn_hitung_total(350000,2,0.11) AS hasil;
 SELECT 'VIEW' AS objek, COUNT(*) AS hasil FROM v_booking_detail;

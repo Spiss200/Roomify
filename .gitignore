@@ -37,7 +37,14 @@ database/database.sqlite
 # Runtime replikasi & drill backup MSBD
 /storage/msbd/
 /docs/msbd/backup/*_drill_*.sql
+<<<<<<< HEAD
 *.zip
 *.sql.gz
 *.sql
 hasil_sparql.txt
+=======
+
+# Arsip & dump terkompresi
+*.zip
+*.sql.gz
+>>>>>>> 1c7e930c0a16c989b1a0ef262be6a27508bfb980

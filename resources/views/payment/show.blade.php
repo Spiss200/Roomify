@@ -3,12 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pembayaran – Roomify</title>
+    <title>Pembayaran â€“ Roomify</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -27,17 +28,17 @@
             var mode = localStorage.getItem('theme_mode') || 'auto';
             var effectiveTheme = (mode === 'auto') ? window.getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         })();
 
         window.applyRoomifyTheme = function(theme) {
             if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
+                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         };
 
@@ -352,7 +353,7 @@
                         </button>
                         <p class="text-center text-xs text-slate-500 dark:text-slate-400 mt-3 flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-lock text-emerald-500"></i>
-                            <span>256-bit SSL Encrypted · Transaksi Aman & Terverifikasi</span>
+                            <span>256-bit SSL Encrypted Â· Transaksi Aman & Terverifikasi</span>
                         </p>
                     </form>
                 </div>
@@ -380,21 +381,21 @@
                     </div>
                     @endif
 
-                    <h4 class="font-black text-slate-900 dark:text-white text-base leading-snug mb-1">{{ $booking['hotel_name'] ?? '–' }}</h4>
-                    <p class="text-xs text-indigo-600 dark:text-indigo-400 mb-5 font-bold uppercase tracking-wider">{{ $booking['room_type'] ?? '–' }}</p>
+                    <h4 class="font-black text-slate-900 dark:text-white text-base leading-snug mb-1">{{ $booking['hotel_name'] ?? 'â€“' }}</h4>
+                    <p class="text-xs text-indigo-600 dark:text-indigo-400 mb-5 font-bold uppercase tracking-wider">{{ $booking['room_type'] ?? 'â€“' }}</p>
 
                     <div class="space-y-3 text-xs">
                         <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-calendar-check text-indigo-500 w-4"></i> Check-in</span>
                             <span class="font-bold text-slate-900 dark:text-white">
-                                {{ $booking['checkin'] ?? '–' }}
+                                {{ $booking['checkin'] ?? 'â€“' }}
                                 <span class="text-[10px] bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 rounded font-mono ml-1">14:00 WIB</span>
                             </span>
                         </div>
                         <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-calendar-xmark text-purple-500 w-4"></i> Check-out</span>
                             <span class="font-bold text-slate-900 dark:text-white">
-                                {{ $booking['checkout'] ?? '–' }}
+                                {{ $booking['checkout'] ?? 'â€“' }}
                                 <span class="text-[10px] bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 px-1.5 py-0.5 rounded font-mono ml-1">12:00 WIB</span>
                             </span>
                         </div>
@@ -408,7 +409,7 @@
                         </div>
                         <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
                             <span class="flex items-center gap-2"><i class="fa-solid fa-user text-indigo-500 w-4"></i> Pemesan</span>
-                            <span class="font-bold text-slate-900 dark:text-white truncate max-w-[150px]">{{ $booking['name'] ?? '–' }}</span>
+                            <span class="font-bold text-slate-900 dark:text-white truncate max-w-[150px]">{{ $booking['name'] ?? 'â€“' }}</span>
                         </div>
                         @if(!empty($booking['no_ktp']))
                         <div class="flex items-center justify-between text-slate-600 dark:text-slate-400">
@@ -429,7 +430,7 @@
 
                     <div class="border-t border-dashed border-slate-200 dark:border-slate-700 mt-5 pt-4 space-y-2 text-xs">
                         <div class="flex justify-between text-slate-600 dark:text-slate-400">
-                            <span>Rp {{ number_format($perMalam, 0, ',', '.') }} × {{ $nights }} malam</span>
+                            <span>Rp {{ number_format($perMalam, 0, ',', '.') }} Ã— {{ $nights }} malam</span>
                             <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex justify-between text-slate-600 dark:text-slate-400">
