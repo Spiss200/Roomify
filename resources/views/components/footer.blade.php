@@ -82,13 +82,32 @@
                 </ul>
             </div>
 
-            <!-- Col 3: Support -->
+            <!-- Col 3: Support & Legal -->
             <div>
-                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-300 mb-5">Support</h2>
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-300 mb-5">Support &amp; Legal</h2>
                 <ul class="space-y-3 text-sm text-gray-300">
                     <li>Check-in <strong class="text-white font-semibold">14:00 WIB</strong> • Check-out <strong class="text-white font-semibold">12:00 WIB</strong></li>
                     <li>Verifikasi Tamu: <strong class="text-white font-semibold">e-KTP 16 Digit</strong></li>
-                    <li>Navigasi Rute: <strong class="text-white font-semibold">Google Maps + OSRM</strong></li>
+                    <li>
+                        <a href="{{ route('booking.lookup') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Cek &amp; Kelola Pemesanan
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('legal.privacy') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Kebijakan Privasi
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('legal.terms') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Syarat &amp; Ketentuan
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('legal.refund') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Kebijakan Refund
+                        </a>
+                    </li>
                     @auth
                         <li>
                             <a href="{{ route('dashboard') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
