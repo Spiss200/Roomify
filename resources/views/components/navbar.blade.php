@@ -11,10 +11,13 @@
         mobileOpen: false,
         transparentMode: {{ $isTransparent ? 'true' : 'false' }},
         darkMode: document.documentElement.classList.contains('dark'),
+        wishCount: 0,
         init() {
             this.scrolled = window.scrollY > 24;
             this.syncThemeState();
+            this.syncWishCount();
             window.addEventListener('roomify:theme-changed', () => this.syncThemeState());
+            window.addEventListener('roomify:wishlist-updated', () => this.syncWishCount());
             window.addEventListener('storage', (e) => {
                 if (!e.key || e.key === 'theme_mode') {
                     if (typeof window.applyRoomifyTheme === 'function') {
@@ -22,10 +25,21 @@
                     }
                     this.syncThemeState();
                 }
+                if (!e.key || e.key === 'roomify_wishlist') {
+                    this.syncWishCount();
+                }
             });
         },
         syncThemeState() {
             this.darkMode = document.documentElement.classList.contains('dark');
+        },
+        syncWishCount() {
+            try {
+                const raw = JSON.parse(localStorage.getItem('roomify_wishlist') || '[]');
+                this.wishCount = Array.isArray(raw) ? raw.length : 0;
+            } catch (e) {
+                this.wishCount = 0;
+            }
         },
         toggleDarkSwitch() {
             const nextDark = !this.darkMode;
@@ -100,7 +114,23 @@
             </nav>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Wishlist Heart Link (Public localStorage) -->
+                <a href="{{ route('wishlist') }}"
+                   @if($active === 'wishlist') aria-current="page" @endif
+                   :aria-label="'Lihat Wishlist hotel favorit (' + wishCount + ' tersimpan)'"
+                   title="Wishlist Hotel Tersimpan"
+                   :class="(transparentMode && !scrolled && !mobileOpen)
+                       ? 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+                       : '{{ $active === 'wishlist' ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800' : 'bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-navy-900 dark:text-gray-200 border-gray-200 dark:border-gray-700' }}'"
+                   class="relative w-10 h-10 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                    <i class="{{ $active === 'wishlist' ? 'fa-solid text-rose-600 dark:text-rose-400' : 'fa-regular' }} fa-heart text-sm" aria-hidden="true"></i>
+                    <span x-show="wishCount > 0"
+                          x-cloak
+                          x-text="wishCount > 99 ? '99+' : wishCount"
+                          class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-sm tabular-nums"></span>
+                </a>
+
                 <!-- Dark Mode Switch (role="switch", syncs localStorage & html.dark) -->
                 <button type="button"
                         role="switch"

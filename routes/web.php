@@ -69,6 +69,7 @@ Route::get('/msbd', [MsbdDemoController::class, 'index'])->name('msbd.index');
 // Search & Autocomplete
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/suggest', [SearchController::class, 'suggest'])->name('suggest');
+Route::view('/wishlist', 'wishlist.index')->name('wishlist');
 Route::post('/api/ai-chat', [ChatbotController::class, 'respond'])->name('ai.chat');
 
 // Detail Hotel
