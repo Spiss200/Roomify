@@ -1639,6 +1639,9 @@
             src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google_maps.key') }}&callback=initMap&libraries=places,geometry">
     </script>
 
+    <!-- Compare Hotels Floating Bar & Modal -->
+    <x-compare-bar />
+
     <!-- Roomify AI Chatbot Concierge Component -->
     <x-ai-chat-widget />
 

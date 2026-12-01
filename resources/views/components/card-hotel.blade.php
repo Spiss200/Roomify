@@ -137,6 +137,14 @@
     $matchScore = max(55, min(99, $facPoints + $distPoints + $ratingPoints));
     $matchAccentClass = $matchScore >= 70 ? 'accent-emerald-600 dark:accent-emerald-500' : 'accent-amber-500';
 
+    $src = $hotel['dataSource'] ?? 'google_maps';
+    $srcBadge = match ($src) {
+        'osm'             => ['OpenStreetMap', 'osm', 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800', 'fa-globe'],
+        'osm+google_maps' => ['OSM + Google', 'osm+google_maps', 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800', 'fa-circle-check'],
+        'osm+booking'     => ['Terverifikasi (Booking)', 'osm+booking', 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800', 'fa-circle-check'],
+        default           => ['Terverifikasi (Google)', 'google_maps', 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800', 'fa-circle-check'],
+    };
+
     $wishPayload = [
         'id' => $hotelId,
         'nama' => $hotelName,
@@ -149,15 +157,10 @@
         'fasilitas' => array_values($hotel['fasilitas'] ?? []),
         'primaryBadge' => $primaryBadgeText,
         'walkBadge' => $walkBadgeText,
+        'matchScore' => $matchScore,
+        'url' => $hotelUrl,
+        'dataSource' => $srcBadge[0],
     ];
-
-    $src = $hotel['dataSource'] ?? 'google_maps';
-    $srcBadge = match ($src) {
-        'osm'             => ['OpenStreetMap', 'osm', 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800', 'fa-globe'],
-        'osm+google_maps' => ['OSM + Google', 'osm+google_maps', 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800', 'fa-circle-check'],
-        'osm+booking'     => ['Terverifikasi (Booking)', 'osm+booking', 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800', 'fa-circle-check'],
-        default           => ['Terverifikasi (Google)', 'google_maps', 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800', 'fa-circle-check'],
-    };
 
     $facIcons = [
         'WiFi'         => 'fa-wifi',
@@ -183,10 +186,14 @@
     x-data="{
         imgLoaded: false,
         wished: false,
+        compared: false,
+        compareCount: 0,
         hotelData: @js($wishPayload),
         init() {
             this.syncWish();
+            this.syncCompare();
             window.addEventListener('roomify:wishlist-updated', () => this.syncWish());
+            window.addEventListener('roomify:compare-updated', () => this.syncCompare());
         },
         syncWish() {
             try {
@@ -210,6 +217,34 @@
                 }
                 localStorage.setItem('roomify_wishlist', JSON.stringify(list));
                 window.dispatchEvent(new CustomEvent('roomify:wishlist-updated', { detail: { count: list.length } }));
+            } catch (e) {}
+        },
+        syncCompare() {
+            try {
+                const list = JSON.parse(localStorage.getItem('roomify_compare') || '[]');
+                const arr = Array.isArray(list) ? list : [];
+                this.compareCount = arr.length;
+                this.compared = arr.some(x => String(x.id) === String(this.hotelData.id));
+            } catch (e) {
+                this.compareCount = 0;
+                this.compared = false;
+            }
+        },
+        toggleCompare() {
+            try {
+                let list = JSON.parse(localStorage.getItem('roomify_compare') || '[]');
+                if (!Array.isArray(list)) list = [];
+                const idx = list.findIndex(x => String(x.id) === String(this.hotelData.id));
+                if (idx >= 0) {
+                    list.splice(idx, 1);
+                    this.compared = false;
+                } else if (list.length < 3) {
+                    list.push(this.hotelData);
+                    this.compared = true;
+                }
+                this.compareCount = list.length;
+                localStorage.setItem('roomify_compare', JSON.stringify(list));
+                window.dispatchEvent(new CustomEvent('roomify:compare-updated', { detail: { items: list } }));
             } catch (e) {}
         }
     }"
@@ -290,14 +325,27 @@
     <!-- Card Body -->
     <div class="p-5 flex-1 flex flex-col">
 
-        <!-- Provenance Badge -->
+        <!-- Provenance Badge & Compare Checkbox -->
         <div class="mb-2 flex items-center justify-between gap-2">
             <span property="roomify:dataSource"
                   content="{{ $srcBadge[1] }}"
-                  class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border {{ $srcBadge[2] }} inline-flex items-center gap-1">
-                <i class="fa-solid {{ $srcBadge[3] }} text-[9px]" aria-hidden="true"></i>
-                <span>{{ $srcBadge[0] }}</span>
+                  class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border {{ $srcBadge[2] }} inline-flex items-center gap-1 min-w-0 truncate">
+                <i class="fa-solid {{ $srcBadge[3] }} text-[9px] shrink-0" aria-hidden="true"></i>
+                <span class="truncate">{{ $srcBadge[0] }}</span>
             </span>
+
+            <label @click.stop
+                   :title="!compared && compareCount >= 3 ? 'Maksimal 3 hotel untuk dibandingkan' : 'Pilih untuk dibandingkan'"
+                   :class="compared ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 text-gray-700 dark:text-gray-300 hover:border-emerald-500'"
+                   class="relative z-10 shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-semibold cursor-pointer transition-colors motion-reduce:transition-none focus-within:ring-2 focus-within:ring-emerald-600">
+                <input type="checkbox"
+                       :checked="compared"
+                       :disabled="!compared && compareCount >= 3"
+                       @change="toggleCompare()"
+                       aria-label="Bandingkan {{ $hotelName }}"
+                       class="w-3.5 h-3.5 rounded border-gray-300 dark:border-gray-600 accent-emerald-600 dark:accent-emerald-500 disabled:opacity-40 cursor-pointer">
+                <span>Bandingkan</span>
+            </label>
         </div>
 
         <!-- Hotel Title (Stretched Link) -->
