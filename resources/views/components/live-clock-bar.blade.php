@@ -4,8 +4,8 @@
 
         <!-- Left: Live Clock & WIB Time Status -->
         <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-extrabold text-[10px] tracking-wider border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-bold text-[10px] tracking-wider border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true"></span>
                 <span>WAKTU SISTEM</span>
             </span>
 
@@ -89,11 +89,17 @@
         };
 
         window.getRoomifyThemeMode = function() {
-            return localStorage.getItem('theme_mode') || 'auto';
+            try {
+                return localStorage.getItem('theme_mode') || 'auto';
+            } catch (e) {
+                return 'auto';
+            }
         };
 
         window.setThemeMode = function(mode) {
-            localStorage.setItem('theme_mode', mode);
+            try {
+                localStorage.setItem('theme_mode', mode);
+            } catch (e) {}
             window.applyRoomifyTheme();
         };
 
@@ -114,7 +120,8 @@
             const mode = window.getRoomifyThemeMode();
             const wibHour = window.getWibHour();
             const isDay = (wibHour >= 6 && wibHour < 18);
-            const autoTheme = isDay ? 'light' : 'dark';
+            const osPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const autoTheme = (!isDay || osPrefersDark) ? 'dark' : 'light';
 
             let effective = (mode === 'auto') ? autoTheme : mode;
 
@@ -127,14 +134,20 @@
             if (colorSchemeMeta) {
                 colorSchemeMeta.setAttribute('content', effective);
             }
+            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeColorMeta) {
+                themeColorMeta.setAttribute('content', effective === 'dark' ? '#090d16' : '#059669');
+            }
+
+            window.dispatchEvent(new CustomEvent('roomify:theme-changed', { detail: { mode, effective } }));
 
             // Update segmented buttons visual state
             const btnAuto = document.getElementById('theme-btn-auto');
             const btnLight = document.getElementById('theme-btn-light');
             const btnDark = document.getElementById('theme-btn-dark');
 
-            const activeClass = 'bg-blue-600 text-white shadow-xs font-black';
-            const inactiveClass = 'text-slate-400 hover:text-white';
+            const activeClass = 'bg-emerald-600 text-white shadow-xs font-semibold';
+            const inactiveClass = 'text-gray-400 hover:text-white';
 
             if (btnAuto && btnLight && btnDark) {
                 btnAuto.className = `px-2.5 py-1 rounded-md text-[10px] transition flex items-center gap-1.5 cursor-pointer ${mode === 'auto' ? activeClass : inactiveClass}`;

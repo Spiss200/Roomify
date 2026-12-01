@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
+    <script>
+        try {
+            const storedMode = localStorage.getItem('theme_mode');
+            const osDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const wibHour = (new Date().getUTCHours() + 7) % 24;
+            const autoDark = (wibHour >= 18 || wibHour < 6) || (!storedMode && osDark);
+            const eff = (storedMode === 'dark' || storedMode === 'light') ? storedMode : (autoDark ? 'dark' : 'light');
+            if (eff === 'dark') document.documentElement.classList.add('dark');
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', eff);
+        } catch (e) {}
+    </script>
     <meta name="theme-color" content="#059669">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -83,19 +94,22 @@
         }
 
         function initTheme() {
-            if (localStorage.getItem('theme_user_override') === 'true' && !localStorage.getItem('theme_mode')) {
-                localStorage.removeItem('theme_user_override');
-                localStorage.setItem('theme_mode', 'auto');
-            }
-            const mode = localStorage.getItem('theme_mode') || 'auto';
-            const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
-            if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-                document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-                document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-            }
+            let mode = 'auto';
+            try {
+                if (localStorage.getItem('theme_user_override') === 'true' && !localStorage.getItem('theme_mode')) {
+                    localStorage.removeItem('theme_user_override');
+                    localStorage.setItem('theme_mode', 'auto');
+                }
+                mode = localStorage.getItem('theme_mode') || 'auto';
+            } catch (e) {}
+
+            const osPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const effectiveTheme = (mode === 'auto') ? (getAutoTimeTheme() === 'dark' || osPrefersDark ? 'dark' : 'light') : mode;
+            const isDark = effectiveTheme === 'dark';
+
+            document.documentElement.classList.toggle('dark', isDark);
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#090d16' : '#059669');
         }
 
         function toggleTheme() {
@@ -104,13 +118,36 @@
             } else {
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
-                localStorage.setItem('theme_mode', nextMode);
+                try {
+                    localStorage.setItem('theme_mode', nextMode);
+                } catch (e) {}
                 document.documentElement.classList.toggle('dark', nextMode === 'dark');
                 document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', nextMode);
+                document.querySelector('meta[name="theme-color"]')?.setAttribute('content', nextMode === 'dark' ? '#090d16' : '#059669');
+                window.dispatchEvent(new CustomEvent('roomify:theme-changed', { detail: { mode: nextMode, effective: nextMode } }));
             }
         }
 
         initTheme();
+
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                if (typeof window.applyRoomifyTheme === 'function') {
+                    window.applyRoomifyTheme();
+                } else {
+                    initTheme();
+                }
+            });
+        }
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === 'theme_mode') {
+                if (typeof window.applyRoomifyTheme === 'function') {
+                    window.applyRoomifyTheme();
+                } else {
+                    initTheme();
+                }
+            }
+        });
     </script>
 
     <!-- Alpine.js 3.x -->

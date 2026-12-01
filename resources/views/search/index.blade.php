@@ -67,17 +67,21 @@
             }
         }
         function initTheme() {
-            if (localStorage.getItem('theme_user_override') === 'true' && !localStorage.getItem('theme_mode')) {
-                localStorage.removeItem('theme_user_override');
-                localStorage.setItem('theme_mode', 'auto');
-            }
-            const mode = localStorage.getItem('theme_mode') || 'auto';
-            const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
-            if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-            }
+            let mode = 'auto';
+            try {
+                if (localStorage.getItem('theme_user_override') === 'true' && !localStorage.getItem('theme_mode')) {
+                    localStorage.removeItem('theme_user_override');
+                    localStorage.setItem('theme_mode', 'auto');
+                }
+                mode = localStorage.getItem('theme_mode') || 'auto';
+            } catch (e) {}
+
+            const osPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const effectiveTheme = (mode === 'auto') ? (getAutoTimeTheme() === 'dark' || osPrefersDark ? 'dark' : 'light') : mode;
+            const isDark = effectiveTheme === 'dark';
+
+            document.documentElement.classList.toggle('dark', isDark);
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', isDark ? 'dark' : 'light');
         }
         function toggleTheme() {
             if (typeof window.cycleThemeMode === 'function') {
@@ -85,17 +89,27 @@
             } else {
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
-                localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') {
-                    document.documentElement.classList.add('dark');
-                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-                }
+                try {
+                    localStorage.setItem('theme_mode', nextMode);
+                } catch (e) {}
+                document.documentElement.classList.toggle('dark', nextMode === 'dark');
+                document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', nextMode);
+                window.dispatchEvent(new CustomEvent('roomify:theme-changed', { detail: { mode: nextMode, effective: nextMode } }));
             }
         }
         initTheme();
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                if (typeof window.applyRoomifyTheme === 'function') window.applyRoomifyTheme();
+                else initTheme();
+            });
+        }
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === 'theme_mode') {
+                if (typeof window.applyRoomifyTheme === 'function') window.applyRoomifyTheme();
+                else initTheme();
+            }
+        });
     </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" integrity="sha384-X9kJyAubVxnP0hcA+AMMs21U445qsnqhnUF8EBlEpP3a42Kh/JwWjlv2ZcvGfphb" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 

@@ -10,8 +10,37 @@
         scrolled: false,
         mobileOpen: false,
         transparentMode: {{ $isTransparent ? 'true' : 'false' }},
+        darkMode: document.documentElement.classList.contains('dark'),
         init() {
             this.scrolled = window.scrollY > 24;
+            this.syncThemeState();
+            window.addEventListener('roomify:theme-changed', () => this.syncThemeState());
+            window.addEventListener('storage', (e) => {
+                if (!e.key || e.key === 'theme_mode') {
+                    if (typeof window.applyRoomifyTheme === 'function') {
+                        window.applyRoomifyTheme();
+                    }
+                    this.syncThemeState();
+                }
+            });
+        },
+        syncThemeState() {
+            this.darkMode = document.documentElement.classList.contains('dark');
+        },
+        toggleDarkSwitch() {
+            const nextDark = !this.darkMode;
+            const nextMode = nextDark ? 'dark' : 'light';
+            try {
+                localStorage.setItem('theme_mode', nextMode);
+            } catch (e) {}
+            if (typeof window.setThemeMode === 'function') {
+                window.setThemeMode(nextMode);
+            } else {
+                document.documentElement.classList.toggle('dark', nextDark);
+                document.querySelector('meta[name=\"color-scheme\"]')?.setAttribute('content', nextMode);
+                window.dispatchEvent(new CustomEvent('roomify:theme-changed', { detail: { mode: nextMode, effective: nextMode } }));
+            }
+            this.darkMode = nextDark;
         }
     }"
     @scroll.window.passive="scrolled = window.scrollY > 24"
@@ -71,16 +100,24 @@
 
             <!-- Right Actions -->
             <div class="flex items-center gap-2.5 shrink-0">
-                <!-- Theme Switcher Toggle -->
+                <!-- Dark Mode Switch (role="switch", syncs localStorage & html.dark) -->
                 <button type="button"
-                        onclick="if (typeof cycleThemeMode === 'function') { cycleThemeMode(); } else if (typeof toggleTheme === 'function') { toggleTheme(); }"
+                        role="switch"
+                        :aria-checked="darkMode.toString()"
+                        :aria-label="darkMode ? 'Mode gelap aktif, aktifkan mode terang' : 'Mode terang aktif, aktifkan mode gelap'"
+                        :title="darkMode ? 'Pindah ke Mode Terang' : 'Pindah ke Mode Gelap'"
+                        @click="toggleDarkSwitch()"
                         :class="(transparentMode && !scrolled && !mobileOpen)
-                            ? 'text-white bg-white/15 hover:bg-white/25 border-white/20'
-                            : 'text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border-gray-200/80 dark:border-gray-700'"
-                        class="w-10 h-10 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 {{ $isTransparent ? 'text-white bg-white/15 border-white/20' : 'text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border-gray-200/80 dark:border-gray-700' }}"
-                        aria-label="Ganti tema tampilan">
-                    <i class="fa-solid fa-moon hidden dark:inline text-amber-300 text-sm" aria-hidden="true"></i>
-                    <i class="fa-solid fa-sun inline dark:hidden text-amber-500 text-sm" aria-hidden="true"></i>
+                            ? (darkMode ? 'bg-emerald-600/90 border-white/30' : 'bg-white/20 border-white/30')
+                            : (darkMode ? 'bg-emerald-700 border-emerald-600' : 'bg-gray-200 border-gray-300')"
+                        class="relative inline-flex items-center w-14 h-8 p-1 rounded-full border transition-colors duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 bg-gray-200 border-gray-300">
+                    <span aria-hidden="true"
+                          :class="darkMode ? 'translate-x-6 bg-navy-900 text-amber-300' : 'translate-x-0 bg-white text-amber-500'"
+                          class="w-6 h-6 rounded-full shadow-sm flex items-center justify-center transition-transform duration-200 motion-reduce:transition-none motion-reduce:transform-none">
+                        <i class="fa-solid fa-moon text-[11px]" x-show="darkMode" x-cloak></i>
+                        <i class="fa-solid fa-sun text-[11px]" x-show="!darkMode"></i>
+                    </span>
+                    <span class="sr-only" x-text="darkMode ? 'Mode Gelap Aktif' : 'Mode Terang Aktif'"></span>
                 </button>
 
                 @auth
