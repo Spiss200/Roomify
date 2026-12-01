@@ -75,6 +75,7 @@ Route::get('/suggest', [SearchController::class, 'suggest'])->name('suggest');
 Route::view('/wishlist', 'wishlist.index')->name('wishlist');
 Route::view('/privacy-policy', 'legal.privacy')->name('legal.privacy');
 Route::view('/terms-of-service', 'legal.terms')->name('legal.terms');
+Route::view('/refund-policy', 'legal.refund')->name('legal.refund');
 Route::post('/api/ai-chat', [ChatbotController::class, 'respond'])->name('ai.chat');
 
 // Detail Hotel & Review Gating
