@@ -64,6 +64,11 @@
                             SPARQL Playground &amp; Ontologi →
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('msbd.index') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Demo Database (MariaDB MSBD)
+                        </a>
+                    </li>
                 </ul>
             </div>
 

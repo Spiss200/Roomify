@@ -81,6 +81,7 @@
                         ['key' => 'search',    'label' => 'Cari Hotel',   'href' => route('search'),         'icon' => 'fa-magnifying-glass'],
                         ['key' => 'landmarks', 'label' => 'Landmark',     'href' => route('landmark.index'), 'icon' => 'fa-landmark'],
                         ['key' => 'semantik',  'label' => 'Web Semantik', 'href' => route('semantik.index'), 'icon' => 'fa-diagram-project'],
+                        ['key' => 'msbd',      'label' => 'Database',     'href' => route('msbd.index'),     'icon' => 'fa-database'],
                     ];
                 @endphp
 
@@ -91,7 +92,7 @@
                        :class="(transparentMode && !scrolled && !mobileOpen)
                            ? '{{ $isActive ? 'bg-white/20 text-white font-semibold underline decoration-emerald-400 decoration-2 underline-offset-4' : 'text-white/90 hover:text-white hover:bg-white/10' }}'
                            : '{{ $isActive ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold underline decoration-emerald-600 decoration-2 underline-offset-4' : 'text-gray-700 dark:text-gray-200 hover:text-navy-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-gray-800/70' }}'"
-                       class="px-4 py-2 rounded-full text-sm font-medium transition-colors duration-150 motion-reduce:transition-none inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 {{ $isTransparent ? ($isActive ? 'bg-white/20 text-white font-semibold' : 'text-white/90 hover:text-white') : ($isActive ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold underline decoration-emerald-600 decoration-2 underline-offset-4' : 'text-gray-700 dark:text-gray-200 hover:text-navy-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-gray-800/70') }}">
+                       class="px-3 lg:px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors duration-150 motion-reduce:transition-none inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 {{ $isTransparent ? ($isActive ? 'bg-white/20 text-white font-semibold' : 'text-white/90 hover:text-white') : ($isActive ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold underline decoration-emerald-600 decoration-2 underline-offset-4' : 'text-gray-700 dark:text-gray-200 hover:text-navy-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-gray-800/70') }}">
                         <i class="fa-solid {{ $item['icon'] }} text-xs opacity-80" aria-hidden="true"></i>
                         <span>{{ $item['label'] }}</span>
                     </a>

@@ -114,28 +114,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" integrity="sha384-X9kJyAubVxnP0hcA+AMMs21U445qsnqhnUF8EBlEpP3a42Kh/JwWjlv2ZcvGfphb" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <style>
-        * { font-family: 'Inter', sans-serif; }
-
-        /* Glass Navbar */
-        .glass-nav {
-            background: rgba(255,255,255,0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(255,255,255,0.3);
-        }
-
-        /* Page clean background */
-        body {
-            background-color: #f8fafc;
-            color: #0f172a;
-            min-height: 100vh;
-        }
-        html.dark body {
-            background-color: #0b0f19;
-            color: #f1f5f9;
-        }
-
-        /* Sidebar & Map clean rules */
+        /* Search Map Container */
         #search-map {
             width: 100%;
             height: 420px;
@@ -159,7 +138,7 @@
             left: 0;
             width: 0%;
             height: 3px;
-            background: linear-gradient(90deg, #059669, #10b981);
+            background: linear-gradient(90deg, #047857, #10b981);
             z-index: 99999;
             transition: width 0.25s ease;
         }
@@ -642,84 +621,83 @@
             <div class="flex-1 min-w-0 space-y-6">
 
                 <!-- Mandatory / Proactive Location Request Banner -->
-                <div id="location-prompt-banner" class="rounded-2xl p-4 sm:p-5 border border-amber-200/90 dark:border-amber-800/80 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 dark:from-amber-950/40 dark:via-slate-900 dark:to-amber-950/40 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition">
+                <div id="location-prompt-banner" class="rounded-2xl p-4 sm:p-5 border border-emerald-200/80 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                     <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow">
-                            <i class="fa-solid fa-location-crosshairs text-lg animate-bounce"></i>
+                        <div class="w-10 h-10 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+                            <i class="fa-solid fa-location-crosshairs text-base"></i>
                         </div>
                         <div>
-                            <h4 class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                            <h3 class="text-xs sm:text-sm font-semibold text-navy-900 dark:text-white flex items-center gap-2">
                                 <span>Aktifkan Lokasi Anda untuk Navigasi Terdekat</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-200 dark:bg-amber-900 text-amber-900 dark:text-amber-200 font-extrabold uppercase tracking-wide">Penting</span>
-                            </h4>
-                            <p class="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                                Roomify menampilkan urutan hotel terdekat dan navigasi rute langsung ke hotel pilihan dari lokasi Anda saat ini.
+                                <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-700 text-white font-semibold uppercase tracking-wide">GPS</span>
+                            </h3>
+                            <p class="text-[11px] sm:text-xs text-gray-600 dark:text-gray-300 mt-0.5">
+                                Roomify menampilkan urutan hotel terdekat dan navigasi rute langsung dari posisi Anda saat ini.
                             </p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 self-stretch sm:self-auto shrink-0">
-                        <button type="button" onclick="detectUserLocation()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow transition flex items-center justify-center gap-1.5">
-                            <i class="fa-solid fa-crosshairs text-[11px]"></i>
+                        <button type="button" onclick="detectUserLocation()" class="w-full sm:w-auto px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-colors motion-reduce:transition-none flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-crosshairs text-[11px]" aria-hidden="true"></i>
                             <span>Izinkan Lokasi Saya</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- GOOGLE MAP SECTION -->
-                <div id="map-section" class="rounded-2xl overflow-hidden" style="box-shadow: 0 8px 32px rgba(37,99,235,0.1), 0 2px 8px rgba(0,0,0,0.06);">
+                <div id="map-section" class="rounded-2xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm bg-white dark:bg-gray-900">
                     <!-- Map Header -->
-                    <div class="flex items-center justify-between px-4 py-3"
-                         style="background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-map-location-dot text-blue-300 text-sm"></i>
-                            <span class="text-white font-semibold text-sm">Peta Hotel Medan</span>
-                            <span class="text-blue-300 text-xs font-medium">Â· {{ count($hotels ?? []) }} lokasi</span>
+                    <div class="flex items-center justify-between px-5 py-3.5 bg-navy-900 text-white">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-map-location-dot text-emerald-400 text-sm" aria-hidden="true"></i>
+                            <span class="font-serif text-lg text-white">Peta Hotel Medan</span>
+                            <span class="text-gray-300 text-xs font-medium">&middot; {{ count($hotels ?? []) }} lokasi</span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="detectUserLocation()" id="btn-detect-loc" class="px-3 py-1 rounded-lg bg-blue-600/70 hover:bg-blue-600 text-white text-xs font-bold border border-blue-400/40 flex items-center gap-1.5 transition shadow-sm">
-                                <i class="fa-solid fa-location-crosshairs text-[11px]"></i>
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="detectUserLocation()" id="btn-detect-loc" class="px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-emerald-700 text-white text-xs font-semibold border border-white/15 flex items-center gap-1.5 transition-colors motion-reduce:transition-none">
+                                <i class="fa-solid fa-location-crosshairs text-[11px]" aria-hidden="true"></i>
                                 <span>Lokasi Saya</span>
                             </button>
-                            <div class="flex items-center gap-1.5 pl-2 border-l border-blue-400/30">
-                                <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-                                <span class="text-blue-200 text-xs font-medium">Live</span>
+                            <div class="flex items-center gap-1.5 pl-2.5 border-l border-white/15">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true"></span>
+                                <span class="text-emerald-300 text-xs font-medium">Live</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- Live Route Navigation Info Bar -->
-                    <div id="map-route-bar" class="hidden px-4 py-2.5 bg-indigo-950 text-white text-xs flex flex-wrap items-center justify-between gap-2 border-b border-indigo-800/60">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                            <span class="font-extrabold text-indigo-200">Rute Aktif:</span>
+                    <div id="map-route-bar" class="hidden px-4 py-2.5 bg-navy-950 text-white text-xs flex flex-wrap items-center justify-between gap-2 border-b border-white/10">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-ping" aria-hidden="true"></span>
+                            <span class="font-semibold text-emerald-300">Rute Aktif:</span>
                             <span id="map-route-destination" class="font-bold text-white truncate max-w-[160px] sm:max-w-xs">Hotel Tujuan</span>
-                            <span id="map-route-stats" class="px-2 py-0.5 rounded-full bg-indigo-800 text-[11px] font-semibold text-emerald-300">0 km Â· 0 mnt</span>
-                            <span id="map-route-engine-badge" class="px-2 py-0.5 rounded-full bg-blue-900 text-[10px] font-bold text-blue-200">OSRM Engine</span>
+                            <span id="map-route-stats" class="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-semibold text-emerald-300">0 km &middot; 0 mnt</span>
+                            <span id="map-route-engine-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-700 text-[10px] font-semibold text-white">OSRM Engine</span>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" onclick="toggleRouteSteps()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold transition flex items-center gap-1 shadow-sm">
-                                <i class="fa-solid fa-diamond-turn-right"></i> <span id="btn-steps-label">Petunjuk Belokan</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" onclick="toggleRouteSteps()" class="px-3 py-1 rounded-full bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> <span id="btn-steps-label">Petunjuk Belokan</span>
                             </button>
-                            <a id="btn-open-gmaps" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold transition flex items-center gap-1">
-                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Google Maps
+                            <a id="btn-open-gmaps" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i> Google Maps
                             </a>
-                            <a id="btn-open-osm" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[10px] font-bold transition flex items-center gap-1">
-                                <i class="fa-solid fa-map"></i> OpenStreetMap
+                            <a id="btn-open-osm" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-map" aria-hidden="true"></i> OpenStreetMap
                             </a>
-                            <button type="button" onclick="clearNavigationRoute()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold transition">
-                                <i class="fa-solid fa-xmark mr-1"></i>Tutup Rute
+                            <button type="button" onclick="clearNavigationRoute()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-rose-600 text-white text-[11px] font-semibold transition-colors">
+                                <i class="fa-solid fa-xmark mr-1" aria-hidden="true"></i>Tutup Rute
                             </button>
                         </div>
                     </div>
 
                     <!-- Turn-by-Turn Expandable Steps Drawer -->
-                    <div id="route-steps-drawer" class="hidden max-h-56 overflow-y-auto px-4 py-3 bg-slate-900 text-slate-200 text-xs border-b border-slate-800 space-y-2 custom-scrollbar">
-                        <div class="flex items-center justify-between pb-2 border-b border-slate-800 font-bold text-white text-xs">
+                    <div id="route-steps-drawer" class="hidden max-h-56 overflow-y-auto px-4 py-3 bg-navy-950 text-gray-200 text-xs border-b border-gray-800 space-y-2 custom-scrollbar">
+                        <div class="flex items-center justify-between pb-2 border-b border-gray-800 font-semibold text-white text-xs">
                             <span class="flex items-center gap-2">
-                                <i class="fa-solid fa-route text-emerald-400"></i>
-                                <span>Petunjuk Belokan Navigasi In-App</span>
+                                <i class="fa-solid fa-route text-emerald-400" aria-hidden="true"></i>
+                                <span>Petunjuk Belokan Navigasi</span>
                             </span>
-                            <span id="route-steps-count" class="text-[10px] text-slate-400">0 Belokan</span>
+                            <span id="route-steps-count" class="text-[11px] text-gray-400">0 Belokan</span>
                         </div>
                         <div id="route-steps-list" class="space-y-1.5 text-[11px]"></div>
                     </div>
@@ -730,19 +708,19 @@
 
                 <!-- LANDMARK INFO BANNER (IF FILTERED) -->
                 @if(!empty($landmarkInfo))
-                    <div class="landmark-banner rounded-2xl p-5 bg-gradient-to-r from-amber-500/10 via-indigo-500/10 to-purple-500/10 border border-amber-300/50 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="rounded-2xl p-5 bg-white dark:bg-gray-900 border border-emerald-200 dark:border-emerald-800/70 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                         <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 text-white flex items-center justify-center text-xl shadow-md shrink-0">
-                                <i class="fa-solid fa-landmark"></i>
+                            <div class="w-12 h-12 rounded-full bg-emerald-700 text-white flex items-center justify-center text-lg shadow-sm shrink-0">
+                                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
                             </div>
                             <div>
-                                <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Landmark Acuan Terpilih</span>
-                                <h3 class="text-base font-extrabold text-slate-900 mt-1">Hotel di Sekitar {{ $landmarkInfo['name'] }}</h3>
-                                <p class="text-xs text-slate-500">Peta interaktif menampilkan pin emas lokasi {{ $landmarkInfo['name'] }} beserta hotel terdekat.</p>
+                                <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Landmark Acuan Terpilih</span>
+                                <h3 class="font-serif text-xl text-navy-900 dark:text-white mt-1">Hotel di Sekitar {{ $landmarkInfo['name'] }}</h3>
+                                <p class="text-xs text-gray-600 dark:text-gray-400">Peta interaktif menampilkan pin emas lokasi {{ $landmarkInfo['name'] }} beserta hotel terdekat.</p>
                             </div>
                         </div>
-                        <a href="{{ url('/search') }}" class="text-xs font-bold text-slate-600 hover:text-indigo-600 px-3.5 py-2 rounded-xl bg-white border border-slate-200 transition shadow-xs shrink-0 flex items-center gap-1.5">
-                            <i class="fa-solid fa-rotate-left text-[10px]"></i> Reset Landmark
+                        <a href="{{ url('/search') }}" class="text-xs font-semibold text-navy-900 dark:text-gray-200 hover:border-emerald-500 px-4 py-2 rounded-full bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 transition-colors shrink-0 inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-left text-[10px]" aria-hidden="true"></i> Reset Landmark
                         </a>
                     </div>
                 @endif
@@ -763,20 +741,20 @@
                     <!-- SKELETON LOADING GRID (DISPLAYED ON FILTER/SORT/NAV) -->
                     <div id="skeleton-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-5">
                         @for($i = 0; $i < 6; $i++)
-                            <div class="rounded-2xl overflow-hidden bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col">
-                                <div class="h-48 shimmer-box"></div>
-                                <div class="p-4 space-y-3 flex-1 flex flex-col justify-between">
+                            <div class="rounded-2xl overflow-hidden bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col">
+                                <div class="aspect-[4/3] shimmer-box"></div>
+                                <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
                                     <div class="space-y-2">
-                                        <div class="h-4 w-3/4 shimmer-box rounded"></div>
-                                        <div class="h-3 w-1/2 shimmer-box rounded"></div>
+                                        <div class="h-4 w-3/4 shimmer-box rounded-full"></div>
+                                        <div class="h-3 w-1/2 shimmer-box rounded-full"></div>
                                         <div class="flex gap-2 pt-2">
-                                            <div class="h-5 w-14 shimmer-box rounded-lg"></div>
-                                            <div class="h-5 w-16 shimmer-box rounded-lg"></div>
+                                            <div class="h-5 w-14 shimmer-box rounded-full"></div>
+                                            <div class="h-5 w-16 shimmer-box rounded-full"></div>
                                         </div>
                                     </div>
-                                    <div class="pt-3 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
-                                        <div class="h-6 w-24 shimmer-box rounded"></div>
-                                        <div class="h-8 w-20 shimmer-box rounded-xl"></div>
+                                    <div class="pt-3 border-t border-gray-100 dark:border-gray-800 flex justify-between items-center">
+                                        <div class="h-6 w-24 shimmer-box rounded-full"></div>
+                                        <div class="h-8 w-20 shimmer-box rounded-full"></div>
                                     </div>
                                 </div>
                             </div>
@@ -797,24 +775,14 @@
                         @empty
                             <!-- EMPTY STATE -->
                             <div class="col-span-full">
-                                <div class="rounded-2xl p-12 text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                                <div class="rounded-2xl p-12 text-center bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm">
                                     <!-- Illustration SVG -->
-                                    <div class="w-28 h-28 mx-auto mb-6 relative">
-                                        <div class="absolute inset-0 rounded-full opacity-20" style="background: linear-gradient(135deg, #2563eb, #7c3aed);"></div>
-                                        <div class="absolute inset-3 rounded-full opacity-30" style="background: linear-gradient(135deg, #2563eb, #7c3aed);"></div>
-                                        <div class="absolute inset-0 flex items-center justify-center">
-                                            <svg width="64" height="64" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                <circle cx="34" cy="34" r="28" stroke="#3b82f6" stroke-width="4" fill="none" opacity="0.3"/>
-                                                <circle cx="34" cy="34" r="20" stroke="#2563eb" stroke-width="3" fill="#eff6ff" opacity="0.8"/>
-                                                <line x1="55" y1="55" x2="72" y2="72" stroke="#2563eb" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
-                                                <path d="M24 34 Q34 24 44 34" stroke="#93c5fd" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-                                                <circle cx="34" cy="38" r="2" fill="#93c5fd"/>
-                                            </svg>
-                                        </div>
+                                    <div class="w-24 h-24 mx-auto mb-5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                                        <i class="fa-solid fa-magnifying-glass text-3xl" aria-hidden="true"></i>
                                     </div>
 
-                                    <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2">Hotel Tidak Ditemukan</h3>
-                                    <p class="text-slate-500 dark:text-slate-400 text-sm mb-6 max-w-sm mx-auto">
+                                    <h3 class="font-serif text-2xl text-navy-900 dark:text-white mb-2">Hotel Tidak Ditemukan</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 max-w-sm mx-auto">
                                         Tidak ada hotel yang cocok dengan filter pencarian Anda di Medan. Coba ubah kata kunci atau hapus beberapa filter.
                                     </p>
 
@@ -841,21 +809,21 @@
                         $totalPages = (int)ceil($totalHotels / 20);
                     @endphp
                     @if($totalPages > 1)
-                        <div id="hotel-pagination-container" class="mt-8 pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                                Menampilkan <span id="pagination-range-text" class="font-bold text-slate-800 dark:text-white">1 - {{ min(20, $totalHotels) }}</span> dari <span class="font-bold text-blue-600 dark:text-blue-400">{{ $totalHotels }}</span> hotel
+                        <div id="hotel-pagination-container" class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <p class="text-xs text-gray-600 dark:text-gray-400 font-medium">
+                                Menampilkan <span id="pagination-range-text" class="font-bold text-navy-900 dark:text-white">1 - {{ min(20, $totalHotels) }}</span> dari <span class="font-bold text-emerald-700 dark:text-emerald-400">{{ $totalHotels }}</span> hotel
                             </p>
                             <div class="flex items-center gap-1.5 flex-wrap justify-center" id="pagination-buttons-bar">
-                                <button type="button" onclick="changeHotelPage(currentHotelPage - 1)" id="btn-page-prev" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition" disabled>
-                                    <i class="fa-solid fa-chevron-left text-[10px] mr-1"></i> Sebelumnya
+                                <button type="button" onclick="changeHotelPage(currentHotelPage - 1)" id="btn-page-prev" class="px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-semibold text-navy-900 dark:text-gray-200 hover:border-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none" disabled>
+                                    <i class="fa-solid fa-chevron-left text-[10px] mr-1" aria-hidden="true"></i> Sebelumnya
                                 </button>
                                 @for($p = 1; $p <= $totalPages; $p++)
-                                    <button type="button" onclick="changeHotelPage({{ $p }})" class="page-num-btn w-8 h-8 rounded-xl text-xs font-bold transition flex items-center justify-center {{ $p === 1 ? 'bg-blue-600 text-white shadow-md' : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500' }}" data-page-btn="{{ $p }}">
+                                    <button type="button" onclick="changeHotelPage({{ $p }})" class="page-num-btn w-8 h-8 rounded-full text-xs font-semibold transition-colors motion-reduce:transition-none flex items-center justify-center {{ $p === 1 ? 'bg-emerald-700 text-white shadow-sm' : 'border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-navy-900 dark:text-gray-200 hover:border-emerald-500' }}" data-page-btn="{{ $p }}">
                                         {{ $p }}
                                     </button>
                                 @endfor
-                                <button type="button" onclick="changeHotelPage(currentHotelPage + 1)" id="btn-page-next" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition">
-                                    Selanjutnya <i class="fa-solid fa-chevron-right text-[10px] ml-1"></i>
+                                <button type="button" onclick="changeHotelPage(currentHotelPage + 1)" id="btn-page-next" class="px-3.5 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-semibold text-navy-900 dark:text-gray-200 hover:border-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors motion-reduce:transition-none">
+                                    Selanjutnya <i class="fa-solid fa-chevron-right text-[10px] ml-1" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
@@ -864,21 +832,21 @@
             </div>
         </div>
 
-        <!-- Floating Mobile Quick Actions Bar (Bootstrap/App Style) -->
-        <div class="lg:hidden fixed bottom-6 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
-            <div class="pointer-events-auto bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white rounded-full p-1.5 shadow-2xl border border-white/20 dark:border-slate-700 flex items-center gap-1">
-                <button type="button" onclick="toggleMobileFilter()" class="px-4 py-2 rounded-full text-xs font-bold hover:bg-white/10 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-sliders text-blue-400"></i>
+        <!-- Floating Mobile Quick Actions Bar -->
+        <div class="lg:hidden fixed bottom-20 inset-x-0 z-30 flex justify-center pointer-events-none px-4">
+            <div class="pointer-events-auto bg-navy-900/95 dark:bg-gray-900/95 backdrop-blur-md text-white rounded-full p-1.5 shadow-2xl border border-white/20 flex items-center gap-1">
+                <button type="button" onclick="toggleMobileFilter()" class="px-4 py-2 rounded-full text-xs font-semibold hover:bg-white/10 transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-emerald-400" aria-hidden="true"></i>
                     <span>Filter</span>
                 </button>
-                <div class="h-4 w-px bg-white/20"></div>
-                <button type="button" onclick="toggleMap()" class="px-4 py-2 rounded-full text-xs font-bold hover:bg-white/10 transition flex items-center gap-1.5">
-                    <i class="fa-solid fa-map-location-dot text-indigo-400"></i>
+                <div class="h-4 w-px bg-white/20" aria-hidden="true"></div>
+                <button type="button" onclick="toggleMap()" class="px-4 py-2 rounded-full text-xs font-semibold hover:bg-white/10 transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-map-location-dot text-emerald-400" aria-hidden="true"></i>
                     <span id="mobile-map-toggle-label">Peta</span>
                 </button>
-                <div class="h-4 w-px bg-white/20"></div>
-                <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-8 h-8 rounded-full flex items-center justify-center text-xs hover:bg-white/10 transition" title="Ke Atas">
-                    <i class="fa-solid fa-arrow-up"></i>
+                <div class="h-4 w-px bg-white/20" aria-hidden="true"></div>
+                <button type="button" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="w-8 h-8 rounded-full flex items-center justify-center text-xs hover:bg-white/10 transition-colors" aria-label="Kembali ke atas">
+                    <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
@@ -1300,13 +1268,13 @@
             if (stepsList) {
                 if (stepsCount) stepsCount.innerText = `${steps.length} Belokan`;
                 stepsList.innerHTML = steps.map((st, i) => `
-                    <div class="p-2 rounded-lg bg-slate-800/80 border border-slate-700/60 flex items-start gap-2.5">
+                    <div class="p-2 rounded-xl bg-gray-800/80 border border-gray-700/60 flex items-start gap-2.5">
                         <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] flex items-center justify-center shrink-0 border border-emerald-500/30">
                             ${i + 1}
                         </span>
                         <div class="flex-1 min-w-0">
                             <div class="text-white font-medium">${st.instruction}</div>
-                            ${st.distance ? `<div class="text-[10px] text-slate-400 mt-0.5">${st.distance}</div>` : ''}
+                            ${st.distance ? `<div class="text-[10px] text-gray-400 mt-0.5">${st.distance}</div>` : ''}
                         </div>
                     </div>
                 `).join('');
@@ -1473,9 +1441,9 @@
             document.querySelectorAll('.page-num-btn').forEach(btn => {
                 const p = parseInt(btn.dataset.pageBtn);
                 if (p === currentHotelPage) {
-                    btn.className = 'page-num-btn w-8 h-8 rounded-xl text-xs font-bold transition flex items-center justify-center bg-blue-600 text-white shadow-md';
+                    btn.className = 'page-num-btn w-8 h-8 rounded-full text-xs font-semibold transition-colors motion-reduce:transition-none flex items-center justify-center bg-emerald-700 text-white shadow-sm';
                 } else {
-                    btn.className = 'page-num-btn w-8 h-8 rounded-xl text-xs font-bold transition flex items-center justify-center border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-blue-500';
+                    btn.className = 'page-num-btn w-8 h-8 rounded-full text-xs font-semibold transition-colors motion-reduce:transition-none flex items-center justify-center border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-navy-900 dark:text-gray-200 hover:border-emerald-500';
                 }
             });
 
@@ -1610,13 +1578,13 @@
             if (!listEl) return;
             const presets = JSON.parse(localStorage.getItem('roomify_filter_presets') || '[]');
             if (presets.length === 0) {
-                listEl.innerHTML = '<span class="text-[10px] text-slate-400 italic">Belum ada preset tersimpan.</span>';
+                listEl.innerHTML = '<span class="text-[11px] text-gray-500 dark:text-gray-400 italic">Belum ada preset tersimpan.</span>';
                 return;
             }
             listEl.innerHTML = presets.map((p, idx) => `
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-[10px]">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px]">
                     <a href="${p.url}" class="font-semibold hover:underline">${p.name}</a>
-                    <button type="button" onclick="deletePreset(${idx})" class="text-slate-400 hover:text-rose-500 ml-0.5">&times;</button>
+                    <button type="button" onclick="deletePreset(${idx})" aria-label="Hapus preset ${p.name}" class="text-gray-500 hover:text-rose-600 ml-0.5">&times;</button>
                 </span>
             `).join('');
         }
@@ -1626,10 +1594,10 @@
             const params = new URLSearchParams(window.location.search);
             let label = [];
             if (params.get('landmark')) label.push(params.get('landmark'));
-            if (params.get('rating')) label.push(params.get('rating') + 'â˜…');
-            if (params.get('price_max')) label.push('â‰¤' + (parseInt(params.get('price_max'))/1000) + 'k');
+            if (params.get('rating')) label.push(params.get('rating') + '★');
+            if (params.get('price_max')) label.push('<=' + (parseInt(params.get('price_max'))/1000) + 'k');
             if (params.get('with_price') === '1') label.push('Ada Harga');
-            const name = label.length > 0 ? label.join(' Â· ') : 'Filter ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+            const name = label.length > 0 ? label.join(' · ') : 'Filter ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
 
             const presets = JSON.parse(localStorage.getItem('roomify_filter_presets') || '[]');
             presets.unshift({ name, url: currentUrl });
