@@ -232,7 +232,7 @@
     {{-- =====================================================================
          HOTEL PILIHAN PREMIUM MEDAN
     ===================================================================== --}}
-    <section id="hotel-pilihan" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
+    <section id="hotel-pilihan" data-reveal class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
         <div class="max-w-7xl mx-auto">
 
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
@@ -329,7 +329,7 @@
     {{-- =====================================================================
          DESTINASI LANDMARK MEDAN (24 ICONIC LANDMARKS)
     ===================================================================== --}}
-    <section id="destinasi" class="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
+    <section id="destinasi" data-reveal class="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
         <div class="max-w-7xl mx-auto">
 
             <div class="text-center max-w-3xl mx-auto mb-14">
@@ -417,7 +417,7 @@
     {{-- =====================================================================
          KEUNGGULAN MEMESAN DI ROOMIFY
     ===================================================================== --}}
-    <section id="keunggulan" class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
+    <section id="keunggulan" data-reveal class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
         <div class="max-w-7xl mx-auto">
 
             <div class="text-center max-w-3xl mx-auto mb-14">

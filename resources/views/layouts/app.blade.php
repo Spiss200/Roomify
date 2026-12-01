@@ -189,6 +189,44 @@
     <!-- Roomify AI Chatbot Concierge Component -->
     <x-ai-chat-widget />
 
+    <script>
+        (function () {
+            const allowMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+            if (!allowMotion) return;
+
+            const main = document.getElementById('main-content');
+            if (main && typeof main.animate === 'function') {
+                main.animate(
+                    [{ opacity: 0 }, { opacity: 1 }],
+                    { duration: 240, easing: 'ease-out', fill: 'none' }
+                );
+            }
+
+            const targets = document.querySelectorAll('[data-reveal]');
+            if (!targets.length || !('IntersectionObserver' in window)) return;
+
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    const el = entry.target;
+                    el.style.transition = 'opacity 420ms ease-out, transform 420ms ease-out';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                    obs.unobserve(el);
+                });
+            }, { threshold: 0.08 });
+
+            targets.forEach((el) => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top > window.innerHeight * 0.92) {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(14px)';
+                    observer.observe(el);
+                }
+            });
+        })();
+    </script>
+
     @stack('scripts')
 </body>
 </html>
