@@ -126,10 +126,18 @@
         Lewati ke konten utama
     </a>
 
-    <!-- STICKY TOP BAR: LIVE CLOCK & NAVBAR -->
-    <div class="sticky top-0 z-50">
+    @php
+        $isTransparentNav = filter_var(
+            $transparentNav ?? (isset($attributes) ? $attributes->get('transparent-nav') : null) ?? request()->routeIs('home'),
+            FILTER_VALIDATE_BOOLEAN
+        );
+        $currentNavActive = $navActive ?? (isset($attributes) ? $attributes->get('nav-active') : null) ?? (request()->routeIs('home') ? 'home' : 'dashboard');
+    @endphp
+
+    <!-- STICKY / OVERLAY TOP BAR: LIVE CLOCK & NAVBAR -->
+    <div class="{{ $isTransparentNav ? 'fixed inset-x-0 top-0 z-50' : 'sticky top-0 z-50' }}">
         <x-live-clock-bar />
-        <x-navbar :active="$navActive ?? 'dashboard'" :transparent="$transparentNav ?? false" />
+        <x-navbar :active="$currentNavActive" :transparent="$isTransparentNav" />
     </div>
 
     <!-- CONTENT DINAMIS -->
