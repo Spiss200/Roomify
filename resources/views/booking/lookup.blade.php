@@ -2,7 +2,7 @@
     <x-slot name="title">Cek &amp; Kelola Pemesanan — Roomify Medan</x-slot>
     <x-slot name="description">Cari status pemesanan hotel Roomify menggunakan kode booking dan alamat email Anda untuk melihat timeline, mencetak e-voucher, atau mengelola pembatalan.</x-slot>
 
-    <div class="bg-gray-50 dark:bg-gray-950 min-h-screen">
+    <div x-data="{ lookupLoading: false, manageLoading: false }" class="bg-gray-50 dark:bg-gray-950 min-h-screen">
         <!-- Editorial Hero Header (hidden on print) -->
         <section aria-labelledby="lookup-hero-heading" class="relative overflow-hidden bg-navy-900 text-white border-b border-gray-800 print:hidden">
             <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950/85"></div>
@@ -34,11 +34,59 @@
                         <h2 id="lookup-form-heading" class="font-serif text-2xl text-navy-900 dark:text-white">Verifikasi Pemesanan Tamu</h2>
                         <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Maksimal 5 percobaan pencarian per menit demi keamanan privasi data Anda.</p>
                     </div>
-                    @if($booking)
-                        <form action="{{ route('booking.lookup.reset') }}" method="POST">
+                    <!-- Consistent Skeleton Loaders (Lookup & Manage Booking) -->
+            <div id="lookup-skeleton"
+                 x-show="lookupLoading"
+                 x-cloak
+                 role="status"
+                 aria-live="polite"
+                 aria-label="Memuat hasil pencarian pemesanan"
+                 class="space-y-6 print:hidden">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-2 flex-1">
+                            <div class="h-6 w-52 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                            <div class="h-3.5 w-36 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                        </div>
+                        <div class="h-8 w-40 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        @for($s = 0; $s < 3; $s++)
+                            <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800 space-y-2">
+                                <div class="h-4 w-32 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse motion-reduce:animate-none"></div>
+                                <div class="h-3 w-24 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse motion-reduce:animate-none"></div>
+                            </div>
+                        @endfor
+                    </div>
+                </div>
+            </div>
+
+            <div id="manage-booking-skeleton"
+                 x-show="manageLoading"
+                 x-cloak
+                 role="status"
+                 aria-live="polite"
+                 aria-label="Memperbarui status pemesanan dan e-voucher"
+                 class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden print:hidden">
+                <div class="px-6 py-5 bg-navy-900/90 flex items-center justify-between">
+                    <div class="space-y-2">
+                        <div class="h-3 w-36 rounded-full bg-white/20 animate-pulse motion-reduce:animate-none"></div>
+                        <div class="h-7 w-48 rounded-full bg-white/25 animate-pulse motion-reduce:animate-none"></div>
+                    </div>
+                    <div class="h-9 w-28 rounded-full bg-white/15 animate-pulse motion-reduce:animate-none"></div>
+                </div>
+                <div class="p-6 sm:p-8 space-y-4">
+                    <div class="h-5 w-1/2 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                    <div class="h-24 w-full rounded-2xl bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                </div>
+            </div>
+
+            @if($booking)
+                        <form action="{{ route('booking.lookup.reset') }}" method="POST" @submit="manageLoading = true">
                             @csrf
                             <button type="submit"
-                                    class="px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-700 transition-colors">
+                                    :disabled="manageLoading"
+                                    class="px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-700 disabled:opacity-60 transition-colors">
                                 Cari Pesanan Lain
                             </button>
                         </form>
@@ -64,7 +112,7 @@
                           method="POST"
                           aria-labelledby="lookup-form-heading"
                           x-data="{ submitting: false }"
-                          @submit="submitting = true"
+                          @submit="submitting = true; lookupLoading = true"
                           class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                         @csrf
                         <div class="md:col-span-5 space-y-1.5">
@@ -128,6 +176,53 @@
                     </form>
                 </search>
             </section>
+
+            <!-- Consistent Skeleton Loaders (Lookup & Manage Booking) -->
+            <div id="lookup-skeleton"
+                 x-show="lookupLoading"
+                 x-cloak
+                 role="status"
+                 aria-live="polite"
+                 aria-label="Memuat hasil pencarian pemesanan"
+                 class="space-y-6 print:hidden">
+                <div class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm p-6 sm:p-8 space-y-5">
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="space-y-2 flex-1">
+                            <div class="h-6 w-52 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                            <div class="h-3.5 w-36 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                        </div>
+                        <div class="h-8 w-40 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        @for($s = 0; $s < 3; $s++)
+                            <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800 space-y-2">
+                                <div class="h-4 w-32 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse motion-reduce:animate-none"></div>
+                                <div class="h-3 w-24 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse motion-reduce:animate-none"></div>
+                            </div>
+                        @endfor
+                    </div>
+                </div>
+            </div>
+
+            <div id="manage-booking-skeleton"
+                 x-show="manageLoading"
+                 x-cloak
+                 role="status"
+                 aria-live="polite"
+                 aria-label="Memperbarui status pemesanan dan e-voucher"
+                 class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden print:hidden">
+                <div class="px-6 py-5 bg-navy-900/90 flex items-center justify-between">
+                    <div class="space-y-2">
+                        <div class="h-3 w-36 rounded-full bg-white/20 animate-pulse motion-reduce:animate-none"></div>
+                        <div class="h-7 w-48 rounded-full bg-white/25 animate-pulse motion-reduce:animate-none"></div>
+                    </div>
+                    <div class="h-9 w-28 rounded-full bg-white/15 animate-pulse motion-reduce:animate-none"></div>
+                </div>
+                <div class="p-6 sm:p-8 space-y-4">
+                    <div class="h-5 w-1/2 rounded-full bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                    <div class="h-24 w-full rounded-2xl bg-gray-200 dark:bg-gray-800 animate-pulse motion-reduce:animate-none"></div>
+                </div>
+            </div>
 
             @if($booking)
                 @php
@@ -304,10 +399,11 @@
                                         class="px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-xs font-semibold text-navy-900 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
                                     Kembali
                                 </button>
-                                <form action="{{ route('booking.cancel') }}" method="POST">
+                                <form action="{{ route('booking.cancel') }}" method="POST" @submit="manageLoading = true">
                                     @csrf
                                     <button type="submit"
-                                            class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-rose-600">
+                                            :disabled="manageLoading"
+                                            class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white text-xs font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-rose-600">
                                         Ya, Batalkan Sekarang
                                     </button>
                                 </form>

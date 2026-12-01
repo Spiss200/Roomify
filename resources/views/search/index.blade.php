@@ -753,25 +753,9 @@
                     </div>
 
                     <!-- SKELETON LOADING GRID (DISPLAYED ON FILTER/SORT/NAV) -->
-                    <div id="skeleton-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-5">
+                    <div id="skeleton-grid" role="status" aria-live="polite" aria-label="Memuat hasil pencarian hotel" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 mb-5">
                         @for($i = 0; $i < 6; $i++)
-                            <div class="rounded-2xl overflow-hidden bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-sm flex flex-col">
-                                <div class="aspect-[4/3] shimmer-box"></div>
-                                <div class="p-5 space-y-3 flex-1 flex flex-col justify-between">
-                                    <div class="space-y-2">
-                                        <div class="h-4 w-3/4 shimmer-box rounded-full"></div>
-                                        <div class="h-3 w-1/2 shimmer-box rounded-full"></div>
-                                        <div class="flex gap-2 pt-2">
-                                            <div class="h-5 w-14 shimmer-box rounded-full"></div>
-                                            <div class="h-5 w-16 shimmer-box rounded-full"></div>
-                                        </div>
-                                    </div>
-                                    <div class="pt-3 border-t border-gray-100 dark:border-gray-800 flex justify-between items-center">
-                                        <div class="h-6 w-24 shimmer-box rounded-full"></div>
-                                        <div class="h-8 w-20 shimmer-box rounded-full"></div>
-                                    </div>
-                                </div>
-                            </div>
+                            <x-skeleton-card />
                         @endfor
                     </div>
 

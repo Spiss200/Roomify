@@ -3,6 +3,7 @@
     <x-slot name="description">Daftar hotel pilihan di Medan yang Anda simpan secara lokal tanpa perlu login. Bandingkan harga, rating, jarak landmark, dan lanjutkan pemesanan kapan saja.</x-slot>
 
     <div x-data="{
+            loading: true,
             items: [],
             compareIds: [],
             filterQ: '',
@@ -11,6 +12,7 @@
             init() {
                 this.loadWishlist();
                 this.loadCompare();
+                this.loading = false;
                 window.addEventListener('roomify:wishlist-updated', () => this.loadWishlist());
                 window.addEventListener('roomify:compare-updated', () => this.loadCompare());
                 window.addEventListener('storage', (e) => {
@@ -196,6 +198,18 @@
                 </div>
             </div>
 
+            <!-- Consistent Skeleton Loading Grid (Wishlist Hydration) -->
+            <div id="wishlist-skeleton-grid"
+                 x-show="loading"
+                 role="status"
+                 aria-live="polite"
+                 aria-label="Memuat daftar hotel wishlist"
+                 class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                @for($i = 0; $i < 3; $i++)
+                    <x-skeleton-card />
+                @endfor
+            </div>
+
             <!-- Saved Hotels Grid -->
             <div x-show="filteredItems().length > 0"
                  x-cloak
@@ -361,7 +375,8 @@
             </div>
 
             <!-- Editorial Empty State (When Wishlist is Empty) -->
-            <section x-show="items.length === 0"
+            <section x-show="!loading && items.length === 0"
+                     x-cloak
                      aria-labelledby="wishlist-empty-title"
                      class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-3xl p-8 sm:p-14 text-center shadow-sm">
                 <div class="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">

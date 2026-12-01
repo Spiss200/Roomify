@@ -643,4 +643,19 @@ class GuestBookingFlowTest extends TestCase
         $this->assertContains('http://localhost/privacy-policy', $locs);
         $this->assertContains('http://localhost/landmark/lm-maimun', $locs);
     }
+
+    public function test_e4_consistent_skeleton_loaders_across_views(): void
+    {
+        $this->get('/search')->assertStatus(200)
+            ->assertSee('id="skeleton-grid"', false)
+            ->assertSee('roomify-skeleton-card', false);
+
+        $this->get('/wishlist')->assertStatus(200)
+            ->assertSee('id="wishlist-skeleton-grid"', false)
+            ->assertSee('roomify-skeleton-card', false);
+
+        $this->get('/booking/cari')->assertStatus(200)
+            ->assertSee('id="lookup-skeleton"', false)
+            ->assertSee('id="manage-booking-skeleton"', false);
+    }
 }
