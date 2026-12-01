@@ -206,27 +206,43 @@ php artisan tinker --execute="App\Models\User::where('email','EMAIL_ANDA')->upda
 ```
 Login, lalu buka `/admin`. Admin berikutnya dapat diangkat dari panel admin.
 
-### 6. Tes otomatis
+### 6. Tes otomatis & Mail Log (`MAIL_MAILER=log`)
 ```bash
 php artisan test
 ```
-Terdapat 46 tes: autentikasi, alur booking dan pembayaran, filter bintang dan harga, `/suggest`, chatbot, serta akses panel admin. Tes berjalan tanpa Fuseki (memakai data cadangan).
+Terdapat **77 tes** (**732 assertions**): autentikasi, alur booking dan pembayaran simulasi, idempotency checkout (`A1`), lookup `/booking/cari` berbasis `email_hash` (`A4`), pembatalan H-1 + refund simulasi (`A5`), klaim booking pasca-login (`A6`), *verified stay review gating* & cache statistik 5 menit (`A7`–`D3`), halaman legal (`C1`–`C4`), serta custom error/SEO/skeleton (`E1`–`E4`). Tes berjalan pada `roomify_test` tanpa memerlukan server Fuseki aktif.
 
-## Rute
+Untuk melihat "email" konfirmasi voucher booking saat menggunakan `MAIL_MAILER=log` di `.env`:
+```bash
+tail -n 100 storage/logs/laravel.log
+```
+
+## Kebijakan Pembatalan & Refund (Ringkasan)
+- **Pembatalan Mandiri (`/booking/cari`)**: Tamu memverifikasi `booking_code` + `email` (dilindungi *rate-limit* 5 permintaan/menit) lalu dapat membatalkan pesanan selama **`check_in > now() + 24 jam`** (H-1).
+- **Refund Simulasi**: Pembatalan yang memenuhi syarat otomatis mengubah status booking menjadi `cancelled`, mencatat transaksi `refunded` pada tabel `payments`, dan merekam jejak audit trigger.
+- **Di bawah 24 jam (< 24 jam)**: Pembatalan mandiri ditolak sistem dengan alasan kebijakan yang jelas (detail lengkap tersedia pada `/refund-policy`).
+
+## Rute (57 Route Aktif)
 
 | Rute | Fungsi |
 |---|---|
-| `/` | Beranda |
-| `/search` | Pencarian dan filter |
-| `/suggest?q=` | Autocomplete (JSON) |
-| `/api/ai-chat` | Chatbot (POST) |
-| `/hotel/{id}` | Detail hotel |
-| `/hotel/{id}/book` | Form booking |
-| `/payment` | Pembayaran (simulasi) |
-| `/dashboard` | Dashboard pengguna (perlu login) |
-| `/profile` | Profil pengguna (perlu login) |
-| `/admin` | Panel admin (khusus admin) |
-| `/msbd` | Demo live 13 seksi MSBD (read-only) |
+| `/` | Beranda editorial, hero search glassmorphic, dan Bento Grid |
+| `/search` | Pencarian, filter sidebar, range harga, skor semantik, dan peta |
+| `/suggest?q=` | Autocomplete nama hotel (JSON) |
+| `/api/ai-chat` | AI Concierge (POST) |
+| `/hotel/{id}` | Detail hotel, galeri lightbox, kamar, peta, RDFa, dan ulasan Verified stay |
+| `/hotel/{id}/book` | Checkout 3 langkah (`idempotency_key`, room-hold 15 menit, consent PDP) |
+| `/payment`, `/payment/success` | Pembayaran simulasi, kode booking besar, tautan lookup & klaim akun |
+| `/booking/cari` | Lookup booking publik (`booking_code` + `email`, rate-limit 5/menit), timeline, print e-voucher, & batal H-1 |
+| `/booking/klaim` | Klaim booking tamu ber-email sama ke akun login (POST) |
+| `/wishlist` | Daftar hotel favorit publik berbasis `localStorage` tanpa login |
+| `/landmark`, `/landmark/{id}` | Direktori 24 landmark ikonik Medan & hotel terdekat |
+| `/semantik` | SPARQL Playground & eksplorasi ontologi RDF |
+| `/msbd` | Demo live 13 seksi MSBD MariaDB 11.8 (`read-only` + `rollBack`) |
+| `/privacy-policy`, `/terms-of-service`, `/refund-policy` | Halaman legal privasi PDP, syarat layanan, dan kebijakan refund H-1 |
+| `/sitemap.xml` | Peta situs statis untuk rute utama dan 24 landmark |
+| `/dashboard`, `/profile` | Dashboard & profil pengguna (perlu login) |
+| `/admin` | Panel admin dengan statistik `mv_pendapatan_bulanan` (khusus admin) |
 
 ## Frontend Quality Gate (Modern Web Guidance)
 
@@ -253,13 +269,13 @@ tests/Feature          Tes otomatis
 
 ## Keterbatasan
 
-- **Ulasan:** ulasan di RDF dibuat otomatis oleh `build_rdf.py`, bukan ulasan asli. Tabel `reviews` sudah ada di SQLite, tetapi belum dipakai, dan bagian ulasan di halaman detail masih contoh statis. Tombol hapus ulasan di panel admin belum menghapus data.
+- **Ulasan:** ulasan terverifikasi disimpan pada MariaDB tabel `reviews` dengan *verified stay gating* (`paid` + pasca `checkout_date`, maks 1 per booking) dan statistik agregat di-cache 5 menit; sebagian ulasan katalog awal masih berasal dari dataset scraping/RDF.
 - **Chatbot dan panel admin** tidak memakai SPARQL, keduanya membaca `hotels_complete.json`.
 - **Urutan acak:** `/search` tanpa filter dan tanpa lokasi menampilkan hotel dalam urutan acak setiap dibuka.
 - **Kualitas data:** sebagian alamat hotel muncul berulang, dan harga tipe kamar tampak dihitung dari harga dasar. Data dasar (nama, koordinat, rating, harga mulai) berasal dari scraping, sedangkan kelengkapan lainnya perlu diverifikasi.
 - **Landmark:** RDF menyimpan satu landmark terdekat per hotel (jarak lurus), sedangkan halaman detail menampilkan lima landmark terdekat (haversine). `WikidataClient` masih ada di kode tetapi tidak dipakai lagi oleh halaman detail.
-- **Pembayaran** hanya simulasi, status langsung `paid`.
-- **Tes otomatis:** `php artisan test` menjalankan **63 tes** (termasuk 6 tes fitur MariaDB pada `roomify_test`: overbook trigger, idempotency `sp_proses_pembayaran`, isolasi `v_booking_own`, migrasi expand–contract, masking `no_ktp`, dan konsistensi kartu admin dengan `mv_pendapatan_bulanan`).
+- **Pembayaran** hanya simulasi (`paid` dan `refunded`), tanpa integrasi *payment gateway* komersial.
+- **Tes otomatis:** `php artisan test` menjalankan **77 tes** (**732 assertions**) terisolasi pada `roomify_test` (mencakup 6 tes MariaDB MSBD, alur checkout 3 langkah, lookup `email_hash`, pembatalan H-1, klaim booking, review gating, cache 5 menit, SEO, dan error pages).
 - **Keamanan & Enkripsi:** kolom `no_ktp` dienkripsi menggunakan Laravel `Crypt` (`'encrypted'`), view publik `v_booking_public` mengecualikan `no_ktp`, dan runtime aplikasi berjalan memakai user `roomify_app` (*least privilege*). API key Google Maps bawaan di `config/services.php` sebaiknya ditimpa via `.env`.
 
 ## Tim
