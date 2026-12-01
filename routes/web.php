@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\BookingClaimController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\BookingLookupController;
 use App\Http\Controllers\PaymentController;
@@ -96,9 +97,22 @@ Route::get('/payment/success', [PaymentController::class, 'success'])->name('pay
 
 // User Dashboard & Profile (Laravel Breeze)
 Route::get('/dashboard', function (\App\Services\MsbdDb $msbd) {
-    $bookings = auth()->check() ? $msbd->ownBookings((int) auth()->id()) : collect();
-    return view('dashboard', compact('bookings'));
+    $user = auth()->user();
+    $bookings = $user ? $msbd->ownBookings((int) $user->id) : collect();
+    $claimableBookings = $user
+        ? \App\Models\Booking::select(['id', 'booking_code', 'hotel_name', 'room_type', 'checkin_date', 'checkout_date', 'total_price', 'payment_status'])
+            ->whereNull('user_id')
+            ->where('email_hash', \App\Models\Booking::computeEmailHash($user->email))
+            ->orderByDesc('id')
+            ->get()
+        : collect();
+
+    return view('dashboard', compact('bookings', 'claimableBookings'));
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::post('/booking/klaim', [BookingClaimController::class, 'claim'])
+    ->middleware(['auth'])
+    ->name('booking.claim');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -276,4 +276,65 @@ class GuestBookingFlowTest extends TestCase
         $cancelDenied->assertRedirect(route('booking.lookup'))->assertSessionHasErrors('cancel');
         $this->assertSame('paid', $h0->fresh()->payment_status);
     }
+
+    public function test_a6_login_or_register_offers_and_executes_guest_booking_claim_with_audit(): void
+    {
+        $guestBooking = Booking::create([
+            'booking_code'    => 'RMF-TEST-CLAIM1',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => null,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel Klaim Test',
+            'room_type'       => 'Suite',
+            'price_per_night' => 750000,
+            'checkin_date'    => now()->addDays(4)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->addDays(6)->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 2,
+            'guests'          => 2,
+            'guest_name'      => 'Klaim User',
+            'guest_email'     => 'Klaim.User@Example.COM',
+            'guest_phone'     => '081266667777',
+            'subtotal'        => 1500000,
+            'tax'             => 165000,
+            'total_price'     => 1665000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+
+        // Registrasi user baru dengan email yang sama -> session menawarkan klaim & dashboard menampilkannya
+        $reg = $this->post('/register', [
+            'name'                  => 'Klaim User',
+            'email'                 => 'klaim.user@example.com',
+            'password'              => 'Password!123',
+            'password_confirmation' => 'Password!123',
+        ]);
+        $reg->assertRedirect(route('dashboard', absolute: false));
+        $reg->assertSessionHas('claim_available', 1);
+
+        $dashBefore = $this->get(route('dashboard'));
+        $dashBefore->assertStatus(200)
+            ->assertSee('RMF-TEST-CLAIM1')
+            ->assertSee('Klaim 1 Booking Sekarang');
+
+        // Eksekusi klaim -> user_id terisi, audit trigger UPDATE tercatat, muncul di riwayat dashboard
+        $claimRes = $this->post(route('booking.claim'));
+        $claimRes->assertRedirect(route('dashboard'))->assertSessionHas('status');
+
+        $userId = auth()->id();
+        $this->assertNotNull($userId);
+        $this->assertSame($userId, $guestBooking->fresh()->user_id);
+        $this->assertTrue(
+            AuditLog::where('table_name', 'bookings')
+                ->where('row_id', $guestBooking->id)
+                ->where('action', 'UPDATE')
+                ->exists()
+        );
+
+        $dashAfter = $this->get(route('dashboard'));
+        $dashAfter->assertStatus(200)
+            ->assertSee('RMF-TEST-CLAIM1')
+            ->assertDontSee('Klaim 1 Booking Sekarang');
+    }
 }

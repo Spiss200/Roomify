@@ -108,6 +108,55 @@
             <!-- Left: Riwayat Pemesanan (Database Bookings) -->
             <div class="lg:col-span-2 space-y-6">
 
+                @if(session('status'))
+                    <div role="status" class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm flex items-start gap-2.5">
+                        <i class="fa-solid fa-circle-check mt-0.5 shrink-0" aria-hidden="true"></i>
+                        <span>{{ session('status') }}</span>
+                    </div>
+                @endif
+
+                @if(isset($claimableBookings) && $claimableBookings->isNotEmpty())
+                    <section aria-labelledby="claim-booking-heading"
+                             class="bg-white dark:bg-gray-900 rounded-3xl p-6 border border-emerald-200 dark:border-emerald-800 shadow-sm space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                                    <i class="fa-solid fa-link" aria-hidden="true"></i>
+                                    Klaim Booking Tamu
+                                </span>
+                                <h2 id="claim-booking-heading" class="font-serif text-xl sm:text-2xl text-navy-900 dark:text-white mt-0.5">
+                                    Ditemukan {{ $claimableBookings->count() }} Pemesanan Lama dengan Email Anda
+                                </h2>
+                                <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                                    Hubungkan riwayat pemesanan tamu (<code class="font-mono">{{ Auth::user()->email }}</code>) agar tersimpan permanen di dashboard ini.
+                                </p>
+                            </div>
+                            <form action="{{ route('booking.claim') }}" method="POST" class="shrink-0">
+                                @csrf
+                                <button type="submit"
+                                        class="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                                    Klaim {{ $claimableBookings->count() }} Booking Sekarang
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            @foreach($claimableBookings as $cb)
+                                <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800 text-xs flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <span class="font-mono font-bold text-emerald-700 dark:text-emerald-400 block">{{ $cb->booking_code }}</span>
+                                        <span class="font-semibold text-navy-900 dark:text-white truncate block">{{ $cb->hotel_name }}</span>
+                                        <span class="text-gray-500 dark:text-gray-400">{{ optional($cb->checkin_date)->format('d M Y') }} &bull; {{ strtoupper($cb->payment_status) }}</span>
+                                    </div>
+                                    <span class="font-bold text-navy-900 dark:text-white shrink-0 tabular-nums">
+                                        Rp {{ number_format((int) $cb->total_price, 0, ',', '.') }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+
                 <!-- Riwayat Pemesanan Permanen -->
                 <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 sm:p-7 border border-slate-200 dark:border-slate-700 shadow-sm transition-colors">
                     <div class="flex items-center justify-between mb-5">

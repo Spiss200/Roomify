@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -45,6 +46,13 @@ class RegisteredUserController extends Controller
         event(new Registered($user));
 
         Auth::login($user);
+
+        $claimableCount = Booking::whereNull('user_id')
+            ->where('email_hash', Booking::computeEmailHash($user->email))
+            ->count();
+        if ($claimableCount > 0) {
+            $request->session()->flash('claim_available', $claimableCount);
+        }
 
         return redirect(route('dashboard', absolute: false));
     }
