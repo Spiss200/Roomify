@@ -5,7 +5,11 @@
 
     @php
         $stars = (int) ($hotel['starRating'] ?? 0);
-        $ratingVal = (float) ($hotel['rating'] ?? 0);
+        $dbReviewCount = (int) ($reviewStats['count'] ?? (isset($verifiedReviews) ? $verifiedReviews->count() : 0));
+        $dbAvgRating = isset($reviewStats['avg_rating']) && $reviewStats['avg_rating'] !== null
+            ? (float) $reviewStats['avg_rating']
+            : ($dbReviewCount > 0 ? (float) $verifiedReviews->avg('rating') : null);
+        $ratingVal = ($dbReviewCount > 0 && $dbAvgRating > 0) ? $dbAvgRating : (float) ($hotel['rating'] ?? 0);
         $hasPrice = !empty($hotel['startPrice']) && (int) $hotel['startPrice'] > 0;
         $hasRooms = !empty($hotel['kamar']);
         $gallery = array_values($hotel['galeri'] ?? []);
@@ -221,8 +225,14 @@
 
                             <span class="text-xs text-gray-600 dark:text-gray-400 font-medium inline-flex items-center gap-1">
                                 <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
-                                <span>{{ $hotel['jumlahReview'] ?? '—' }} ulasan</span>
+                                <span>{{ $dbReviewCount > 0 ? $dbReviewCount : ($hotel['jumlahReview'] ?? '—') }} ulasan</span>
                             </span>
+                            @if($dbReviewCount > 0)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                    <i class="fa-solid fa-circle-check text-[10px]" aria-hidden="true"></i>
+                                    <span>Verified stay</span>
+                                </span>
+                            @endif
                         </div>
 
                         <h1 id="hotel-title" property="rdfs:label schema:name"
@@ -663,18 +673,15 @@
                                 <span class="h-px w-5 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
                                 <h2 id="reviews-heading" class="font-serif text-2xl text-navy-900 dark:text-white">Ulasan Tamu</h2>
                             </div>
-                            @php
-                                $dbReviewCount = isset($verifiedReviews) ? $verifiedReviews->count() : 0;
-                            @endphp
                             @if($ratingVal > 0 || $dbReviewCount > 0)
                                 <div class="flex items-center gap-2.5">
                                     <span class="font-serif text-4xl text-emerald-700 dark:text-emerald-400 tabular-nums">
-                                        {{ number_format($dbReviewCount > 0 ? $verifiedReviews->avg('rating') : $ratingVal, 1) }}
+                                        {{ number_format($ratingVal, 1) }}
                                     </span>
                                     <div>
                                         <div class="flex gap-0.5 mb-0.5">
                                             @for($i=1;$i<=5;$i++)
-                                                <i class="fa-solid fa-star {{ $i <= round($dbReviewCount > 0 ? $verifiedReviews->avg('rating') : $ratingVal) ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }} text-xs" aria-hidden="true"></i>
+                                                <i class="fa-solid fa-star {{ $i <= round($ratingVal) ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }} text-xs" aria-hidden="true"></i>
                                             @endfor
                                         </div>
                                         <p class="text-xs text-gray-500 dark:text-gray-400">

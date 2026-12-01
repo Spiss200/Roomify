@@ -16,7 +16,11 @@
         : asset('images/placeholder.svg');
 
     $stars = (int) ($hotel['bintang'] ?? $hotel['starRating'] ?? 0);
-    $score = (float) ($hotel['reviewScore'] ?? $hotel['rating'] ?? 0);
+    $verifiedCount = (int) ($hotel['verified_reviews_count'] ?? 0);
+    $dbRating = isset($hotel['db_rating']) && $hotel['db_rating'] !== null ? (float) $hotel['db_rating'] : null;
+    $score = ($verifiedCount > 0 && $dbRating > 0)
+        ? $dbRating
+        : (float) ($hotel['reviewScore'] ?? $hotel['rating'] ?? 0);
     $cardPrice = (int) ($hotel['harga'] ?? $hotel['startPrice'] ?? 0);
     $lat = !empty($hotel['latitude']) ? (float) $hotel['latitude'] : null;
     $lng = !empty($hotel['longitude']) ? (float) $hotel['longitude'] : null;
@@ -289,6 +293,16 @@
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white bg-emerald-600/95 backdrop-blur-sm shadow-sm">
                     <span class="text-amber-200" aria-hidden="true">★</span>
                     <span>{{ number_format($score, 1) }}</span>
+                    @if($verifiedCount > 0)
+                        <span class="text-emerald-100 font-normal">({{ $verifiedCount }})</span>
+                    @endif
+                </span>
+            @endif
+
+            @if($verifiedCount > 0)
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold text-emerald-950 bg-emerald-200/95 backdrop-blur-sm shadow-sm">
+                    <i class="fa-solid fa-circle-check text-emerald-800 text-[9px]" aria-hidden="true"></i>
+                    <span>Verified stay</span>
                 </span>
             @endif
         </div>
