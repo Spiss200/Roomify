@@ -491,4 +491,13 @@ class GuestBookingFlowTest extends TestCase
             ->assertSee('Verified stay')
             ->assertSee('Kamar luas, bersih, resepsionis sigap saat check-in malam.');
     }
+
+    public function test_b2_checkout_displays_room_hold_countdown_and_expire_contract(): void
+    {
+        $response = $this->get('/hotel/hotel-001/book');
+        $response->assertStatus(200)
+            ->assertSee('Tahanan Kamar Sementara (15 Menit)')
+            ->assertSee('Tahanan kamar berakhir')
+            ->assertSee('evt_expire_unpaid');
+    }
 }

@@ -23,6 +23,11 @@
     <div x-data="{
             step: {{ $initialStep }},
             submitting: false,
+            holdKey: @js('roomify_hold_until_' . ($idempotencyKey ?? 'default')),
+            holdSeconds: 900,
+            holdExpired: false,
+            holdTimer: null,
+            holdAnnouncement: '',
             roomType: @js($defaultRoom),
             roomPrice: {{ $initialPrice }},
             checkin: @js(old('checkin', $checkin)),
@@ -34,6 +39,57 @@
             guestPhone: @js(old('phone', '')),
             specialRequests: @js(old('special_requests', '')),
             stepError: '',
+            init() {
+                this.initRoomHold();
+            },
+            initRoomHold() {
+                let deadline = Date.now() + 900000;
+                try {
+                    const saved = sessionStorage.getItem(this.holdKey);
+                    if (saved) {
+                        const parsed = parseInt(saved, 10);
+                        if (!Number.isNaN(parsed)) deadline = parsed;
+                    } else {
+                        sessionStorage.setItem(this.holdKey, String(deadline));
+                    }
+                } catch (e) {}
+                this.startHoldTicker(deadline);
+            },
+            startHoldTicker(deadline) {
+                if (this.holdTimer) clearInterval(this.holdTimer);
+                let warnedThreeMin = false;
+                const tick = () => {
+                    const diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+                    this.holdSeconds = diff;
+                    if (diff > 0 && diff <= 180 && !warnedThreeMin) {
+                        warnedThreeMin = true;
+                        this.holdAnnouncement = 'Perhatian: tahanan kamar tersisa 3 menit.';
+                    }
+                    if (diff <= 0) {
+                        this.holdExpired = true;
+                        this.holdAnnouncement = 'Tahanan kamar berakhir. Silakan muat ulang tahanan 15 menit baru atau pilih kamar lain.';
+                        clearInterval(this.holdTimer);
+                        this.holdTimer = null;
+                    }
+                };
+                tick();
+                this.holdTimer = setInterval(tick, 1000);
+            },
+            refreshRoomHold() {
+                const newDeadline = Date.now() + 900000;
+                this.holdExpired = false;
+                this.holdSeconds = 900;
+                this.holdAnnouncement = 'Tahanan kamar diperbarui selama 15 menit.';
+                try {
+                    sessionStorage.setItem(this.holdKey, String(newDeadline));
+                } catch (e) {}
+                this.startHoldTicker(newDeadline);
+            },
+            formatHoldTime() {
+                const mins = String(Math.floor(this.holdSeconds / 60)).padStart(2, '0');
+                const secs = String(this.holdSeconds % 60).padStart(2, '0');
+                return mins + ':' + secs;
+            },
             selectRoom(type, price) {
                 this.roomType = type;
                 this.roomPrice = Number(price) || 0;
@@ -108,6 +164,11 @@
                 });
             },
             handleFinalSubmit(e) {
+                if (this.holdExpired) {
+                    e.preventDefault();
+                    this.stepError = 'Tahanan kamar berakhir. Klik "Perbarui Tahanan 15 Menit" untuk melanjutkan.';
+                    return;
+                }
                 const form = e.target;
                 if (!form.checkValidity()) {
                     e.preventDefault();
@@ -181,6 +242,58 @@
                     </li>
                 </ol>
             </nav>
+
+            <!-- B2: 15-Minute Room-Hold Countdown Banner (Linked to evt_expire_unpaid) -->
+            <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="holdAnnouncement"></div>
+
+            <div x-show="!holdExpired"
+                 :class="holdSeconds <= 180 ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200' : 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'"
+                 class="rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors motion-reduce:transition-none">
+                <div class="flex items-start gap-3">
+                    <span class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+                          :class="holdSeconds <= 180 ? 'bg-amber-200/70 dark:bg-amber-900/70 text-amber-800 dark:text-amber-200' : 'bg-emerald-100 dark:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300'">
+                        <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                    </span>
+                    <div class="text-xs sm:text-sm">
+                        <p class="font-bold">Tahanan Kamar Sementara (15 Menit)</p>
+                        <p class="text-xs opacity-90 mt-0.5">
+                            Kamar dikunci untuk sesi checkout Anda. Bila belum dibayar sesuai jadwal sistem (<code class="font-mono">evt_expire_unpaid</code>), alokasi dilepas otomatis.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                    <span class="px-3.5 py-1.5 rounded-full font-mono text-sm font-bold tabular-nums bg-white dark:bg-gray-900 border border-current/20 shadow-xs"
+                          x-text="formatHoldTime()">15:00</span>
+                </div>
+            </div>
+
+            <div x-show="holdExpired"
+                 x-cloak
+                 role="alert"
+                 class="rounded-2xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <span class="w-10 h-10 rounded-full bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                    </span>
+                    <div class="text-xs sm:text-sm">
+                        <p class="font-bold">Tahanan kamar berakhir</p>
+                        <p class="text-xs opacity-90 mt-0.5">
+                            Batas waktu penahanan kamar 15 menit telah habis sehingga kamar dilepas kembali (<code class="font-mono">evt_expire_unpaid</code>). Anda dapat memulai tahanan baru atau memilih kamar lain.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button"
+                            @click="refreshRoomHold()"
+                            class="px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                        Perbarui Tahanan 15 Menit
+                    </button>
+                    <a href="{{ route('hotel.detail', $id) }}"
+                       class="px-4 py-2 rounded-full border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-semibold transition-colors">
+                        Pilih Ulang Kamar
+                    </a>
+                </div>
+            </div>
 
             @if (isset($errors) && $errors->any())
                 <div role="alert" class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl p-4 flex items-start gap-3">
@@ -588,7 +701,7 @@
                                     </button>
                                     <button type="submit"
                                             id="submitBtn"
-                                            :disabled="submitting"
+                                            :disabled="submitting || holdExpired"
                                             class="px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                                         <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
                                         <span x-text="submitting ? 'Memproses Pesanan...' : ('Konfirmasi & Bayar (' + formatRp(total()) + ')')"></span>
