@@ -606,4 +606,18 @@ class GuestBookingFlowTest extends TestCase
         $this->assertSame(1, $cachedHotel['count']);
         $this->assertEquals(5.0, $cachedHotel['avg_rating']);
     }
+
+    public function test_e1_custom_404_and_500_pages_are_on_brand(): void
+    {
+        $notFoundRes = $this->get('/halaman-tidak-ditemukan-roomify-e1');
+        $notFoundRes->assertStatus(404)
+            ->assertSee('Halaman Tidak', false)
+            ->assertSee('Cari Hotel di Medan');
+
+        $html500 = view('errors.500')->render();
+        $this->assertStringContainsString('500', $html500);
+        $this->assertStringContainsString('Terjadi Kendala', $html500);
+        $this->assertStringContainsString('/search', $html500);
+        $this->assertStringContainsString('Instrument Serif', $html500);
+    }
 }
