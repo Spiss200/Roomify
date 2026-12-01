@@ -121,164 +121,12 @@
             color: #f1f5f9;
         }
 
-        /* Sidebar glass card */
-        .filter-card {
-            background: rgba(255,255,255,0.92);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.6);
-            box-shadow: 0 8px 32px rgba(37,99,235,0.08), 0 1px 4px rgba(0,0,0,0.04);
-        }
-
-        /* Hotel card highlight for map pin sync */
-        .hotel-card.highlighted {
-            outline: 2px solid #059669;
-            outline-offset: 2px;
-        }
-
-        /* Map container */
+        /* Sidebar & Map clean rules */
         #search-map {
             width: 100%;
             height: 420px;
             border-radius: 16px;
             overflow: hidden;
-        }
-
-        /* Rating badge colors */
-        .rating-excellent { background: #dcfce7; color: #166534; }
-        .rating-good      { background: #dbeafe; color: #1e40af; }
-        .rating-average   { background: #fef9c3; color: #854d0e; }
-        .rating-poor      { background: #fee2e2; color: #991b1b; }
-
-        /* Gradient button */
-        .btn-gradient {
-            background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-            transition: all 0.2s;
-        }
-        .btn-gradient:hover {
-            background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
-            box-shadow: 0 8px 20px rgba(37,99,235,0.35);
-            transform: translateY(-1px);
-        }
-
-        /* Custom range slider */
-        input[type=range] {
-            -webkit-appearance: none;
-            height: 6px;
-            border-radius: 3px;
-            background: #dbeafe;
-            outline: none;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 18px; height: 18px;
-            border-radius: 50%;
-            background: #2563eb;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(37,99,235,0.4);
-        }
-
-        /* Checkbox custom */
-        input[type=checkbox] {
-            accent-color: #2563eb;
-            width: 15px; height: 15px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-
-        /* Scrollbar */
-        :root {
-            scrollbar-width: thin;
-            scrollbar-color: #cbd5e1 #f1f5f9;
-        }
-        html.dark {
-            scrollbar-color: #334155 #0b0f19;
-        }
-
-        :focus-visible {
-            outline: 2px solid #2563eb;
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-        }
-
-        /* Logo gradient */
-        .logo-gradient {
-            background: linear-gradient(135deg, #2563eb, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* Section heading underline */
-        .section-line {
-            height: 3px;
-            width: 40px;
-            background: linear-gradient(90deg, #2563eb, #7c3aed);
-            border-radius: 2px;
-        }
-
-        /* Map marker info window custom style injected via JS */
-        .gm-style .custom-iw { font-family: 'Inter', sans-serif; }
-
-        /* Animated pulse for map button */
-        @keyframes pulse-blue {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
-            50%       { box-shadow: 0 0 0 8px rgba(37,99,235,0); }
-        }
-        .pulse-btn { animation: pulse-blue 2s infinite; }
-
-        /* Top Loader Progress Bar */
-        #top-loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 0%;
-            height: 3px;
-            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
-            z-index: 99999;
-            transition: width 0.25s ease;
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.7);
-        }
-
-        /* Page Entrance Animation */
-        main {
-            animation: pageFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        @keyframes pageFadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Shimmer Effect for Skeleton Cards */
-        @keyframes shimmer {
-            100% { transform: translateX(100%); }
-        }
-        .shimmer-box {
-            position: relative;
-            overflow: hidden;
-            background: #e2e8f0;
-        }
-        html.dark .shimmer-box {
-            background: #1e293b;
-        }
-        .shimmer-box::after {
-            position: absolute;
-            top: 0; right: 0; bottom: 0; left: 0;
-            transform: translateX(-100%);
-            background: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
-            animation: shimmer 1.5s infinite;
-            content: '';
-        }
-        html.dark .shimmer-box::after {
-            background: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0) 100%);
         }
 
         /* Custom Scrollbar */
@@ -290,78 +138,48 @@
             scrollbar-color: #334155 transparent;
         }
 
-        /* Dark Mode Comprehensive Styling */
-        html.dark body {
-            background: #0b0f19 !important;
-            color: #f1f5f9 !important;
+        /* Top Loader Progress Bar */
+        #top-loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, #059669, #10b981);
+            z-index: 99999;
+            transition: width 0.25s ease;
         }
-        html.dark .glass-nav {
-            background: rgba(11, 15, 25, 0.92) !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+
+        @media (prefers-reduced-motion: reduce) {
+            #top-loader { transition: none; }
         }
-        html.dark .filter-card {
-            background: #111827 !important;
-            border: 1px solid #1f2937 !important;
-            color: #f1f5f9 !important;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5) !important;
+
+        /* Shimmer Effect for Skeleton Cards */
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
         }
-        html.dark .filter-card label,
-        html.dark .filter-card h2,
-        html.dark .filter-card .filter-label {
-            color: #f1f5f9 !important;
+        .shimmer-box {
+            position: relative;
+            overflow: hidden;
+            background: #e5e7eb;
         }
-        html.dark .filter-card select,
-        html.dark .filter-card input[type=text],
-        html.dark .filter-card input[type=number] {
-            background: #1f2937 !important;
-            color: #ffffff !important;
-            border: 1px solid #374151 !important;
+        html.dark .shimmer-box {
+            background: #1f2937;
         }
-        html.dark .filter-card select:focus,
-        html.dark .filter-card input:focus {
-            border-color: #60a5fa !important;
+        .shimmer-box::after {
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.45) 50%, rgba(255,255,255,0) 100%);
+            animation: shimmer 1.5s infinite;
+            content: '';
         }
-        html.dark .facility-option {
-            background: #1f2937 !important;
-            border-color: #374151 !important;
-            color: #cbd5e1 !important;
-        }
-        html.dark .facility-option:hover {
-            background: #374151 !important;
-            border-color: #60a5fa !important;
-        }
-        html.dark main .text-slate-900:not(.gm-style *),
-        html.dark main .text-slate-800:not(.gm-style *),
-        html.dark main .text-slate-700:not(.gm-style *) {
-            color: #f8fafc !important;
-        }
-        html.dark main .text-slate-600:not(.gm-style *),
-        html.dark main .text-slate-500:not(.gm-style *) {
-            color: #94a3b8 !important;
-        }
-        html.dark .bg-slate-50 {
-            background-color: #111827 !important;
-        }
-        html.dark .border-slate-200,
-        html.dark .border-slate-100 {
-            border-color: #1f2937 !important;
-        }
-        html.dark #mobile-menu {
-            background: #111827 !important;
-            border-color: #1f2937 !important;
-        }
-        html.dark #map-toggle-btn {
-            background: #1f2937 !important;
-            color: #f1f5f9 !important;
-            border-color: #374151 !important;
-        }
-        html.dark .landmark-banner {
-            background: linear-gradient(135deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9)) !important;
-            border-color: #374151 !important;
+        @media (prefers-reduced-motion: reduce) {
+            .shimmer-box::after { animation: none; }
         }
     </style>
 </head>
-<body class="antialiased min-h-screen">
+<body class="bg-gray-50 dark:bg-gray-950 text-navy-900 dark:text-gray-100 font-sans antialiased min-h-screen flex flex-col">
     <!-- Top Progress Bar -->
     <div id="top-loader"></div>
 
@@ -379,251 +197,425 @@
     <main class="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
 
         <!-- Page Header -->
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <header class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-gray-100 dark:border-gray-800">
             <div>
-                <div class="flex items-center gap-2 mb-1">
-                    <div class="section-line"></div>
-                    <span class="text-xs font-semibold text-blue-600 uppercase tracking-wider">Hasil Pencarian</span>
+                <div class="flex items-center gap-2 mb-1.5">
+                    <span class="h-px w-6 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
+                    <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 uppercase tracking-widest">Kurasi Pencarian</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-black text-slate-900">Hotel di <span class="logo-gradient">Medan</span></h1>
+                <h1 class="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-navy-900 dark:text-white">
+                    Hotel di <span class="italic text-emerald-700 dark:text-emerald-400">Medan</span>
+                </h1>
                 @if(request('q') || request('landmark'))
-                    <p class="text-sm text-slate-500 mt-0.5">
-                        @if(request('q'))<span class="font-medium text-slate-700">"{{ request('q') }}"</span>@endif
-                        @if(request('landmark')) Â· Dekat <span class="font-medium text-slate-700">{{ request('landmark') }}</span>@endif
+                    <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                        @if(request('q'))<span class="font-semibold text-navy-900 dark:text-white">"{{ request('q') }}"</span>@endif
+                        @if(request('landmark')) &middot; Dekat <span class="font-semibold text-navy-900 dark:text-white">{{ request('landmark') }}</span>@endif
                     </p>
                 @endif
             </div>
 
-            <!-- Result Count Badge -->
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-sm font-bold" style="background: linear-gradient(135deg, #dbeafe, #ede9fe); color: #1e40af;">
-                    <i class="fa-solid fa-hotel text-blue-500"></i>
+            <!-- Result Count Badge & Controls -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 shadow-xs">
+                    <i class="fa-solid fa-hotel text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
                     <span id="hotel-count-badge">{{ count($hotels ?? []) }}</span> Hotel Ditemukan
                 </div>
                 <!-- Mobile Filter Toggle Button -->
-                <button type="button" onclick="toggleMobileFilter()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-md hover:bg-blue-700 transition">
-                    <i class="fa-solid fa-sliders text-[11px]"></i>
+                <button type="button" onclick="toggleMobileFilter()" class="lg:hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                    <i class="fa-solid fa-sliders text-[11px]" aria-hidden="true"></i>
                     <span>Filter</span>
                 </button>
                 <!-- Toggle Map Button -->
-                <button onclick="toggleMap()" id="map-toggle-btn" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-medium text-slate-700 hover:border-blue-400 hover:text-blue-600 transition shadow-sm">
-                    <i class="fa-solid fa-map-location-dot text-blue-500"></i>
+                <button type="button" onclick="toggleMap()" id="map-toggle-btn" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-xs font-semibold text-navy-900 dark:text-gray-200 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-400 transition motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                    <i class="fa-solid fa-map-location-dot text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
                     <span id="map-toggle-label">Sembunyikan Peta</span>
                 </button>
             </div>
-        </div>
+        </header>
 
         <!-- Landmark Quick Filter Rail (All 24 Landmarks) -->
-        <div class="mb-6 overflow-x-auto pb-2 flex items-center gap-2 scrollbar-none">
-            <span class="text-xs font-bold text-slate-400 shrink-0 uppercase tracking-wider mr-1">
-                <i class="fa-solid fa-location-dot text-blue-500 mr-1"></i> Landmark:
+        <nav aria-label="Filter cepat landmark" class="mb-6 overflow-x-auto pb-2 flex items-center gap-2 scrollbar-none">
+            <span class="text-xs font-semibold text-gray-600 dark:text-gray-400 shrink-0 uppercase tracking-wider mr-1">
+                <i class="fa-solid fa-location-dot text-emerald-600 dark:text-emerald-400 mr-1" aria-hidden="true"></i> Landmark:
             </span>
             <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['landmark' => ''])) }}"
-               class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ !request('landmark') ? 'bg-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-400' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ !request('landmark') ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
                 Semua (24)
             </a>
             @foreach($landmarks ?? [] as $lm)
             <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['landmark' => $lm['nama']])) }}"
-               class="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition {{ request('landmark') == $lm['nama'] ? 'bg-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-blue-400' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ request('landmark') == $lm['nama'] ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
                 {{ $lm['nama'] }}
             </a>
             @endforeach
             <a href="{{ route('landmark.index') }}"
-               class="px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 flex items-center gap-1">
-                <i class="fa-solid fa-compass text-amber-500 text-[10px]"></i> Direktori 24 Landmark &rarr;
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-100 flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500">
+                <i class="fa-solid fa-compass text-amber-600 dark:text-amber-400 text-[11px]" aria-hidden="true"></i> Direktori 24 Landmark &rarr;
             </a>
-        </div>
+        </nav>
 
         <!-- Two-Panel Layout -->
         <div class="flex flex-col lg:flex-row gap-7">
 
             <!-- Backdrop for Mobile Offcanvas Filter -->
             <div id="filter-backdrop" onclick="toggleMobileFilter(true)"
-                 class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden transition-opacity lg:hidden"></div>
+                 class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-40 hidden transition-opacity motion-reduce:transition-none lg:hidden" aria-hidden="true"></div>
 
             <!-- =====================================================
-                 LEFT: FILTER SIDEBAR (MOBILE OFFCANVAS & DESKTOP STICKY)
+                 LEFT: SMART FILTER SIDEBAR (MOBILE OFFCANVAS & DESKTOP STICKY)
             ===================================================== -->
-            <aside id="filter-aside" class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 max-w-[88vw] translate-x-full transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-10 lg:w-72 xl:w-80 lg:shrink-0 lg:block bg-white dark:bg-slate-900 shadow-2xl lg:shadow-none">
+            <aside id="filter-aside" aria-label="Filter pencarian hotel"
+                   class="fixed inset-y-0 right-0 z-50 w-full sm:w-96 max-w-[88vw] translate-x-full transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:translate-x-0 lg:sticky lg:top-24 lg:self-start lg:z-10 lg:w-72 xl:w-80 lg:shrink-0 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto overflow-y-auto bg-white dark:bg-gray-900 lg:rounded-2xl lg:border lg:border-gray-100 dark:lg:border-gray-800 shadow-2xl lg:shadow-sm custom-scrollbar">
                 <form action="{{ url('/search') }}" method="GET" id="search-filter-form"
-                      class="filter-card h-full lg:h-auto rounded-none lg:rounded-2xl p-4 space-y-3.5 overflow-y-auto lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] custom-scrollbar">
+                      class="p-5 space-y-5">
 
                     <!-- Hidden Geolocation Coordinates for Real-Time Distance Filter -->
                     <input type="hidden" name="user_lat" id="filter-user-lat" value="{{ request('user_lat', $userLat ?? '') }}">
                     <input type="hidden" name="user_lng" id="filter-user-lng" value="{{ request('user_lng', $userLng ?? '') }}">
 
                     <!-- Sidebar Header -->
-                    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-                        <div class="flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-lg flex items-center justify-center bg-blue-600 text-white shadow-xs">
-                                <i class="fa-solid fa-sliders text-[11px]"></i>
+                    <div class="flex items-center justify-between pb-3.5 border-b border-gray-100 dark:border-gray-800">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-7 h-7 rounded-full flex items-center justify-center bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+                                <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i>
                             </div>
-                            <h2 class="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">Filter Pencarian</h2>
+                            <h2 class="font-serif text-lg text-navy-900 dark:text-white tracking-tight">Filter Pencarian</h2>
                         </div>
                         <div class="flex items-center gap-2">
-                            <a href="{{ url('/search') }}" class="text-[11px] text-blue-600 hover:text-blue-800 dark:text-blue-400 font-semibold flex items-center gap-1 hover:underline">
-                                <i class="fa-solid fa-rotate-left text-[9px]"></i> Reset
+                            <a href="{{ url('/search') }}" class="text-xs text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 font-semibold inline-flex items-center gap-1 hover:underline rounded-full px-2 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                <i class="fa-solid fa-rotate-left text-[10px]" aria-hidden="true"></i> Reset
                             </a>
-                            <button type="button" onclick="toggleMobileFilter(true)" class="lg:hidden text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg" aria-label="Tutup Filter">
-                                <i class="fa-solid fa-xmark text-base"></i>
+                            <button type="button" onclick="toggleMobileFilter(true)" class="lg:hidden text-gray-500 hover:text-navy-900 dark:text-gray-400 dark:hover:text-white p-1.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500" aria-label="Tutup Filter">
+                                <i class="fa-solid fa-xmark text-base" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
 
-                    <!-- Filter 1: Keyword -->
-                    <div class="space-y-1">
-                        <label for="q" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                            <i class="fa-solid fa-magnifying-glass text-blue-500 text-[10px]"></i> Kata Kunci
+                    <!-- Filter 1: Keyword + Auto-Suggest (/suggest) -->
+                    <div class="space-y-1.5 relative"
+                         x-data="{
+                             query: @js(request('q', '')),
+                             suggestions: [],
+                             open: false,
+                             loading: false,
+                             activeIdx: -1,
+                             abortCtrl: null,
+                             async fetchSuggest() {
+                                 const term = this.query.trim();
+                                 if (term.length < 3) {
+                                     this.suggestions = [];
+                                     this.open = false;
+                                     return;
+                                 }
+                                 if (this.abortCtrl) this.abortCtrl.abort();
+                                 this.abortCtrl = new AbortController();
+                                 this.loading = true;
+                                 try {
+                                     const res = await fetch('/suggest?q=' + encodeURIComponent(term), { signal: this.abortCtrl.signal });
+                                     const data = await res.json();
+                                     this.suggestions = Array.isArray(data) ? data : [];
+                                     this.open = this.suggestions.length > 0;
+                                     this.activeIdx = -1;
+                                 } catch (err) {
+                                     if (err.name !== 'AbortError') {
+                                         this.suggestions = [];
+                                         this.open = false;
+                                     }
+                                 } finally {
+                                     this.loading = false;
+                                 }
+                             },
+                             selectSuggestion(item) {
+                                 this.query = item;
+                                 this.open = false;
+                                 this.$nextTick(() => document.getElementById('search-filter-form')?.submit());
+                             }
+                         }"
+                         x-on:click.outside="open = false">
+                        <label for="q" class="flex items-center justify-between text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-magnifying-glass text-emerald-600 dark:text-emerald-400 text-[10px]" aria-hidden="true"></i> Kata Kunci
+                            </span>
+                            <span x-show="loading" x-cloak class="text-[10px] font-normal normal-case text-emerald-700 dark:text-emerald-400">Mencari...</span>
                         </label>
                         <div class="relative">
-                            <input type="text" id="q" name="q" value="{{ request('q') }}"
+                            <input type="text" id="q" name="q" x-model="query"
+                                   x-on:input.debounce.250ms="fetchSuggest()"
+                                   x-on:focus="if (suggestions.length) open = true"
+                                   x-on:keydown.arrow-down.prevent="if (open && suggestions.length) activeIdx = (activeIdx + 1) % suggestions.length"
+                                   x-on:keydown.arrow-up.prevent="if (open && suggestions.length) activeIdx = (activeIdx - 1 + suggestions.length) % suggestions.length"
+                                   x-on:keydown.enter="if (open && activeIdx >= 0 && suggestions[activeIdx]) { $event.preventDefault(); selectSuggestion(suggestions[activeIdx]); }"
+                                   x-on:keydown.escape="open = false"
+                                   role="combobox"
+                                   aria-autocomplete="list"
+                                   aria-controls="q-suggest-list"
+                                   :aria-expanded="open.toString()"
+                                   :aria-activedescendant="activeIdx >= 0 ? 'q-suggest-opt-' + activeIdx : null"
+                                   autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                                    placeholder="Nama hotel, jalan, area..."
-                                   class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-2.5 py-1.5 pl-8 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition">
-                            <i class="fa-solid fa-search absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                                   class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pl-9 pr-8 text-xs text-navy-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none">
+                            <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-[11px]" aria-hidden="true"></i>
+                            <button type="button" x-show="query.length > 0" x-cloak
+                                    x-on:click="query = ''; suggestions = []; open = false; $refs && $el.previousElementSibling?.previousElementSibling?.focus()"
+                                    aria-label="Hapus kata kunci"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-navy-900 dark:text-gray-400 dark:hover:text-white p-0.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                <i class="fa-solid fa-xmark text-[11px]" aria-hidden="true"></i>
+                            </button>
                         </div>
+                        <ul id="q-suggest-list" x-show="open && suggestions.length > 0" x-cloak
+                            role="listbox" aria-label="Saran nama hotel"
+                            class="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl py-1.5 max-h-52 overflow-y-auto">
+                            <template x-for="(item, idx) in suggestions" :key="item">
+                                <li :id="'q-suggest-opt-' + idx" role="option" :aria-selected="(activeIdx === idx).toString()">
+                                    <button type="button"
+                                            x-on:click="selectSuggestion(item)"
+                                            x-on:mouseenter="activeIdx = idx"
+                                            :class="activeIdx === idx ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'text-navy-900 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'"
+                                            class="w-full text-left px-3 py-2 text-xs flex items-center gap-2 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-emerald-50">
+                                        <i class="fa-solid fa-hotel text-emerald-600 dark:text-emerald-400 text-[10px] shrink-0" aria-hidden="true"></i>
+                                        <span class="truncate font-medium" x-text="item"></span>
+                                    </button>
+                                </li>
+                            </template>
+                        </ul>
                     </div>
 
                     <!-- Filter 2: Landmark (with instant map pan) -->
-                    <div class="space-y-1">
-                        <label for="landmark" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                            <i class="fa-solid fa-map-pin text-amber-500 text-[10px]"></i> Dekat Landmark
+                    <div class="space-y-1.5">
+                        <label for="landmark" class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                            <i class="fa-solid fa-map-pin text-emerald-600 dark:text-emerald-400 text-[10px]" aria-hidden="true"></i> Dekat Landmark
                         </label>
                         <div class="relative">
                             <select id="landmark" name="landmark" onchange="focusLandmarkDropdown(this.value)"
-                                    class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-2.5 py-1.5 pr-7 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition appearance-none">
-                                <option value="">Semua Landmark Medan (25 Lokasi)</option>
+                                    class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pr-8 text-xs text-navy-900 dark:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none appearance-none">
+                                <option value="">Semua Landmark Medan (24 Lokasi)</option>
                                 @foreach($landmarks ?? [] as $lm)
                                     <option value="{{ $lm['nama'] }}" {{ request('landmark') == $lm['nama'] ? 'selected' : '' }}>
                                         {{ $lm['nama'] }} ({{ $lm['kat'] ?? 'Landmark' }})
                                     </option>
                                 @endforeach
                             </select>
-                            <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+                            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-[10px] pointer-events-none" aria-hidden="true"></i>
                         </div>
                     </div>
 
-                    <!-- Filter 3: Star Rating (Compact Segment) -->
-                    <div class="space-y-1">
+                    <!-- Filter 3: Star Rating (Fieldset Radio Group) -->
+                    <fieldset class="space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <label class="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                <i class="fa-solid fa-star text-amber-400 text-[10px]"></i> Bintang
-                            </label>
+                            <legend class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                                <i class="fa-solid fa-star text-amber-500 text-[10px]" aria-hidden="true"></i> Bintang Hotel
+                            </legend>
                             @if(request('rating'))
-                                <a href="{{ route('search', request()->except('rating')) }}" class="text-[10px] text-blue-600 hover:underline">Semua</a>
+                                <a href="{{ route('search', request()->except('rating')) }}" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded">Semua</a>
                             @endif
                         </div>
-                        <div class="grid grid-cols-5 gap-1">
+                        <div class="grid grid-cols-5 gap-1.5">
                             @foreach([1,2,3,4,5] as $star)
                                 <label class="cursor-pointer">
                                     <input type="radio" name="rating" value="{{ $star }}" class="sr-only peer" {{ request('rating') == $star ? 'checked' : '' }}>
-                                    <div class="text-center py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 peer-checked:border-amber-500 peer-checked:bg-amber-50 peer-checked:text-amber-800 hover:border-amber-300 transition">
-                                        {{ $star }}â˜…
-                                    </div>
+                                    <span class="block text-center py-1.5 rounded-full border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-700 dark:text-gray-300 peer-checked:border-emerald-600 peer-checked:bg-emerald-50 dark:peer-checked:bg-emerald-950/60 peer-checked:text-emerald-800 dark:peer-checked:text-emerald-300 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-500 hover:border-emerald-400 transition motion-reduce:transition-none">
+                                        {{ $star }}&#9733;
+                                    </span>
                                 </label>
                             @endforeach
                         </div>
-                    </div>
+                    </fieldset>
 
-                    <!-- Filter 4: Price Range (Compact Inline) -->
-                    <div class="space-y-1">
-                        <label class="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                            <i class="fa-solid fa-tag text-blue-500 text-[10px]"></i> Rentang Harga (Rp)
-                        </label>
-                        <div class="grid grid-cols-2 gap-1.5">
-                            <input type="number" name="price_min" value="{{ request('price_min') }}"
-                                   placeholder="Min (Rp)"
-                                   class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
-                            <input type="number" name="price_max" value="{{ request('price_max') }}"
-                                   placeholder="Maks (Rp)"
-                                   class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 transition">
+                    <!-- Filter 4: Price Range Slider (Alpine.js + Native Range) -->
+                    <div class="space-y-2.5"
+                         x-data="{
+                             minPrice: @js((string) request('price_min', '')),
+                             maxPrice: @js((string) request('price_max', request('max_price', ''))),
+                             sliderMax: @js(request('price_max', request('max_price')) !== null && request('price_max', request('max_price')) !== '' ? min(3000000, max(100000, (int) request('price_max', request('max_price')))) : 3000000),
+                             formatRp(v) {
+                                 const n = Number(v || 0);
+                                 return 'Rp ' + n.toLocaleString('id-ID');
+                             },
+                             syncFromSlider() {
+                                 this.maxPrice = this.sliderMax >= 3000000 ? '' : String(this.sliderMax);
+                             },
+                             syncFromMaxInput() {
+                                 if (this.maxPrice === '' || this.maxPrice === null) {
+                                     this.sliderMax = 3000000;
+                                 } else {
+                                     const val = Number(this.maxPrice);
+                                     if (!Number.isNaN(val)) {
+                                         this.sliderMax = Math.min(3000000, Math.max(100000, val));
+                                     }
+                                 }
+                             },
+                             applyPreset(minVal, maxVal) {
+                                 this.minPrice = minVal ? String(minVal) : '';
+                                 this.maxPrice = maxVal ? String(maxVal) : '';
+                                 this.sliderMax = maxVal ? Math.min(3000000, Math.max(100000, maxVal)) : 3000000;
+                             }
+                         }">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="price-max-slider" class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                                <i class="fa-solid fa-tag text-emerald-600 dark:text-emerald-400 text-[10px]" aria-hidden="true"></i> Batas Harga / Malam
+                            </label>
+                            <span class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums"
+                                  x-text="sliderMax >= 3000000 && maxPrice === '' ? 'Semua Harga' : '&le; ' + formatRp(maxPrice || sliderMax)"></span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <input type="range" id="price-max-slider"
+                                   min="100000" max="3000000" step="50000"
+                                   x-model.number="sliderMax"
+                                   x-on:input="syncFromSlider()"
+                                   :aria-valuetext="sliderMax >= 3000000 ? 'Semua harga hingga 3 juta rupiah per malam' : 'Maksimal ' + formatRp(sliderMax) + ' per malam'"
+                                   class="w-full h-2 rounded-full bg-gray-200 dark:bg-gray-700 accent-emerald-600 dark:accent-emerald-500 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                            <div class="flex items-center justify-between text-[11px] text-gray-600 dark:text-gray-400 tabular-nums">
+                                <span>Rp 100rb</span>
+                                <span>Rp 1,5jt</span>
+                                <span>Rp 3jt+</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Budget Presets -->
+                        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Preset rentang harga">
+                            <button type="button" x-on:click="applyPreset('', 350000)"
+                                    :class="minPrice === '' && maxPrice === '350000' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-emerald-500'"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                &le; 350rb
+                            </button>
+                            <button type="button" x-on:click="applyPreset(350000, 750000)"
+                                    :class="minPrice === '350000' && maxPrice === '750000' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-emerald-500'"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                350rb–750rb
+                            </button>
+                            <button type="button" x-on:click="applyPreset(750000, '')"
+                                    :class="minPrice === '750000' && maxPrice === '' ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-gray-50 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-emerald-500'"
+                                    class="px-2.5 py-1 rounded-full border text-[11px] font-medium transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                &gt; 750rb
+                            </button>
+                        </div>
+
+                        <!-- Exact Min & Max Inputs -->
+                        <div class="grid grid-cols-2 gap-2 pt-0.5">
+                            <div>
+                                <label for="price_min" class="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">Harga Min (Rp)</label>
+                                <input type="number" id="price_min" name="price_min" min="0" step="50000"
+                                       x-model="minPrice"
+                                       placeholder="Min (Rp)"
+                                       class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-navy-900 dark:text-gray-100 placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition motion-reduce:transition-none">
+                            </div>
+                            <div>
+                                <label for="price_max" class="block text-[11px] font-medium text-gray-600 dark:text-gray-400 mb-1">Harga Maks (Rp)</label>
+                                <input type="number" id="price_max" name="price_max" min="0" step="50000"
+                                       x-model="maxPrice"
+                                       x-on:input="syncFromMaxInput()"
+                                       placeholder="Maks (Rp)"
+                                       class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-2.5 py-1.5 text-xs text-navy-900 dark:text-gray-100 placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition motion-reduce:transition-none">
+                            </div>
                         </div>
                     </div>
 
                     <!-- Filter 4b: Hanya Hotel dengan Harga -->
                     <div>
-                        <label class="flex items-center gap-2 cursor-pointer text-[11px] font-medium text-slate-700 dark:text-slate-300">
-                            <input type="checkbox" name="with_price" value="1" {{ request('with_price') || request('has_price') == '1' ? 'checked' : '' }}
-                                   class="rounded border-slate-300 text-blue-600 focus:ring-blue-400">
-                            <span>Hanya hotel dengan harga</span>
+                        <label for="with_price" class="flex items-center gap-2 cursor-pointer text-xs font-medium text-gray-700 dark:text-gray-300">
+                            <input type="checkbox" id="with_price" name="with_price" value="1" {{ request('with_price') || request('has_price') == '1' ? 'checked' : '' }}
+                                   class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 accent-emerald-600 dark:accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                            <span>Hanya hotel dengan tarif tersedia</span>
                         </label>
                     </div>
 
-                    <!-- Filter 5: Facilities (Accordion / Collapsible) -->
-                    @php $selectedFacilities = request('facilities', []); @endphp
-                    <details class="group text-xs" {{ count($selectedFacilities) ? 'open' : '' }}>
-                        <summary class="flex items-center justify-between font-bold text-slate-500 uppercase tracking-wider text-[11px] cursor-pointer py-1 select-none">
-                            <span class="flex items-center gap-1">
-                                <i class="fa-solid fa-concierge-bell text-blue-400 text-[10px]"></i>
+                    <!-- Filter 5: Facilities with Live Count (Fieldset + Accordion) -->
+                    @php
+                        $selectedFacilities = (array) request('facilities', []);
+                        $facilityList = [
+                            ['WiFi',         'fa-wifi',           'WiFi',    'wifi'],
+                            ['Kolam Renang', 'fa-water-ladder',   'Kolam',   'kolam'],
+                            ['AC',           'fa-snowflake',      'AC',      'ac'],
+                            ['Sarapan',      'fa-mug-saucer',     'Sarapan', 'sarapan'],
+                            ['Gym',          'fa-dumbbell',       'Gym',     'gym'],
+                            ['Parkir',       'fa-square-parking', 'Parkir',  'parkir'],
+                            ['Spa',          'fa-spa',            'Spa',     'spa'],
+                            ['Restaurant',   'fa-utensils',       'Resto',   'resto'],
+                        ];
+                        $facCounts = [];
+                        foreach ($facilityList as [$fVal, $fIcon, $fLabel, $fNeedle]) {
+                            $facCounts[$fVal] = 0;
+                        }
+                        foreach ($hotels ?? [] as $hItem) {
+                            $rawFacs = $hItem['fasilitas'] ?? [];
+                            $facHaystack = mb_strtolower(is_array($rawFacs) ? implode(' ', $rawFacs) : (string) $rawFacs);
+                            foreach ($facilityList as [$fVal, $fIcon, $fLabel, $fNeedle]) {
+                                if ($facHaystack !== '' && (str_contains($facHaystack, mb_strtolower($fVal)) || str_contains($facHaystack, $fNeedle))) {
+                                    $facCounts[$fVal]++;
+                                }
+                            }
+                        }
+                    @endphp
+                    <details class="group text-xs" open>
+                        <summary class="flex items-center justify-between font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider text-[11px] cursor-pointer py-1 select-none rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                            <span class="flex items-center gap-1.5">
+                                <i class="fa-solid fa-concierge-bell text-emerald-600 dark:text-emerald-400 text-[10px]" aria-hidden="true"></i>
                                 Fasilitas {{ count($selectedFacilities) ? '('.count($selectedFacilities).')' : '' }}
                             </span>
-                            <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 group-open:rotate-180 transition"></i>
+                            <i class="fa-solid fa-chevron-down text-[9px] text-gray-500 dark:text-gray-400 group-open:rotate-180 transition motion-reduce:transition-none" aria-hidden="true"></i>
                         </summary>
-                        <div class="grid grid-cols-2 gap-1 pt-1.5">
-                            @php
-                                $facilityList = [
-                                    ['WiFi',         'fa-wifi',          'WiFi'],
-                                    ['Kolam Renang', 'fa-water-ladder',   'Kolam'],
-                                    ['AC',           'fa-snowflake',      'AC'],
-                                    ['Sarapan',      'fa-utensils',       'Sarapan'],
-                                    ['Gym',          'fa-dumbbell',       'Gym'],
-                                    ['Parkir',       'fa-square-parking', 'Parkir'],
-                                    ['Spa',          'fa-spa',            'Spa'],
-                                    ['Restaurant',   'fa-fork-knife',     'Resto'],
-                                ];
-                            @endphp
-                            @foreach($facilityList as [$val, $icon, $label])
-                                <label class="facility-option flex items-center gap-1.5 px-2 py-1 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition {{ in_array($val, $selectedFacilities) ? 'border-blue-400 bg-blue-50' : '' }}">
-                                    <input type="checkbox" name="facilities[]" value="{{ $val }}"
-                                           {{ in_array($val, $selectedFacilities) ? 'checked' : '' }}
-                                           class="shrink-0 w-3 h-3">
-                                    <span class="flex items-center gap-1 text-[11px] text-slate-700 font-medium truncate">
-                                        <i class="fa-solid {{ $icon }} text-blue-500 text-[10px]"></i>
-                                        {{ $label }}
-                                    </span>
-                                </label>
-                            @endforeach
-                        </div>
+                        <fieldset class="pt-2">
+                            <legend class="sr-only">Pilih fasilitas hotel</legend>
+                            <div class="grid grid-cols-1 gap-1.5">
+                                @foreach($facilityList as [$val, $icon, $label, $needle])
+                                    @php $isChecked = in_array($val, $selectedFacilities); @endphp
+                                    <label class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border cursor-pointer transition motion-reduce:transition-none {{ $isChecked ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60' : 'border-gray-200 dark:border-gray-700 hover:border-emerald-400 hover:bg-gray-50 dark:hover:bg-gray-800/60' }}">
+                                        <span class="flex items-center gap-2 min-w-0">
+                                            <input type="checkbox" name="facilities[]" value="{{ $val }}"
+                                                   {{ $isChecked ? 'checked' : '' }}
+                                                   class="shrink-0 w-3.5 h-3.5 rounded border-gray-300 dark:border-gray-600 accent-emerald-600 dark:accent-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                            <i class="fa-solid {{ $icon }} text-emerald-600 dark:text-emerald-400 text-[11px] shrink-0" aria-hidden="true"></i>
+                                            <span class="text-xs font-medium text-navy-900 dark:text-gray-200 truncate">{{ $label }}</span>
+                                        </span>
+                                        <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums {{ $isChecked ? 'bg-emerald-700 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300' }}">
+                                            {{ $facCounts[$val] ?? 0 }}
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                        </fieldset>
                     </details>
 
                     <!-- Filter 6: Sort -->
-                    <div class="space-y-1">
-                        <label for="sort" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                            <i class="fa-solid fa-arrow-up-wide-short text-blue-400 text-[10px]"></i> Urutkan
+                    <div class="space-y-1.5">
+                        <label for="sort" class="flex items-center gap-1.5 text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider">
+                            <i class="fa-solid fa-arrow-up-wide-short text-emerald-600 dark:text-emerald-400 text-[10px]" aria-hidden="true"></i> Urutkan
                         </label>
                         <div class="relative">
                             <select id="sort" name="sort"
-                                    class="w-full bg-slate-50/80 border border-slate-200 rounded-xl px-2.5 py-1.5 pr-7 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-400 transition appearance-none">
-                                <option value=""          {{ !request('sort') ? 'selected' : '' }}>Relevansi</option>
-                                <option value="terdekat"  {{ request('sort') == 'terdekat' ? 'selected' : '' }}>ðŸ“ Terdekat dari Lokasi Saya</option>
-                                <option value="harga_asc" {{ request('sort') == 'harga_asc' ? 'selected' : '' }}>ðŸ’² Harga Terendah</option>
-                                <option value="harga_desc"{{ request('sort') == 'harga_desc' ? 'selected' : '' }}>ðŸ’° Harga Tertinggi</option>
-                                <option value="rating"    {{ request('sort') == 'rating' ? 'selected' : '' }}>â­ Rating Tertinggi</option>
-                                <option value="nama"      {{ request('sort') == 'nama' ? 'selected' : '' }}>ðŸ”¤ Nama Aâ€“Z</option>
+                                    class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pr-8 text-xs text-navy-900 dark:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none appearance-none">
+                                <option value=""           {{ !request('sort') ? 'selected' : '' }}>Relevansi</option>
+                                <option value="terdekat"   {{ request('sort') == 'terdekat' ? 'selected' : '' }}>Terdekat dari Lokasi Saya</option>
+                                <option value="harga_asc"  {{ request('sort') == 'harga_asc' ? 'selected' : '' }}>Harga Terendah</option>
+                                <option value="harga_desc" {{ request('sort') == 'harga_desc' ? 'selected' : '' }}>Harga Tertinggi</option>
+                                <option value="rating"     {{ request('sort') == 'rating' ? 'selected' : '' }}>Rating Tertinggi</option>
+                                <option value="nama"       {{ request('sort') == 'nama' ? 'selected' : '' }}>Nama A–Z</option>
                             </select>
-                            <i class="fa-solid fa-chevron-down absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none"></i>
+                            <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-[10px] pointer-events-none" aria-hidden="true"></i>
                         </div>
                     </div>
 
                     <!-- Apply Button (Always within reach) -->
                     <div class="pt-1">
                         <button type="submit"
-                                class="btn-gradient w-full text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow-md flex items-center justify-center gap-2 transition">
-                            <i class="fa-solid fa-filter text-[11px]"></i>
+                                class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold py-2.5 px-4 rounded-full text-xs shadow-sm hover:shadow-md flex items-center justify-center gap-2 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+                            <i class="fa-solid fa-filter text-[11px]" aria-hidden="true"></i>
                             Terapkan Filter
                         </button>
                     </div>
 
                     <!-- Saved Presets (Compact) -->
-                    <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
+                    <div class="pt-3 border-t border-gray-100 dark:border-gray-800 space-y-2">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-slate-400 uppercase tracking-wider text-[10px] flex items-center gap-1">
-                                <i class="fa-regular fa-bookmark text-blue-500"></i> Preset
+                            <span class="font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+                                <i class="fa-regular fa-bookmark text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i> Preset
                             </span>
-                            <button type="button" onclick="saveCurrentFilterPreset()" class="text-[10px] font-bold text-blue-600 hover:text-blue-700">
+                            <button type="button" onclick="saveCurrentFilterPreset()" class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded px-1">
                                 + Simpan
                             </button>
                         </div>
-                        <div id="saved-presets-list" class="flex flex-wrap gap-1 text-xs">
+                        <div id="saved-presets-list" class="flex flex-wrap gap-1.5 text-xs">
                             <!-- Populated from localStorage -->
                         </div>
                     </div>
@@ -746,11 +738,11 @@
                     <!-- Grid Header -->
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
-                            <div class="section-line"></div>
-                            <h2 class="font-bold text-slate-800 text-base">Daftar Hotel di Medan</h2>
+                            <span class="h-px w-5 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
+                            <h2 class="font-serif text-lg text-navy-900 dark:text-white tracking-tight">Daftar Hotel di Medan</h2>
                         </div>
-                        <div class="text-xs text-slate-500">
-                            Menampilkan <span class="font-semibold text-slate-700">{{ count($hotels ?? []) }}</span> hotel
+                        <div class="text-xs text-gray-600 dark:text-gray-400">
+                            Menampilkan <span class="font-semibold text-navy-900 dark:text-white">{{ count($hotels ?? []) }}</span> hotel
                         </div>
                     </div>
 
@@ -813,15 +805,15 @@
                                     </p>
 
                                     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                                        <a href="{{ url('/search') }}"
-                                           class="btn-gradient text-white font-bold px-6 py-2.5 rounded-xl shadow-md flex items-center gap-2">
-                                            <i class="fa-solid fa-rotate-left"></i>
-                                            Reset Semua Filter
+                                        <a href="{{ route('search') }}"
+                                           class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-full shadow-sm flex items-center gap-2 transition-colors">
+                                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                            <span>Reset Semua Filter</span>
                                         </a>
                                         <a href="{{ url('/') }}"
-                                           class="border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold px-6 py-2.5 rounded-xl hover:border-blue-300 dark:hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-2">
-                                            <i class="fa-solid fa-house"></i>
-                                            Kembali ke Beranda
+                                           class="border border-gray-200 dark:border-gray-700 text-navy-900 dark:text-gray-200 font-semibold px-6 py-2.5 rounded-full hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center gap-2">
+                                            <i class="fa-solid fa-house" aria-hidden="true"></i>
+                                            <span>Kembali ke Beranda</span>
                                         </a>
                                     </div>
                                 </div>
