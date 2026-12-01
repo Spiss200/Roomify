@@ -716,7 +716,7 @@
                             @endforeach
                         </div>
 
-                        @if(isset($eligibleBookings) && $eligibleBookings->isNotEmpty())
+                        @if(Auth::check() && isset($eligibleBookings) && $eligibleBookings->isNotEmpty())
                             <form action="{{ route('reviews.store', ['id' => $id]) }}"
                                   method="POST"
                                   class="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 space-y-4">
@@ -784,6 +784,18 @@
                                     </button>
                                 </div>
                             </form>
+                        @else
+                            <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 text-xs text-gray-600 dark:text-gray-300 flex items-center justify-between gap-3 flex-wrap">
+                                <span class="flex items-center gap-2">
+                                    <i class="fa-solid fa-lock text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
+                                    <span>Ulasan <strong>Verified stay</strong> hanya dapat dikirim oleh akun yang sudah menyelesaikan masa menginap (<code class="font-mono">paid</code> &amp; check-out lewat).</span>
+                                </span>
+                                @guest
+                                    <a href="{{ route('login') }}" class="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline shrink-0">
+                                        Masuk untuk klaim/ulas &rarr;
+                                    </a>
+                                @endguest
+                            </div>
                         @endif
 
                         <div class="grid sm:grid-cols-2 gap-4">

@@ -500,4 +500,51 @@ class GuestBookingFlowTest extends TestCase
             ->assertSee('Tahanan kamar berakhir')
             ->assertSee('evt_expire_unpaid');
     }
+
+    public function test_d2_review_form_only_renders_for_authenticated_user_with_eligible_booking(): void
+    {
+        $this->get(route('hotel.detail', ['id' => 'hotel-001']))
+            ->assertStatus(200)
+            ->assertDontSee('Kirim Ulasan Verified Stay')
+            ->assertDontSee('name="comment"', false);
+
+        $user = \App\Models\User::factory()->create();
+
+        // User login tanpa booking eligible tetap tidak melihat form ulasan
+        $this->actingAs($user)
+            ->get(route('hotel.detail', ['id' => 'hotel-001']))
+            ->assertStatus(200)
+            ->assertDontSee('Kirim Ulasan Verified Stay');
+
+        // Buat booking paid + checkout sudah lewat -> form ulasan muncul
+        Booking::create([
+            'booking_code'    => 'RMF-TEST-D2ELIG',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => $user->id,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel Sakura Review',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 500000,
+            'checkin_date'    => now()->subDays(5)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->subDays(2)->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 3,
+            'guests'          => 2,
+            'guest_name'      => $user->name,
+            'guest_email'     => $user->email,
+            'guest_phone'     => '081200001111',
+            'subtotal'        => 1500000,
+            'tax'             => 165000,
+            'total_price'     => 1665000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('hotel.detail', ['id' => 'hotel-001']))
+            ->assertStatus(200)
+            ->assertSee('Kirim Ulasan Verified Stay')
+            ->assertSee('RMF-TEST-D2ELIG');
+    }
 }
