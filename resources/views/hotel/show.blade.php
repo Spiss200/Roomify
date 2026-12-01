@@ -655,30 +655,51 @@
                         @endif
                     </section>
 
-                    <!-- Guest Reviews -->
-                    <section aria-labelledby="reviews-heading"
-                             class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6">
-                        <div class="flex items-center justify-between mb-5">
+                    <!-- Guest Reviews (A7 Verified Stay & Review Gating) -->
+                    <section id="reviews-section" aria-labelledby="reviews-heading"
+                             class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5">
                                 <span class="h-px w-5 bg-emerald-600 dark:bg-emerald-400" aria-hidden="true"></span>
                                 <h2 id="reviews-heading" class="font-serif text-2xl text-navy-900 dark:text-white">Ulasan Tamu</h2>
                             </div>
-                            @if($ratingVal > 0)
+                            @php
+                                $dbReviewCount = isset($verifiedReviews) ? $verifiedReviews->count() : 0;
+                            @endphp
+                            @if($ratingVal > 0 || $dbReviewCount > 0)
                                 <div class="flex items-center gap-2.5">
-                                    <span class="font-serif text-4xl text-emerald-700 dark:text-emerald-400 tabular-nums">{{ number_format($ratingVal, 1) }}</span>
+                                    <span class="font-serif text-4xl text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                        {{ number_format($dbReviewCount > 0 ? $verifiedReviews->avg('rating') : $ratingVal, 1) }}
+                                    </span>
                                     <div>
                                         <div class="flex gap-0.5 mb-0.5">
                                             @for($i=1;$i<=5;$i++)
-                                                <i class="fa-solid fa-star {{ $i <= round($ratingVal) ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }} text-xs" aria-hidden="true"></i>
+                                                <i class="fa-solid fa-star {{ $i <= round($dbReviewCount > 0 ? $verifiedReviews->avg('rating') : $ratingVal) ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }} text-xs" aria-hidden="true"></i>
                                             @endfor
                                         </div>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $hotel['jumlahReview'] ?? '0' }} ulasan</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                                            {{ $dbReviewCount > 0 ? $dbReviewCount . ' ulasan Verified stay' : ($hotel['jumlahReview'] ?? '0') . ' ulasan' }}
+                                        </p>
                                     </div>
                                 </div>
                             @endif
                         </div>
 
-                        <div class="space-y-2.5 mb-6">
+                        @if(session('review_status'))
+                            <div role="status" class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-check mt-0.5 shrink-0" aria-hidden="true"></i>
+                                <span>{{ session('review_status') }}</span>
+                            </div>
+                        @endif
+
+                        @if($errors->has('booking_id') || $errors->has('rating') || $errors->has('comment'))
+                            <div role="alert" class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm flex items-start gap-2.5">
+                                <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0" aria-hidden="true"></i>
+                                <span>{{ $errors->first('booking_id') ?: ($errors->first('rating') ?: $errors->first('comment')) }}</span>
+                            </div>
+                        @endif
+
+                        <div class="space-y-2.5">
                             @foreach(['Kebersihan' => 92, 'Lokasi' => 88, 'Layanan' => 90, 'Fasilitas' => 85, 'Nilai' => 87] as $aspect => $pct)
                                 <div class="flex items-center gap-3 text-xs">
                                     <label for="rev-bar-{{ strtolower($aspect) }}" class="w-20 text-gray-600 dark:text-gray-400 font-medium shrink-0">{{ $aspect }}</label>
@@ -688,29 +709,127 @@
                             @endforeach
                         </div>
 
+                        @if(isset($eligibleBookings) && $eligibleBookings->isNotEmpty())
+                            <form action="{{ route('reviews.store', ['id' => $id]) }}"
+                                  method="POST"
+                                  class="p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/80 space-y-4">
+                                @csrf
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h3 class="font-bold text-sm text-navy-900 dark:text-white">Tulis Ulasan Verified Stay</h3>
+                                        <p class="text-xs text-gray-600 dark:text-gray-300">Khusus tamu dengan pemesanan lunas yang sudah check-out.</p>
+                                    </div>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-700 text-white">
+                                        <i class="fa-solid fa-shield-check" aria-hidden="true"></i>
+                                        <span>Verified stay</span>
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <label for="review_booking_id" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+                                        Pilih Pemesanan Terverifikasi
+                                    </label>
+                                    <select id="review_booking_id"
+                                            name="booking_id"
+                                            required
+                                            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-xs sm:text-sm text-navy-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                        @foreach($eligibleBookings as $eb)
+                                            <option value="{{ $eb->id }}" {{ old('booking_id') == $eb->id ? 'selected' : '' }}>
+                                                {{ $eb->booking_code }} &mdash; {{ $eb->room_type }} (Check-out {{ optional($eb->checkout_date)->format('d M Y') }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <fieldset>
+                                    <legend class="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-2">Rating Menginap</legend>
+                                    <div class="flex flex-wrap gap-2">
+                                        @for($r = 5; $r >= 1; $r--)
+                                            <label class="cursor-pointer">
+                                                <input type="radio" name="rating" value="{{ $r }}" class="sr-only peer" {{ (int) old('rating', 5) === $r ? 'checked' : '' }} required>
+                                                <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-xs font-semibold text-navy-900 dark:text-gray-200 peer-checked:bg-emerald-700 peer-checked:text-white peer-checked:border-emerald-700 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-600 transition-colors motion-reduce:transition-none">
+                                                    <i class="fa-solid fa-star text-amber-400 text-[10px]" aria-hidden="true"></i>
+                                                    <span>{{ $r }}</span>
+                                                </span>
+                                            </label>
+                                        @endfor
+                                    </div>
+                                </fieldset>
+
+                                <div>
+                                    <label for="review_comment" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-1.5">
+                                        Ulasan Anda <span class="text-rose-600" aria-hidden="true">*</span>
+                                    </label>
+                                    <textarea id="review_comment"
+                                              name="comment"
+                                              rows="3"
+                                              required
+                                              minlength="10"
+                                              maxlength="1000"
+                                              placeholder="Ceritakan kenyamanan kamar, pelayanan, dan lokasi hotel..."
+                                              class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-700 text-sm text-navy-900 dark:text-white placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">{{ old('comment') }}</textarea>
+                                </div>
+
+                                <div class="flex justify-end">
+                                    <button type="submit"
+                                            class="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                                        Kirim Ulasan Verified Stay
+                                    </button>
+                                </div>
+                            </form>
+                        @endif
+
                         <div class="grid sm:grid-cols-2 gap-4">
-                            @foreach([
-                                ['name'=>'Andi S.', 'rating'=>5, 'date'=>'Oktober 2024', 'text'=>'Hotel yang luar biasa! Fasilitas lengkap, pelayanan ramah, dan lokasi sangat strategis di pusat kota Medan.'],
-                                ['name'=>'Budi W.', 'rating'=>4, 'date'=>'September 2024', 'text'=>'Kamar bersih dan nyaman. Sarapan sangat enak. Akan kembali lagi untuk kunjungan berikutnya.'],
-                            ] as $rev)
-                                <article class="bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800 rounded-2xl p-5">
-                                    <div class="flex items-center gap-3 mb-3">
-                                        <div class="w-9 h-9 rounded-full bg-navy-900 dark:bg-emerald-700 flex items-center justify-center text-white font-bold text-sm shrink-0">
-                                            {{ substr($rev['name'], 0, 1) }}
+                            @forelse($verifiedReviews ?? [] as $rev)
+                                <article class="bg-gray-50 dark:bg-gray-800/70 border border-emerald-200/80 dark:border-emerald-900 rounded-2xl p-5 space-y-3">
+                                    <div class="flex items-start gap-3">
+                                        <div class="w-9 h-9 rounded-full bg-emerald-700 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                                            {{ strtoupper(substr($rev->reviewer_name ?? 'T', 0, 1)) }}
                                         </div>
-                                        <div>
-                                            <p class="text-sm font-semibold text-navy-900 dark:text-white">{{ $rev['name'] }}</p>
-                                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ $rev['date'] }}</p>
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center gap-1.5">
+                                                <p class="text-sm font-semibold text-navy-900 dark:text-white truncate">{{ $rev->reviewer_name ?? 'Tamu Roomify' }}</p>
+                                                @if($rev->verified_stay)
+                                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                                        <i class="fa-solid fa-circle-check text-[9px]" aria-hidden="true"></i>
+                                                        <span>Verified stay</span>
+                                                    </span>
+                                                @endif
+                                            </div>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ optional($rev->created_at)->format('d M Y') }}</p>
                                         </div>
-                                        <div class="ml-auto flex gap-0.5">
+                                        <div class="flex gap-0.5 shrink-0" aria-label="Rating {{ $rev->rating }} dari 5">
                                             @for($i=1;$i<=5;$i++)
-                                                <i class="fa-solid fa-star text-[10px] {{ $i <= $rev['rating'] ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }}" aria-hidden="true"></i>
+                                                <i class="fa-solid fa-star text-[10px] {{ $i <= (int) $rev->rating ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }}" aria-hidden="true"></i>
                                             @endfor
                                         </div>
                                     </div>
-                                    <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{{ $rev['text'] }}</p>
+                                    <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{{ $rev->comment }}</p>
                                 </article>
-                            @endforeach
+                            @empty
+                                @foreach([
+                                    ['name'=>'Andi S.', 'rating'=>5, 'date'=>'Oktober 2024', 'text'=>'Hotel yang luar biasa! Fasilitas lengkap, pelayanan ramah, dan lokasi sangat strategis di pusat kota Medan.'],
+                                    ['name'=>'Budi W.', 'rating'=>4, 'date'=>'September 2024', 'text'=>'Kamar bersih dan nyaman. Sarapan sangat enak. Akan kembali lagi untuk kunjungan berikutnya.'],
+                                ] as $rev)
+                                    <article class="bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800 rounded-2xl p-5">
+                                        <div class="flex items-center gap-3 mb-3">
+                                            <div class="w-9 h-9 rounded-full bg-navy-900 dark:bg-emerald-700 flex items-center justify-center text-white font-bold text-sm shrink-0">
+                                                {{ substr($rev['name'], 0, 1) }}
+                                            </div>
+                                            <div>
+                                                <p class="text-sm font-semibold text-navy-900 dark:text-white">{{ $rev['name'] }}</p>
+                                                <p class="text-xs text-gray-500 dark:text-gray-400">{{ $rev['date'] }}</p>
+                                            </div>
+                                            <div class="ml-auto flex gap-0.5">
+                                                @for($i=1;$i<=5;$i++)
+                                                    <i class="fa-solid fa-star text-[10px] {{ $i <= $rev['rating'] ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }}" aria-hidden="true"></i>
+                                                @endfor
+                                            </div>
+                                        </div>
+                                        <p class="text-xs sm:text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{{ $rev['text'] }}</p>
+                                    </article>
+                                @endforeach
+                            @endforelse
                         </div>
                     </section>
                 </div>

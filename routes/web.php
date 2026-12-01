@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HotelController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\BookingClaimController;
 use App\Http\Controllers\BookingController;
@@ -74,8 +75,11 @@ Route::get('/suggest', [SearchController::class, 'suggest'])->name('suggest');
 Route::view('/wishlist', 'wishlist.index')->name('wishlist');
 Route::post('/api/ai-chat', [ChatbotController::class, 'respond'])->name('ai.chat');
 
-// Detail Hotel
+// Detail Hotel & Review Gating
 Route::get('/hotel/{id}', [HotelController::class, 'show'])->name('hotel.detail');
+Route::post('/hotel/{id}/reviews', [ReviewController::class, 'store'])
+    ->middleware(['auth', 'throttle:10,1'])
+    ->name('reviews.store');
 Route::get('/api/landmark-eksternal/{id}', [LandmarkEksternalController::class, 'show'])->name('api.landmark-eksternal');
 
 // Booking Flow & Public Guest Lookup

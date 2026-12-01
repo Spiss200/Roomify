@@ -337,4 +337,154 @@ class GuestBookingFlowTest extends TestCase
             ->assertSee('RMF-TEST-CLAIM1')
             ->assertDontSee('Klaim 1 Booking Sekarang');
     }
+
+    public function test_a7_review_gating_allows_verified_paid_past_checkout_once_and_rejects_uneligible(): void
+    {
+        $owner = \App\Models\User::factory()->create();
+        $otherUser = \App\Models\User::factory()->create();
+
+        // 1. Tamu belum login ditolak ke /login
+        $this->post(route('reviews.store', ['id' => 'hotel-001']), [
+            'booking_id' => 1,
+            'rating'     => 5,
+            'comment'    => 'Ulasan tidak boleh lewat tanpa login.',
+        ])->assertRedirect(route('login'));
+
+        $eligibleBooking = Booking::create([
+            'booking_code'    => 'RMF-TEST-REVOK',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => $owner->id,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel Sakura Review',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 500000,
+            'checkin_date'    => now()->subDays(4)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->subDay()->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 3,
+            'guests'          => 2,
+            'guest_name'      => $owner->name,
+            'guest_email'     => $owner->email,
+            'guest_phone'     => '081200009999',
+            'subtotal'        => 1500000,
+            'tax'             => 165000,
+            'total_price'     => 1665000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+
+        $pendingBooking = Booking::create([
+            'booking_code'    => 'RMF-TEST-REVPND',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => $owner->id,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel Sakura Review',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 500000,
+            'checkin_date'    => now()->subDays(3)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->subDay()->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 2,
+            'guests'          => 1,
+            'guest_name'      => $owner->name,
+            'guest_email'     => $owner->email,
+            'guest_phone'     => '081200009999',
+            'subtotal'        => 1000000,
+            'tax'             => 110000,
+            'total_price'     => 1110000,
+            'payment_method'  => 'pending',
+            'payment_status'  => 'pending',
+        ]);
+
+        $futureCheckoutBooking = Booking::create([
+            'booking_code'    => 'RMF-TEST-REVFUT',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => $owner->id,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel Sakura Review',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 500000,
+            'checkin_date'    => now()->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->addDay()->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 1,
+            'guests'          => 1,
+            'guest_name'      => $owner->name,
+            'guest_email'     => $owner->email,
+            'guest_phone'     => '081200009999',
+            'subtotal'        => 500000,
+            'tax'             => 55000,
+            'total_price'     => 555000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+
+        // 2. User lain dilarang mengulas booking orang lain (403)
+        $this->actingAs($otherUser)
+            ->post(route('reviews.store', ['id' => 'hotel-001']), [
+                'booking_id' => $eligibleBooking->id,
+                'rating'     => 5,
+                'comment'    => 'Bukan pemesanan saya tetapi mencoba kirim ulasan.',
+            ])
+            ->assertStatus(403);
+
+        // 3. Pending booking ditolak
+        $this->actingAs($owner)
+            ->from(route('hotel.detail', ['id' => 'hotel-001']))
+            ->post(route('reviews.store', ['id' => 'hotel-001']), [
+                'booking_id' => $pendingBooking->id,
+                'rating'     => 5,
+                'comment'    => 'Mencoba mengulas booking yang belum dibayar.',
+            ])
+            ->assertSessionHasErrors('booking_id');
+
+        // 4. Booking checkout >= hari ini ditolak
+        $this->actingAs($owner)
+            ->from(route('hotel.detail', ['id' => 'hotel-001']))
+            ->post(route('reviews.store', ['id' => 'hotel-001']), [
+                'booking_id' => $futureCheckoutBooking->id,
+                'rating'     => 4,
+                'comment'    => 'Checkout belum selesai jadi harus ditolak oleh gate.',
+            ])
+            ->assertSessionHasErrors('booking_id');
+
+        // 5. Booking paid dengan checkout < hari ini berhasil + badge Verified stay muncul
+        $this->actingAs($owner)
+            ->from(route('hotel.detail', ['id' => 'hotel-001']))
+            ->post(route('reviews.store', ['id' => 'hotel-001']), [
+                'booking_id' => $eligibleBooking->id,
+                'rating'     => 5,
+                'comment'    => 'Kamar luas, bersih, resepsionis sigap saat check-in malam.',
+            ])
+            ->assertRedirect(route('hotel.detail', ['id' => 'hotel-001']))
+            ->assertSessionHas('review_status');
+
+        $this->assertTrue(
+            \App\Models\Review::where('booking_id', $eligibleBooking->id)
+                ->where('verified_stay', true)
+                ->where('rating', 5)
+                ->exists()
+        );
+
+        // 6. Maksimal 1 ulasan per booking -> percobaan kedua ditolak
+        $this->actingAs($owner)
+            ->from(route('hotel.detail', ['id' => 'hotel-001']))
+            ->post(route('reviews.store', ['id' => 'hotel-001']), [
+                'booking_id' => $eligibleBooking->id,
+                'rating'     => 4,
+                'comment'    => 'Mencoba mengirim ulasan kedua untuk booking yang sama.',
+            ])
+            ->assertSessionHasErrors('booking_id');
+
+        $this->assertSame(1, \App\Models\Review::where('booking_id', $eligibleBooking->id)->count());
+
+        // 7. Halaman detail hotel menampilkan ulasan dan badge Verified stay
+        $detail = $this->get(route('hotel.detail', ['id' => 'hotel-001']));
+        $detail->assertStatus(200)
+            ->assertSee('Verified stay')
+            ->assertSee('Kamar luas, bersih, resepsionis sigap saat check-in malam.');
+    }
 }

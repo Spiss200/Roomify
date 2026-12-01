@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
+use App\Models\Review;
 use App\Services\FusekiClient;
 use App\Services\WikidataClient;
+use Illuminate\Support\Facades\Auth;
 
 class HotelController extends Controller
 {
@@ -94,9 +97,27 @@ class HotelController extends Controller
             'external_source'    => $externalSource,
         ];
 
+        $verifiedReviews = Review::where('hotel_id', $id)
+            ->verified()
+            ->latest()
+            ->take(12)
+            ->get();
+
+        $eligibleBookings = Auth::check()
+            ? Booking::where('user_id', Auth::id())
+                ->where('hotel_id', $id)
+                ->where('payment_status', 'paid')
+                ->whereDate('checkout_date', '<', today())
+                ->whereDoesntHave('review')
+                ->orderByDesc('checkout_date')
+                ->get()
+            : collect();
+
         return view('hotel.show', [
-            'id'    => $id,
-            'hotel' => $hotel,
+            'id'               => $id,
+            'hotel'            => $hotel,
+            'verifiedReviews'  => $verifiedReviews,
+            'eligibleBookings' => $eligibleBookings,
         ]);
     }
 

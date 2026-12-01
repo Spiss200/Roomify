@@ -88,4 +88,9 @@ class Booking extends Model
     {
         return $this->hasMany(AuditLog::class, 'row_id')->where('table_name', 'bookings');
     }
+
+    public function review()
+    {
+        return $this->hasOne(Review::class);
+    }
 }
