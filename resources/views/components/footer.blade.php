@@ -74,6 +74,11 @@
                             Wishlist Hotel Tersimpan
                         </a>
                     </li>
+                    <li>
+                        <a href="{{ route('booking.lookup') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Cek &amp; Kelola Pemesanan
+                        </a>
+                    </li>
                 </ul>
             </div>
 

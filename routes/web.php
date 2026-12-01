@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\BookingLookupController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChatbotController;
@@ -76,7 +77,12 @@ Route::post('/api/ai-chat', [ChatbotController::class, 'respond'])->name('ai.cha
 Route::get('/hotel/{id}', [HotelController::class, 'show'])->name('hotel.detail');
 Route::get('/api/landmark-eksternal/{id}', [LandmarkEksternalController::class, 'show'])->name('api.landmark-eksternal');
 
-// Booking Flow
+// Booking Flow & Public Guest Lookup
+Route::get('/booking/cari', [BookingLookupController::class, 'index'])->name('booking.lookup');
+Route::post('/booking/cari', [BookingLookupController::class, 'search'])
+    ->middleware('throttle:booking-lookup')
+    ->name('booking.lookup.search');
+Route::post('/booking/cari/reset', [BookingLookupController::class, 'reset'])->name('booking.lookup.reset');
 Route::get('/hotel/{id}/book', [BookingController::class, 'showForm'])->name('booking.form');
 Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');
 Route::post('/hotel/{id}/book', [BookingController::class, 'store']);

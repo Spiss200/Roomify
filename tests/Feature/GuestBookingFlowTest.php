@@ -122,4 +122,68 @@ class GuestBookingFlowTest extends TestCase
                 && str_contains($rendered, '/booking/cari');
         });
     }
+
+    public function test_a4_public_booking_lookup_matches_email_hash_returns_neutral_error_and_rate_limits(): void
+    {
+        $booking = Booking::create([
+            'booking_code'    => 'RMF-TEST-A401',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => null,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel Sakura Test',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 450000,
+            'checkin_date'    => now()->addDays(5)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->addDays(7)->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 2,
+            'guests'          => 2,
+            'guest_name'      => 'Andi Tamu',
+            'guest_email'     => 'andi@example.com',
+            'guest_phone'     => '081200001111',
+            'no_ktp'          => '1271012345678901',
+            'subtotal'        => 900000,
+            'tax'             => 99000,
+            'total_price'     => 999000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+
+        $this->get(route('booking.lookup'))->assertStatus(200);
+
+        // 1. Sukses lookup (email huruf besar kecil sama saja, tidak membocorkan no_ktp)
+        $ok = $this->post(route('booking.lookup.search'), [
+            'booking_code' => 'RMF-TEST-A401',
+            'email'        => 'ANDI@Example.com',
+        ]);
+        $ok->assertRedirect(route('booking.lookup'));
+
+        $page = $this->get(route('booking.lookup'));
+        $page->assertStatus(200)
+            ->assertSee($booking->booking_code)
+            ->assertSee('Hotel Sakura Test')
+            ->assertDontSee('1271012345678901');
+
+        // 2 & 3. Kode ada tapi email salah vs kode tidak ada -> pesan error netral identik
+        $wrongEmail = $this->from(route('booking.lookup'))->post(route('booking.lookup.search'), [
+            'booking_code' => 'RMF-TEST-A401',
+            'email'        => 'salah@example.com',
+        ]);
+        $wrongEmail->assertSessionHasErrors('lookup');
+        $err1 = session('errors')->first('lookup');
+
+        $wrongCode = $this->from(route('booking.lookup'))->post(route('booking.lookup.search'), [
+            'booking_code' => 'RMF-TIDAK-ADA',
+            'email'        => 'salah@example.com',
+        ]);
+        $wrongCode->assertSessionHasErrors('lookup');
+        $err2 = session('errors')->first('lookup');
+        $this->assertSame($err1, $err2);
+
+        // 4 & 5 & 6. Percobaan ke-6 dalam 1 menit kena rate limit HTTP 429
+        $this->post(route('booking.lookup.search'), ['booking_code' => 'RMF-X', 'email' => 'a@b.com'])->assertStatus(302);
+        $this->post(route('booking.lookup.search'), ['booking_code' => 'RMF-X', 'email' => 'a@b.com'])->assertStatus(302);
+        $this->post(route('booking.lookup.search'), ['booking_code' => 'RMF-X', 'email' => 'a@b.com'])->assertStatus(429);
+    }
 }
