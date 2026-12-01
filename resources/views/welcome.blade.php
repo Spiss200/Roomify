@@ -257,16 +257,54 @@
             @php
                 $featuredHotels = [
                     [
-                        'id' => 'hotel-005',
-                        'nama' => 'Adimulia Hotel Medan',
-                        'alamat' => 'Jl. Pangeran Diponegoro No. 8, Medan Petisah',
+                        'id' => 'hotel-014',
+                        'nama' => 'JW Marriott Hotel Medan',
+                        'alamat' => 'Jl. Putri Hijau No. 10, Kesawan, Medan',
                         'star' => 5,
-                        'rating' => 4.8,
+                        'rating' => 4.6,
+                        'reviews' => 5120,
+                        'harga' => 1920000,
+                        'foto' => '/images/hotels/jw-marriott-hotel-medan.jpg',
+                        'landmark' => '450m Lapangan Merdeka',
+                        'editorial' => 'Signature Luxury • Kesawan Heritage',
+                        'summary' => 'Ikon kemewahan modern di pusat bisnis dan sejarah Kota Medan dengan panorama skyline, kolam renang infinity, serta akses cepat ke Lapangan Merdeka.',
+                        'facilities' => ['Kolam Renang', 'Spa', 'Gym', 'WiFi', 'Sarapan']
+                    ],
+                    [
+                        'id' => 'hotel-002',
+                        'nama' => 'Adimulia Hotel Medan',
+                        'alamat' => 'Jl. Candi Biara, Petisah Tengah, Medan',
+                        'star' => 4,
+                        'rating' => 4.7,
                         'reviews' => 4250,
-                        'harga' => 1250000,
+                        'harga' => 1050000,
                         'foto' => '/images/hotels/adimulia-hotel-medan.jpg',
-                        'landmark' => 'Sun Plaza (350 m)',
-                        'facilities' => ['Kolam Renang', 'Gym', 'WiFi', 'Spa', 'Restoran']
+                        'landmark' => '350m Sun Plaza',
+                        'facilities' => ['Kolam Renang', 'Gym', 'WiFi', 'Spa']
+                    ],
+                    [
+                        'id' => 'hotel-006',
+                        'nama' => 'Grand City Hall Medan',
+                        'alamat' => 'Jl. Raden Saleh, Kesawan, Medan',
+                        'star' => 5,
+                        'rating' => 4.7,
+                        'reviews' => 3120,
+                        'harga' => 1060000,
+                        'foto' => '/images/hotels/grand-city-hall-medan.jpg',
+                        'landmark' => '100m Lapangan Merdeka',
+                        'facilities' => ['Kolam Renang', 'Spa', 'Gym', 'WiFi']
+                    ],
+                    [
+                        'id' => 'hotel-007',
+                        'nama' => 'Hotel Santika Premiere Dyandra',
+                        'alamat' => 'Jl. Candi Prambanan, Petisah Tengah, Medan',
+                        'star' => 4,
+                        'rating' => 4.6,
+                        'reviews' => 2640,
+                        'harga' => 833000,
+                        'foto' => '/images/hotels/hotel-santika-premiere-dyandra-medan.jpg',
+                        'landmark' => '400m Sun Plaza',
+                        'facilities' => ['Kolam Renang', 'WiFi', 'Parkir', 'Sarapan']
                     ],
                     [
                         'id' => 'hotel-001',
@@ -277,96 +315,13 @@
                         'reviews' => 2880,
                         'harga' => 514240,
                         'foto' => '/images/hotels/dprimahotelkualanamumedan/1.jpg',
-                        'landmark' => 'Bandara & Railink',
+                        'landmark' => 'Akses Bandara KNO',
                         'facilities' => ['Kolam Renang', 'Parkir', 'WiFi', 'AC']
-                    ],
-                    [
-                        'id' => 'hotel-002',
-                        'nama' => 'Grand City Hall Medan',
-                        'alamat' => 'Jl. Balai Kota No. 1, Medan Barat',
-                        'star' => 5,
-                        'rating' => 4.7,
-                        'reviews' => 3120,
-                        'harga' => 1100000,
-                        'foto' => '/images/hotels/alam-hotel-by-cordela.jpg',
-                        'landmark' => 'Lapangan Merdeka (100 m)',
-                        'facilities' => ['Kolam Renang', 'Spa', 'Gym', 'WiFi', 'Sarapan']
-                    ],
-                    [
-                        'id' => 'hotel-003',
-                        'nama' => 'Santika Premiere Dyandra Hotel',
-                        'alamat' => 'Jl. Kapten Maulana Lubis No. 7, Medan Petisah',
-                        'star' => 4,
-                        'rating' => 4.6,
-                        'reviews' => 2640,
-                        'harga' => 785000,
-                        'foto' => '/images/hotels/antares-hotel.jpg',
-                        'landmark' => 'Tjong A Fie Mansion (800 m)',
-                        'facilities' => ['Kolam Renang', 'WiFi', 'Parkir', 'AC', 'Sarapan']
                     ],
                 ];
             @endphp
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach($featuredHotels as $hotel)
-                    <article class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:transform-none flex flex-col justify-between group">
-                        <div class="relative aspect-[4/3] overflow-hidden bg-gray-100 dark:bg-gray-800">
-                            <img src="{{ asset($hotel['foto']) }}"
-                                 alt="{{ $hotel['nama'] }}"
-                                 loading="lazy"
-                                 width="800"
-                                 height="600"
-                                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none"
-                                 onerror="this.src='{{ asset('images/placeholder.svg') }}'">
-                            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
-                            <span class="absolute top-3 left-3 inline-flex items-center gap-1 bg-navy-900/85 backdrop-blur-sm text-amber-300 text-[11px] font-semibold px-2.5 py-1 rounded-full">
-                                <i class="fa-solid fa-star text-[10px]" aria-hidden="true"></i> {{ $hotel['star'] }} Bintang
-                            </span>
-                            <span class="absolute top-3 right-3 bg-white/95 text-navy-900 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
-                                ★ {{ $hotel['rating'] }} <span class="text-gray-500">({{ $hotel['reviews'] }})</span>
-                            </span>
-                            <div class="absolute bottom-2.5 left-3 text-white text-xs font-medium flex items-center gap-1.5">
-                                <i class="fa-solid fa-route text-emerald-300" aria-hidden="true"></i>
-                                <span>{{ $hotel['landmark'] }}</span>
-                            </div>
-                        </div>
-
-                        <div class="p-5 flex-1 flex flex-col justify-between">
-                            <div>
-                                <h3 class="font-bold text-navy-900 dark:text-white text-base leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                                    <a href="{{ route('hotel.detail', ['id' => $hotel['id']]) }}" class="focus-visible:outline-2 focus-visible:outline-emerald-600 rounded">
-                                        {{ $hotel['nama'] }}
-                                    </a>
-                                </h3>
-                                <p class="text-xs text-gray-600 dark:text-gray-400 mt-1 line-clamp-1">
-                                    <i class="fa-solid fa-location-dot text-emerald-600 dark:text-emerald-400 mr-1" aria-hidden="true"></i>{{ $hotel['alamat'] }}
-                                </p>
-
-                                <div class="flex flex-wrap gap-1.5 mt-3">
-                                    @foreach(array_slice($hotel['facilities'], 0, 3) as $f)
-                                        <span class="text-[11px] font-medium bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-2.5 py-0.5 rounded-full">
-                                            {{ $f }}
-                                        </span>
-                                    @endforeach
-                                </div>
-                            </div>
-
-                            <div class="mt-5 pt-4 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
-                                <div>
-                                    <span class="text-[11px] text-gray-500 dark:text-gray-400 block">Mulai dari</span>
-                                    <span class="text-base font-bold text-navy-900 dark:text-white">Rp {{ number_format($hotel['harga'], 0, ',', '.') }}</span>
-                                    <span class="text-[11px] text-gray-500 dark:text-gray-400">/malam</span>
-                                </div>
-                                <a href="{{ route('hotel.detail', ['id' => $hotel['id']]) }}"
-                                   class="px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
-                                    <span>Detail</span>
-                                    <i class="fa-solid fa-chevron-right text-[10px]" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </article>
-                @endforeach
-            </div>
+            <x-bento :hotels="$featuredHotels" />
 
         </div>
     </section>
