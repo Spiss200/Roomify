@@ -164,7 +164,7 @@
                 <div id="landmark-map" class="w-full h-80 sm:h-96 bg-gray-100 dark:bg-gray-800"></div>
             </section>
 
-            <!-- Nearest Hotels Grid (Using Premium <x-card-hotel>) -->
+            <!-- Nearest Hotels Grid (Using Premium Card Hotel Component) -->
             <section aria-labelledby="nearest-hotels-heading">
                 <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
                     <div>
