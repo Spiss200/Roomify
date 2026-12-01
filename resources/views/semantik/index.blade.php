@@ -5,7 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>SPARQL Playground & Ontologi Web Semantik â€“ Roomify Medan</title>
+    <title>SPARQL Playground &amp; Ontologi Web Semantik — Roomify Medan</title>
+    <meta name="description" content="Eksplorasi graf pengetahuan RDF, skema Schema.org/Roomify, dan eksekusi query SPARQL langsung pada 312 hotel dan 24 landmark Medan.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roomify Medan">
+    <meta property="og:title" content="SPARQL Playground &amp; Ontologi Web Semantik — Roomify Medan">
+    <meta property="og:description" content="Eksplorasi graf pengetahuan RDF, skema Schema.org/Roomify, dan eksekusi query SPARQL langsung pada 312 hotel dan 24 landmark Medan.">
+    <meta property="og:image" content="{{ asset('favicon.svg') }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

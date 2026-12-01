@@ -5,16 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Hasil Pencarian Hotel â€” Roomify</title>
+    @php
+        $seoTitle = 'Cari Hotel di Medan'
+            . (request('landmark') ? ' Dekat ' . request('landmark') : '')
+            . (request('q') ? ' — "' . request('q') . '"' : '')
+            . ' | Roomify Medan';
+        $seoDesc = 'Jelajahi 312 hotel terkurasi di Kota Medan'
+            . (request('landmark') ? ' dekat ' . request('landmark') : '')
+            . ' dengan integrasi SPARQL, skor semantik, perbandingan tarif, dan navigasi peta.';
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
 
-    <!-- Open Graph / RDFa Metadata -->
+    <!-- Open Graph / RDFa & Social Metadata -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Hasil Pencarian Hotel â€” Roomify Medan">
-    <meta property="og:description" content="Temukan dan jelajahi 312 hotel di Medan dengan integrasi SPARQL, RDFa semantik, dan navigasi Google Maps.">
+    <meta property="og:site_name" content="Roomify Medan">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
     <meta property="og:image" content="{{ asset('favicon.svg') }}">
     <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
 
     <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

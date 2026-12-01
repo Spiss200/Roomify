@@ -620,4 +620,27 @@ class GuestBookingFlowTest extends TestCase
         $this->assertStringContainsString('/search', $html500);
         $this->assertStringContainsString('Instrument Serif', $html500);
     }
+
+    public function test_e3_seo_meta_and_static_sitemap(): void
+    {
+        foreach (['/', '/search', '/landmark', '/semantik', '/msbd', '/wishlist', '/booking/cari', '/privacy-policy', '/terms-of-service', '/refund-policy'] as $uri) {
+            $res = $this->get($uri);
+            $res->assertStatus(200)
+                ->assertSee('<meta name="description"', false)
+                ->assertSee('<meta property="og:title"', false)
+                ->assertSee('<meta property="og:description"', false);
+        }
+
+        $sitemapPath = public_path('sitemap.xml');
+        $this->assertFileExists($sitemapPath);
+        $xml = simplexml_load_file($sitemapPath);
+        $this->assertNotFalse($xml);
+        $locs = [];
+        foreach ($xml->url as $u) {
+            $locs[] = (string) $u->loc;
+        }
+        $this->assertContains('http://localhost/booking/cari', $locs);
+        $this->assertContains('http://localhost/privacy-policy', $locs);
+        $this->assertContains('http://localhost/landmark/lm-maimun', $locs);
+    }
 }
