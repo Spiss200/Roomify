@@ -191,30 +191,37 @@
 
     <script>
         (function () {
-            const allowMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
-            if (!allowMotion) return;
+            const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: no-preference)') : null;
+            if (!mq || !mq.matches) return;
 
             const main = document.getElementById('main-content');
             if (main && typeof main.animate === 'function') {
                 main.animate(
-                    [{ opacity: 0 }, { opacity: 1 }],
-                    { duration: 240, easing: 'ease-out', fill: 'none' }
+                    [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }],
+                    { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
                 );
             }
 
             const targets = document.querySelectorAll('[data-reveal]');
             if (!targets.length || !('IntersectionObserver' in window)) return;
 
+            const revealNow = (el) => {
+                el.style.transition = 'opacity 420ms ease-out, transform 420ms ease-out';
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+                el.addEventListener('transitionend', () => {
+                    el.style.transition = '';
+                    el.style.transform = '';
+                }, { once: true });
+            };
+
             const observer = new IntersectionObserver((entries, obs) => {
                 entries.forEach((entry) => {
                     if (!entry.isIntersecting) return;
-                    const el = entry.target;
-                    el.style.transition = 'opacity 420ms ease-out, transform 420ms ease-out';
-                    el.style.opacity = '1';
-                    el.style.transform = 'translateY(0)';
-                    obs.unobserve(el);
+                    revealNow(entry.target);
+                    obs.unobserve(entry.target);
                 });
-            }, { threshold: 0.08 });
+            }, { threshold: 0.02, rootMargin: '0px 0px -24px 0px' });
 
             targets.forEach((el) => {
                 const rect = el.getBoundingClientRect();
@@ -222,6 +229,17 @@
                     el.style.opacity = '0';
                     el.style.transform = 'translateY(14px)';
                     observer.observe(el);
+                }
+            });
+
+            mq.addEventListener?.('change', (ev) => {
+                if (!ev.matches) {
+                    observer.disconnect();
+                    targets.forEach((el) => {
+                        el.style.opacity = '';
+                        el.style.transform = '';
+                        el.style.transition = '';
+                    });
                 }
             });
         })();

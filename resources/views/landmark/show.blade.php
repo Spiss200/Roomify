@@ -165,7 +165,7 @@
             </section>
 
             <!-- Nearest Hotels Grid (Using Premium Card Hotel Component) -->
-            <section aria-labelledby="nearest-hotels-heading">
+            <section data-reveal aria-labelledby="nearest-hotels-heading">
                 <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
                     <div>
                         <span class="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Kurasi Akomodasi Terdekat</span>

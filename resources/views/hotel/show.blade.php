@@ -462,7 +462,7 @@
                     </section>
 
                     <!-- Interactive Google Maps & Street View -->
-                    <section aria-labelledby="map-heading"
+                    <section data-reveal aria-labelledby="map-heading"
                              class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5">
