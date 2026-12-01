@@ -1,127 +1,145 @@
-<!-- Roomify AI Chatbot Concierge Widget (Powered by Gemini AI + Grounded Semantic Catalog) -->
-<div id="roomify-chat-container" class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 font-sans" style="font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;">
+<!-- Roomify AI Concierge Widget (Slide-Over Right Drawer + localStorage History) -->
+<div id="roomify-chat-container" class="font-sans">
 
-    <!-- Chat Trigger Floating Button -->
+    <!-- Fixed Bottom-Right Trigger Button (bottom-6 right-6 with motion-safe pulse) -->
     <button id="chat-open-btn"
             type="button"
             onclick="toggleChatbot()"
-            class="group relative flex items-center gap-3 px-4 py-3 rounded-full shadow-2xl text-white transition-all duration-300 transform hover:scale-105 active:scale-95 bg-slate-900 dark:bg-slate-800 border-2 border-slate-700/80 hover:border-indigo-500 ring-4 ring-indigo-500/10"
-            aria-label="Buka Roomify AI Concierge">
-        <div class="relative w-7 h-7 flex items-center justify-center text-indigo-400">
+            aria-expanded="false"
+            aria-controls="chat-window"
+            aria-label="Buka Roomify AI Concierge"
+            class="fixed bottom-6 right-6 z-40 group flex items-center gap-3 px-4 py-3 rounded-full shadow-2xl text-white bg-navy-900 hover:bg-navy-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-white/20 ring-4 ring-emerald-500/15 transition-all duration-200 motion-safe:hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500">
+        <span class="relative w-7 h-7 flex items-center justify-center text-emerald-400 dark:text-emerald-200" aria-hidden="true">
             <i class="fa-solid fa-sparkles text-lg"></i>
-            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full animate-ping"></span>
-            <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-900 rounded-full"></span>
-        </div>
-        <div class="text-left hidden sm:block pr-1">
-            <span class="text-xs font-black tracking-wide flex items-center gap-1.5 leading-tight text-white">
+            <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-navy-900 dark:border-emerald-700 rounded-full motion-safe:animate-ping"></span>
+            <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-emerald-400 border-2 border-navy-900 dark:border-emerald-700 rounded-full"></span>
+        </span>
+        <span class="text-left hidden sm:block pr-1">
+            <span class="text-xs font-bold tracking-wide flex items-center gap-1.5 leading-tight text-white">
                 AI Concierge
-                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">Gemini</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">Gemini</span>
             </span>
-            <span class="text-[10px] text-slate-300 font-medium block leading-tight">Asisten Hotel & Wisata Medan</span>
-        </div>
+            <span class="text-[11px] text-gray-300 font-normal block leading-tight">Asisten Hotel &amp; Wisata Medan</span>
+        </span>
     </button>
 
-    <!-- Chat Window Modal -->
-    <div id="chat-window"
-         class="hidden fixed bottom-2 sm:bottom-5 right-2 sm:right-5 w-[calc(100vw-1rem)] sm:w-[420px] max-w-[calc(100vw-1rem)] sm:max-w-[calc(100vw-2.5rem)] h-[min(82vh,640px)] max-h-[calc(100vh-5.25rem)] rounded-3xl shadow-2xl flex flex-col overflow-hidden border-2 transition-all duration-300 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 z-50"
-         style="box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.45);">
+    <!-- Slide-Over Right Chat Drawer (<dialog> modal top-layer, inert background & overscroll containment) -->
+    <dialog id="chat-window"
+            aria-labelledby="chat-drawer-title"
+            class="fixed inset-y-0 right-0 left-auto m-0 ml-auto h-full max-h-none w-full sm:w-[440px] max-w-full border-0 p-0 bg-transparent text-navy-900 dark:text-gray-100 shadow-2xl overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-navy-950/50 backdrop:backdrop-blur-xs transform transition-transform duration-300 ease-out motion-reduce:transition-none translate-x-full">
 
-        <!-- Header -->
-        <div class="px-4 py-3.5 flex items-center justify-between text-white shrink-0 bg-slate-900 dark:bg-slate-950 border-b border-slate-800">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-indigo-500/30 to-purple-500/30 text-indigo-300 flex items-center justify-center border border-indigo-400/30 text-base shrink-0">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <div class="h-full flex flex-col overflow-hidden bg-white dark:bg-gray-900 border-l border-gray-100 dark:border-gray-800">
+            <!-- Drawer Header -->
+            <header class="px-5 py-4 flex items-center justify-between text-white shrink-0 bg-navy-900 dark:bg-gray-950 border-b border-white/10">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-emerald-600/25 text-emerald-300 flex items-center justify-center border border-emerald-400/30 text-base shrink-0" aria-hidden="true">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="chat-drawer-title" class="font-serif text-xl sm:text-2xl font-normal leading-tight flex items-center gap-2 text-white truncate">
+                            <span>Roomify <span class="italic text-emerald-300">Concierge</span></span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-pulse shrink-0" aria-hidden="true"></span>
+                        </h1>
+                        <p class="text-[11px] text-gray-300 font-normal flex items-center gap-1.5 truncate">
+                            <span>Gemini AI</span>
+                            <span class="text-gray-500" aria-hidden="true">&bull;</span>
+                            <span>312 Hotel Medan</span>
+                        </p>
+                    </div>
                 </div>
-                <div class="min-w-0">
-                    <h3 class="font-extrabold text-sm leading-tight flex items-center gap-1.5 text-white truncate">
-                        Roomify AI Concierge
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-                    </h3>
-                    <p class="text-[10px] text-slate-400 font-medium flex items-center gap-1.5 truncate">
-                        <span>Powered by Gemini AI</span>
-                        <span class="text-slate-600">•</span>
-                        <span>312 Hotel Medan</span>
-                    </p>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button"
+                            id="chat-expand-btn"
+                            onclick="toggleChatbotWidth()"
+                            class="hidden sm:flex w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 hover:text-white items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-400"
+                            title="Perluas / Kecilkan Drawer"
+                            aria-label="Perluas atau kecilkan lebar drawer chat">
+                        <i id="chat-expand-icon" class="fa-solid fa-up-right-and-down-left-from-center text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button"
+                            onclick="resetChatbotHistory()"
+                            class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-gray-200 hover:text-white flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-400"
+                            title="Hapus Riwayat &amp; Mulai Baru"
+                            aria-label="Hapus riwayat dan mulai percakapan baru">
+                        <i class="fa-solid fa-rotate-right text-xs" aria-hidden="true"></i>
+                    </button>
+                    <button type="button"
+                            onclick="toggleChatbot()"
+                            class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-600 text-gray-200 hover:text-white flex items-center justify-center transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-400"
+                            title="Tutup Drawer Chat"
+                            aria-label="Tutup drawer AI Concierge">
+                        <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
+                    </button>
                 </div>
+            </header>
+
+            <!-- Chat Messages Stream -->
+            <div id="chat-messages"
+                 role="log"
+                 aria-live="polite"
+                 aria-label="Riwayat percakapan AI Concierge"
+                 class="flex-1 overflow-y-auto overscroll-contain p-4 space-y-4 text-xs bg-gray-50 dark:bg-gray-900/60"></div>
+
+            <!-- Typing Indicator -->
+            <div id="chat-typing"
+                 role="status"
+                 aria-live="polite"
+                 class="hidden px-4 py-2.5 text-gray-700 dark:text-gray-300 text-xs flex items-center gap-2.5 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 shrink-0">
+                <div class="flex items-center gap-1" aria-hidden="true">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 motion-safe:animate-bounce"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 motion-safe:animate-bounce [animation-delay:150ms]"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 motion-safe:animate-bounce [animation-delay:300ms]"></span>
+                </div>
+                <span class="font-medium">AI Concierge sedang mengetik jawaban...</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button"
-                        id="chat-expand-btn"
-                        onclick="toggleChatbotWidth()"
-                        class="hidden sm:flex w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white items-center justify-center transition"
-                        title="Perluas / Kecilkan Jendela Chat"
-                        aria-label="Perluas Jendela Chat">
-                    <i id="chat-expand-icon" class="fa-solid fa-up-right-and-down-left-from-center text-xs"></i>
-                </button>
-                <button type="button"
-                        onclick="resetChatbotHistory()"
-                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition"
-                        title="Mulai Percakapan Baru"
-                        aria-label="Mulai Percakapan Baru">
-                    <i class="fa-solid fa-rotate-right text-xs"></i>
-                </button>
-                <button type="button"
-                        onclick="toggleChatbot()"
-                        class="w-8 h-8 rounded-xl bg-white/10 hover:bg-rose-500/80 text-slate-300 hover:text-white flex items-center justify-center transition"
-                        title="Tutup Chat"
-                        aria-label="Tutup Chat">
-                    <i class="fa-solid fa-xmark text-sm"></i>
-                </button>
+
+            <!-- Chat Input Form -->
+            <div class="p-4 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 shrink-0 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button"
+                            id="chat-gps-btn"
+                            onclick="askNearbyHotelsWithGps()"
+                            class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1.5 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600">
+                        <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                        <span>Hotel Dekat Saya (GPS)</span>
+                    </button>
+                    <span class="text-[11px] text-gray-500 dark:text-gray-400 hidden sm:inline">Tersimpan otomatis di browser</span>
+                </div>
+
+                <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
+                    <label for="chat-input" class="sr-only">Tulis pertanyaan hotel atau wisata Medan</label>
+                    <input type="text"
+                           id="chat-input"
+                           autofocus
+                           maxlength="1500"
+                           placeholder="Tanya hotel dekat USU &lt; 500rb, bandingkan, atau RMF-..."
+                           autocomplete="off"
+                           class="flex-1 bg-gray-50 dark:bg-gray-800 text-navy-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 text-xs px-4 py-2.5 rounded-full border border-gray-200 dark:border-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:border-transparent transition motion-reduce:transition-none">
+                    <button type="submit"
+                            id="chat-send-btn"
+                            class="w-10 h-10 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold transition-colors motion-reduce:transition-none shadow-sm flex items-center justify-center shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+                            aria-label="Kirim pesan">
+                        <i id="chat-send-icon" class="fa-solid fa-paper-plane text-xs" aria-hidden="true"></i>
+                    </button>
+                </form>
             </div>
         </div>
-
-        <!-- Chat Messages Stream -->
-        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar text-xs bg-slate-50/70 dark:bg-slate-900/60"></div>
-
-        <!-- Typing Indicator -->
-        <div id="chat-typing" class="hidden px-4 py-2 text-slate-500 dark:text-slate-400 text-[11px] flex items-center gap-2 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
-            <div class="flex items-center gap-1">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0.2s"></span>
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0.4s"></span>
-            </div>
-            <span>Gemini AI sedang menganalisis data hotel...</span>
-        </div>
-
-        <!-- Chat Input Form -->
-        <div class="p-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0 space-y-2">
-            <div class="flex items-center justify-between gap-2 px-0.5">
-                <button type="button"
-                        id="chat-gps-btn"
-                        onclick="askNearbyHotelsWithGps()"
-                        class="text-[10px] font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 flex items-center gap-1 transition">
-                    <i class="fa-solid fa-location-crosshairs"></i>
-                    <span>Hotel Dekat Saya (GPS)</span>
-                </button>
-                <span class="text-[10px] text-slate-400 dark:text-slate-500 hidden sm:inline">Mendukung perbandingan, budget & itinerary</span>
-            </div>
-            <form id="chat-form" onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
-                <input type="text"
-                       id="chat-input"
-                       maxlength="1500"
-                       placeholder="Tanya hotel dekat USU < 500rb, perbandingan, atau RMF-..."
-                       autocomplete="off"
-                       class="flex-1 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
-                <button type="submit"
-                        id="chat-send-btn"
-                        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold transition shadow-xs flex items-center justify-center shrink-0"
-                        aria-label="Kirim Pesan">
-                    <i id="chat-send-icon" class="fa-solid fa-paper-plane text-xs"></i>
-                </button>
-            </form>
-        </div>
-
-    </div>
+    </dialog>
 </div>
 
 <script>
     (function () {
-        const CHAT_STORAGE_KEY = 'roomify_ai_chat_history_v2';
-        let chatbotOpen = false;
+        const CHAT_STORAGE_KEY = 'roomify_ai_chat_history';
+        const LEGACY_SESSION_KEY = 'roomify_ai_chat_history_v2';
         let chatbotExpanded = false;
         let isSendingChat = false;
+        let isClosingDrawer = false;
         let userGpsCoords = null;
         let chatTranscript = [];
+
+        function prefersReducedMotion() {
+            return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        }
 
         function getPageContext() {
             const path = window.location.pathname || '/';
@@ -166,19 +184,26 @@
         function formatMarkdownSafe(rawText) {
             const escaped = escapeHtml(rawText);
             return escaped
-                .replace(/^###\s+(.+)$/gm, '<div class="font-extrabold text-slate-900 dark:text-white mt-1.5 mb-0.5">$1</div>')
+                .replace(/^###\s+(.+)$/gm, '<div class="font-bold text-navy-900 dark:text-white mt-1.5 mb-0.5">$1</div>')
                 .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
                 .replace(/\*(.+?)\*/g, '<em>$1</em>')
-                .replace(/`([^`]+)`/g, '<code class="bg-slate-100 dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 px-1.5 py-0.5 rounded text-[11px] font-mono border border-slate-200 dark:border-slate-700">$1</code>')
+                .replace(/`([^`]+)`/g, '<code class="bg-gray-100 dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded text-[11px] font-mono border border-gray-200 dark:border-gray-700">$1</code>')
                 .replace(/\n/g, '<br>');
         }
 
         function loadSavedTranscript() {
             try {
-                const raw = sessionStorage.getItem(CHAT_STORAGE_KEY);
+                let raw = localStorage.getItem(CHAT_STORAGE_KEY);
+                if (!raw) {
+                    const legacyRaw = sessionStorage.getItem(LEGACY_SESSION_KEY);
+                    if (legacyRaw) {
+                        localStorage.setItem(CHAT_STORAGE_KEY, legacyRaw);
+                        raw = legacyRaw;
+                    }
+                }
                 if (!raw) return [];
                 const parsed = JSON.parse(raw);
-                return Array.isArray(parsed) ? parsed.slice(-16) : [];
+                return Array.isArray(parsed) ? parsed.slice(-24) : [];
             } catch (e) {
                 return [];
             }
@@ -186,7 +211,7 @@
 
         function saveTranscript() {
             try {
-                sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatTranscript.slice(-16)));
+                localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chatTranscript.slice(-24)));
             } catch (e) {
                 // Ignore storage quota errors
             }
@@ -226,12 +251,12 @@
             const welcomeDiv = document.createElement('div');
             welcomeDiv.className = 'flex items-start gap-2.5';
             welcomeDiv.innerHTML = `
-                <div class="w-7 h-7 rounded-xl bg-slate-800 text-indigo-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                <div class="w-7 h-7 rounded-full bg-navy-900 text-emerald-400 border border-navy-700 flex items-center justify-center text-xs shrink-0 mt-0.5" aria-hidden="true">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                 </div>
-                <div class="max-w-[88%] bg-white dark:bg-slate-800 p-3.5 rounded-2xl rounded-tl-xs border border-slate-200/90 dark:border-slate-700 shadow-xs text-slate-800 dark:text-slate-200 leading-relaxed">
-                    <p class="font-bold text-slate-900 dark:text-white mb-1">Halo! Saya Roomify AI Concierge 🛎️</p>
-                    <p>Sekarang didukung <strong>Gemini AI</strong> yang terhubung langsung ke 312 data hotel &amp; 24 landmark Medan. Tanyakan rekomendasi sesuai budget, fasilitas, perbandingan hotel, itinerary, atau cek tiket <code class="bg-slate-100 dark:bg-slate-900 text-indigo-600 dark:text-indigo-300 px-1 rounded">RMF-...</code> Anda.</p>
+                <div class="max-w-[88%] bg-white dark:bg-gray-800 p-3.5 rounded-2xl rounded-tl-xs border border-gray-100 dark:border-gray-700 shadow-xs text-navy-900 dark:text-gray-200 leading-relaxed">
+                    <p class="font-bold text-navy-900 dark:text-white mb-1">Halo! Saya Roomify AI Concierge</p>
+                    <p class="text-gray-700 dark:text-gray-300">Didukung <strong>Gemini AI</strong> yang terhubung langsung ke 312 data hotel &amp; 24 landmark Medan. Tanyakan rekomendasi budget, fasilitas, perbandingan hotel, itinerary, atau cek tiket <code class="bg-gray-100 dark:bg-gray-900 text-emerald-700 dark:text-emerald-300 px-1 rounded">RMF-...</code> Anda.</p>
                 </div>
             `;
             container.appendChild(welcomeDiv);
@@ -243,7 +268,7 @@
             getWelcomeSuggestions().forEach(label => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'chat-prompt-chip px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-[11px] border border-slate-200 dark:border-slate-700 shadow-xs transition text-left';
+                btn.className = 'chat-prompt-chip px-3 py-1.5 rounded-full bg-white dark:bg-gray-800 hover:bg-emerald-50 dark:hover:bg-gray-700 text-navy-900 dark:text-gray-200 font-medium text-[11px] border border-gray-200 dark:border-gray-700 hover:border-emerald-400 shadow-xs transition-colors motion-reduce:transition-none text-left focus-visible:outline-2 focus-visible:outline-emerald-600';
                 btn.dataset.prompt = label;
                 btn.textContent = label;
                 chipsWrap.appendChild(btn);
@@ -259,7 +284,7 @@
             const div = document.createElement('div');
             div.className = 'flex items-start justify-end gap-2.5';
             div.innerHTML = `
-                <div class="max-w-[85%] p-3 rounded-2xl rounded-tr-xs bg-slate-900 text-white dark:bg-indigo-600 font-medium shadow-xs leading-relaxed break-words">
+                <div class="max-w-[85%] px-4 py-2.5 rounded-2xl rounded-tr-xs bg-navy-900 text-white dark:bg-emerald-700 font-medium shadow-xs leading-relaxed break-words">
                     ${escapeHtml(text)}
                 </div>
             `;
@@ -286,22 +311,22 @@
                 const latText = typeof location.lat === 'number' ? location.lat.toFixed(4) : escapeHtml(location.lat || '');
                 const lngText = typeof location.lng === 'number' ? location.lng.toFixed(4) : escapeHtml(location.lng || '');
                 locationHtml = `
-                    <div class="mt-3 p-3 rounded-2xl border-2 border-indigo-200 dark:border-indigo-800/80 bg-indigo-50/70 dark:bg-indigo-950/40">
+                    <div class="mt-3 p-3 rounded-2xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/40">
                         <div class="flex items-center justify-between mb-1">
-                            <span class="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
-                                <i class="fa-solid fa-location-dot text-rose-500"></i> Lokasi &amp; Peta
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                                <i class="fa-solid fa-location-dot text-rose-500" aria-hidden="true"></i> Lokasi &amp; Peta
                             </span>
-                            <span class="text-[9px] font-mono text-slate-500 dark:text-slate-400 font-bold">${latText}, ${lngText}</span>
+                            <span class="text-[10px] font-mono text-gray-600 dark:text-gray-400 font-semibold">${latText}, ${lngText}</span>
                         </div>
-                        <h4 class="font-extrabold text-slate-900 dark:text-white text-xs">${escapeHtml(location.name)}</h4>
-                        <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">${escapeHtml(location.desc || '')}</p>
+                        <h2 class="font-bold text-navy-900 dark:text-white text-xs">${escapeHtml(location.name)}</h2>
+                        <p class="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5 leading-snug">${escapeHtml(location.desc || '')}</p>
                         <div class="mt-2.5 flex items-center gap-2 flex-wrap">
-                            <a href="${escapeHtml(safeUrl(location.directions_url))}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] flex items-center gap-1 shadow-xs transition">
-                                <i class="fa-solid fa-location-arrow"></i>
+                            <a href="${escapeHtml(safeUrl(location.directions_url))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-[11px] flex items-center gap-1 shadow-xs transition-colors motion-reduce:transition-none">
+                                <i class="fa-solid fa-location-arrow" aria-hidden="true"></i>
                                 <span>Buka Google Maps</span>
                             </a>
-                            <a href="${escapeHtml(safeUrl(location.search_url))}" class="px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px] flex items-center gap-1 shadow-xs transition">
-                                <i class="fa-solid fa-magnifying-glass"></i>
+                            <a href="${escapeHtml(safeUrl(location.search_url))}" class="px-3 py-1 rounded-full bg-navy-900 hover:bg-navy-800 dark:bg-gray-700 text-white font-semibold text-[11px] flex items-center gap-1 shadow-xs transition-colors motion-reduce:transition-none">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                                 <span>Cari Hotel Sekitar</span>
                             </a>
                         </div>
@@ -316,33 +341,33 @@
                     const mapsLink = safeUrl(h.directions_url || h.maps_url || h.detail_url);
                     const detailLink = safeUrl(h.detail_url);
                     const imgSrc = safeUrl(h.foto || '/images/placeholder.svg');
-                    const starBadge = h.star ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">★ ${escapeHtml(h.star)}</span>` : '';
+                    const starBadge = h.star ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">&#9733; ${escapeHtml(h.star)}</span>` : '';
 
                     hotelsHtml += `
-                        <div class="p-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/80 flex flex-col gap-2">
+                        <div class="p-3 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/80 flex flex-col gap-2">
                             <div class="flex items-center gap-2.5">
-                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(h.nama)}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700" onerror="this.src='/images/placeholder.svg'">
+                                <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(h.nama)}" width="48" height="48" loading="lazy" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-gray-200 dark:border-gray-700" onerror="this.src='/images/placeholder.svg'">
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center gap-1.5">
-                                        <h4 class="font-bold text-slate-900 dark:text-white text-xs truncate">${escapeHtml(h.nama)}</h4>
+                                        <h2 class="font-bold text-navy-900 dark:text-white text-xs truncate">${escapeHtml(h.nama)}</h2>
                                         ${starBadge}
                                     </div>
-                                    <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(h.alamat)}</p>
+                                    <p class="text-[11px] text-gray-600 dark:text-gray-400 truncate">${escapeHtml(h.alamat)}</p>
                                     <div class="flex items-center justify-between gap-1 mt-0.5">
-                                        <span class="font-black text-indigo-600 dark:text-indigo-400 text-xs">${escapeHtml(h.harga)}</span>
+                                        <span class="font-bold text-emerald-700 dark:text-emerald-400 text-xs">${escapeHtml(h.harga)}</span>
                                         <div class="flex items-center gap-1">
-                                            ${h.rating ? `<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400">⭐ ${escapeHtml(h.rating)}</span>` : ''}
-                                            ${h.jarak ? `<span class="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-emerald-950/70 px-1.5 py-0.5 rounded">📍 ${escapeHtml(h.jarak)}</span>` : ''}
+                                            ${h.rating ? `<span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400">&#9733; ${escapeHtml(h.rating)}</span>` : ''}
+                                            ${h.jarak ? `<span class="text-[10px] font-mono text-emerald-800 dark:text-emerald-300 font-semibold bg-emerald-50 dark:bg-emerald-950/70 px-1.5 py-0.5 rounded-full">${escapeHtml(h.jarak)}</span>` : ''}
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="flex items-center justify-between gap-1.5 pt-1.5 border-t border-slate-200/80 dark:border-slate-800">
-                                <a href="${escapeHtml(mapsLink)}" target="_blank" rel="noopener noreferrer" class="text-[10px] font-bold px-2 py-1 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 flex items-center gap-1 transition">
-                                    <i class="fa-solid fa-map-location-dot text-indigo-500"></i> Rute Maps
+                            <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-gray-200/80 dark:border-gray-800">
+                                <a href="${escapeHtml(mapsLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-700 text-navy-900 dark:text-gray-200 flex items-center gap-1 transition-colors motion-reduce:transition-none">
+                                    <i class="fa-solid fa-map-location-dot text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i> Rute Maps
                                 </a>
-                                <a href="${escapeHtml(detailLink)}" class="text-[10px] font-bold px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center gap-1 transition">
-                                    <span>Detail Kamar</span> →
+                                <a href="${escapeHtml(detailLink)}" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white flex items-center gap-1 transition-colors motion-reduce:transition-none">
+                                    <span>Detail Kamar</span> <span aria-hidden="true">&rarr;</span>
                                 </a>
                             </div>
                         </div>
@@ -354,24 +379,24 @@
             let actionHtml = '';
             if (action && action.label && action.url) {
                 actionHtml = `
-                    <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-700">
-                        <a href="${escapeHtml(safeUrl(action.url))}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500 text-white font-bold text-xs shadow-xs transition">
+                    <div class="mt-3 pt-2.5 border-t border-gray-200 dark:border-gray-700">
+                        <a href="${escapeHtml(safeUrl(action.url))}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-navy-900 hover:bg-navy-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-semibold text-xs shadow-xs transition-colors motion-reduce:transition-none">
                             <span>${escapeHtml(action.label)}</span>
-                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                         </a>
                     </div>
                 `;
             }
 
             const engineBadge = engine === 'gemini'
-                ? '<div class="mt-2 flex items-center gap-1 text-[9px] font-semibold text-indigo-500 dark:text-indigo-400"><i class="fa-solid fa-sparkles"></i><span>Dijawab oleh Gemini AI</span></div>'
+                ? '<div class="mt-2 flex items-center gap-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-400"><i class="fa-solid fa-sparkles" aria-hidden="true"></i><span>Dijawab oleh Gemini AI</span></div>'
                 : '';
 
             div.innerHTML = `
-                <div class="w-7 h-7 rounded-xl bg-slate-800 text-indigo-400 border border-slate-700 flex items-center justify-center text-xs shrink-0 mt-0.5">
+                <div class="w-7 h-7 rounded-full bg-navy-900 text-emerald-400 border border-navy-700 flex items-center justify-center text-xs shrink-0 mt-0.5" aria-hidden="true">
                     <i class="fa-solid fa-robot"></i>
                 </div>
-                <div class="max-w-[88%] bg-white dark:bg-slate-800 p-3.5 rounded-2xl rounded-tl-xs border border-slate-200/90 dark:border-slate-700 shadow-xs text-slate-800 dark:text-slate-200 leading-relaxed break-words">
+                <div class="max-w-[88%] bg-white dark:bg-gray-800 p-3.5 rounded-2xl rounded-tl-xs border border-gray-100 dark:border-gray-700 shadow-xs text-navy-900 dark:text-gray-200 leading-relaxed break-words">
                     <div>${formatMarkdownSafe(replyText)}</div>
                     ${locationHtml}
                     ${hotelsHtml}
@@ -388,7 +413,7 @@
                 suggestions.forEach(s => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
-                    btn.className = 'chat-prompt-chip px-2 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 text-[10px] font-medium border border-slate-200 dark:border-slate-600 transition text-left';
+                    btn.className = 'chat-prompt-chip px-2.5 py-1 rounded-full bg-gray-100 hover:bg-emerald-50 dark:bg-gray-700 dark:hover:bg-gray-600 text-navy-900 dark:text-gray-200 text-[11px] font-medium border border-gray-200 dark:border-gray-600 transition-colors motion-reduce:transition-none text-left focus-visible:outline-2 focus-visible:outline-emerald-600';
                     btn.dataset.prompt = s;
                     btn.textContent = s;
                     wrap.appendChild(btn);
@@ -407,10 +432,13 @@
             const typing = document.getElementById('chat-typing');
             const messages = document.getElementById('chat-messages');
 
-            if (btn) btn.disabled = sending;
+            if (btn) {
+                btn.disabled = sending;
+                btn.setAttribute('aria-busy', sending ? 'true' : 'false');
+            }
             if (icon) {
                 icon.className = sending
-                    ? 'fa-solid fa-circle-notch fa-spin text-xs'
+                    ? 'fa-solid fa-circle-notch motion-safe:animate-spin text-xs'
                     : 'fa-solid fa-paper-plane text-xs';
             }
             if (typing) {
@@ -421,21 +449,65 @@
             }
         }
 
-        window.toggleChatbot = function () {
+        function openDrawer() {
             const win = document.getElementById('chat-window');
             const btn = document.getElementById('chat-open-btn');
-            if (!win || !btn) return;
+            if (!win || !btn || win.open) return;
 
-            chatbotOpen = !chatbotOpen;
-            if (chatbotOpen) {
-                win.classList.remove('hidden');
-                btn.classList.add('hidden');
-                setTimeout(() => {
-                    document.getElementById('chat-input')?.focus();
-                }, 100);
+            isClosingDrawer = false;
+            win.showModal();
+            btn.setAttribute('aria-expanded', 'true');
+
+            if (prefersReducedMotion()) {
+                win.classList.remove('translate-x-full');
             } else {
-                win.classList.add('hidden');
-                btn.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        win.classList.remove('translate-x-full');
+                    });
+                });
+            }
+        }
+
+        function closeDrawer() {
+            const win = document.getElementById('chat-window');
+            const btn = document.getElementById('chat-open-btn');
+            if (!win || !win.open || isClosingDrawer) return;
+
+            isClosingDrawer = true;
+            win.classList.add('translate-x-full');
+
+            const finishClose = () => {
+                if (win.open) win.close();
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+                isClosingDrawer = false;
+            };
+
+            const anims = typeof win.getAnimations === 'function' ? win.getAnimations() : [];
+            if (prefersReducedMotion() || anims.length === 0) {
+                finishClose();
+                return;
+            }
+
+            let settled = false;
+            const done = (ev) => {
+                if (ev && ev.target !== win) return;
+                if (settled) return;
+                settled = true;
+                win.removeEventListener('transitionend', done);
+                finishClose();
+            };
+            win.addEventListener('transitionend', done);
+            setTimeout(() => done(), 340);
+        }
+
+        window.toggleChatbot = function () {
+            const win = document.getElementById('chat-window');
+            if (!win) return;
+            if (win.open) {
+                closeDrawer();
+            } else {
+                openDrawer();
             }
         };
 
@@ -446,12 +518,12 @@
 
             chatbotExpanded = !chatbotExpanded;
             if (chatbotExpanded) {
-                win.classList.remove('sm:w-[420px]');
-                win.classList.add('sm:w-[540px]');
+                win.classList.remove('sm:w-[440px]');
+                win.classList.add('sm:w-[580px]');
                 if (icon) icon.className = 'fa-solid fa-down-left-and-up-right-to-center text-xs';
             } else {
-                win.classList.remove('sm:w-[540px]');
-                win.classList.add('sm:w-[420px]');
+                win.classList.remove('sm:w-[580px]');
+                win.classList.add('sm:w-[440px]');
                 if (icon) icon.className = 'fa-solid fa-up-right-and-down-left-from-center text-xs';
             }
         };
@@ -459,7 +531,8 @@
         window.resetChatbotHistory = function () {
             chatTranscript = [];
             try {
-                sessionStorage.removeItem(CHAT_STORAGE_KEY);
+                localStorage.removeItem(CHAT_STORAGE_KEY);
+                sessionStorage.removeItem(LEGACY_SESSION_KEY);
             } catch (e) {
                 // Ignore
             }
@@ -489,7 +562,7 @@
             }
 
             if (gpsBtn) {
-                gpsBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Mendeteksi GPS...</span>';
+                gpsBtn.innerHTML = '<i class="fa-solid fa-spinner motion-safe:animate-spin" aria-hidden="true"></i><span>Mendeteksi GPS...</span>';
             }
 
             navigator.geolocation.getCurrentPosition(
@@ -499,13 +572,13 @@
                         lng: pos.coords.longitude
                     };
                     if (gpsBtn) {
-                        gpsBtn.innerHTML = '<i class="fa-solid fa-location-dot"></i><span>GPS Aktif</span>';
+                        gpsBtn.innerHTML = '<i class="fa-solid fa-location-dot" aria-hidden="true"></i><span>GPS Aktif</span>';
                     }
                     window.sendQuickPrompt('Rekomendasi hotel terdekat dari lokasi saya');
                 },
                 () => {
                     if (gpsBtn) {
-                        gpsBtn.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i><span>Hotel Dekat Saya (GPS)</span>';
+                        gpsBtn.innerHTML = '<i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i><span>Hotel Dekat Saya (GPS)</span>';
                     }
                     window.sendQuickPrompt('Rekomendasi hotel strategis di pusat kota Medan');
                 },
@@ -588,6 +661,8 @@
 
         function initChatbotWidget() {
             const container = document.getElementById('chat-messages');
+            const win = document.getElementById('chat-window');
+            const btn = document.getElementById('chat-open-btn');
             if (!container) return;
 
             container.addEventListener('click', function (ev) {
@@ -596,6 +671,36 @@
                     window.sendQuickPrompt(chip.dataset.prompt);
                 }
             });
+
+            if (win) {
+                win.addEventListener('cancel', function (ev) {
+                    if (ev.cancelable) {
+                        ev.preventDefault();
+                        closeDrawer();
+                    }
+                });
+
+                win.addEventListener('close', function () {
+                    win.classList.add('translate-x-full');
+                    win.returnValue = '';
+                    isClosingDrawer = false;
+                    if (btn) btn.setAttribute('aria-expanded', 'false');
+                });
+
+                const outside = (e) => {
+                    const r = win.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let pressedOutside = false;
+                win.addEventListener('pointerdown', (e) => {
+                    pressedOutside = win.open && outside(e);
+                });
+                win.addEventListener('pointerup', (e) => {
+                    if (win.open && pressedOutside && outside(e)) {
+                        closeDrawer();
+                    }
+                });
+            }
 
             renderWelcomeState();
             const saved = loadSavedTranscript();
