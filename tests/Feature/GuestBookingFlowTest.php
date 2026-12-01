@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Mail\BookingConfirmationMail;
+use App\Models\AuditLog;
 use App\Models\Booking;
+use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -185,5 +187,93 @@ class GuestBookingFlowTest extends TestCase
         $this->post(route('booking.lookup.search'), ['booking_code' => 'RMF-X', 'email' => 'a@b.com'])->assertStatus(302);
         $this->post(route('booking.lookup.search'), ['booking_code' => 'RMF-X', 'email' => 'a@b.com'])->assertStatus(302);
         $this->post(route('booking.lookup.search'), ['booking_code' => 'RMF-X', 'email' => 'a@b.com'])->assertStatus(429);
+    }
+
+    public function test_a5_cancellation_policy_allows_h_minus_2_with_refund_and_audit_and_rejects_h_0(): void
+    {
+        // Booking H-3 (> 24 jam sebelum check-in) -> boleh batal + refund + audit
+        $eligible = Booking::create([
+            'booking_code'    => 'RMF-TEST-A5OK',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => null,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel H-3 Test',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 400000,
+            'checkin_date'    => now()->addDays(3)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->addDays(5)->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 2,
+            'guests'          => 2,
+            'guest_name'      => 'Bima Eligible',
+            'guest_email'     => 'bima@example.com',
+            'guest_phone'     => '081233334444',
+            'subtotal'        => 800000,
+            'tax'             => 88000,
+            'total_price'     => 888000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+        Payment::where('booking_id', $eligible->id)->update(['status' => 'success', 'method' => 'bca', 'paid_at' => now()]);
+
+        $this->post(route('booking.lookup.search'), [
+            'booking_code' => 'RMF-TEST-A5OK',
+            'email'        => 'bima@example.com',
+        ])->assertRedirect(route('booking.lookup'));
+
+        $this->get(route('booking.lookup'))
+            ->assertStatus(200)
+            ->assertSee('Batalkan Pemesanan');
+
+        $cancelOk = $this->post(route('booking.cancel'));
+        $cancelOk->assertRedirect(route('booking.lookup'))->assertSessionHas('status');
+
+        $this->assertSame('cancelled', $eligible->fresh()->payment_status);
+        $this->assertTrue(Payment::where('booking_id', $eligible->id)->where('status', 'refunded')->exists());
+        $this->assertTrue(
+            AuditLog::where('table_name', 'bookings')
+                ->where('row_id', $eligible->id)
+                ->where('action', 'UPDATE')
+                ->exists()
+        );
+
+        // Booking H-0 (check-in hari ini) -> tombol batal disembunyikan & POST ditolak kebijakan
+        $h0 = Booking::create([
+            'booking_code'    => 'RMF-TEST-A5NO',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => null,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => 'Hotel H-0 Test',
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 400000,
+            'checkin_date'    => now()->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->addDay()->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 1,
+            'guests'          => 1,
+            'guest_name'      => 'Citra H0',
+            'guest_email'     => 'citra@example.com',
+            'guest_phone'     => '081255556666',
+            'subtotal'        => 400000,
+            'tax'             => 44000,
+            'total_price'     => 444000,
+            'payment_method'  => 'mandiri',
+            'payment_status'  => 'paid',
+        ]);
+
+        $this->post(route('booking.lookup.search'), [
+            'booking_code' => 'RMF-TEST-A5NO',
+            'email'        => 'citra@example.com',
+        ])->assertRedirect(route('booking.lookup'));
+
+        $this->get(route('booking.lookup'))
+            ->assertStatus(200)
+            ->assertDontSee('Batalkan Pemesanan');
+
+        $cancelDenied = $this->post(route('booking.cancel'));
+        $cancelDenied->assertRedirect(route('booking.lookup'))->assertSessionHasErrors('cancel');
+        $this->assertSame('paid', $h0->fresh()->payment_status);
     }
 }

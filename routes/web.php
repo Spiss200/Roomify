@@ -82,6 +82,7 @@ Route::get('/booking/cari', [BookingLookupController::class, 'index'])->name('bo
 Route::post('/booking/cari', [BookingLookupController::class, 'search'])
     ->middleware('throttle:booking-lookup')
     ->name('booking.lookup.search');
+Route::post('/booking/cari/batal', [BookingLookupController::class, 'cancel'])->name('booking.cancel');
 Route::post('/booking/cari/reset', [BookingLookupController::class, 'reset'])->name('booking.lookup.reset');
 Route::get('/hotel/{id}/book', [BookingController::class, 'showForm'])->name('booking.form');
 Route::post('/booking', [BookingController::class, 'store'])->name('booking.store');

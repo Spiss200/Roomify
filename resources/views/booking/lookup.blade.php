@@ -266,18 +266,49 @@
                             </p>
 
                             @if($canCancel && Route::has('booking.cancel'))
-                                <form action="{{ route('booking.cancel') }}" method="POST"
-                                      onsubmit="return confirm('Yakin ingin membatalkan pemesanan {{ $booking->booking_code }}? Dana simulasi akan dicatat sebagai refunded.');">
-                                    @csrf
-                                    <button type="submit"
-                                            class="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-rose-600 shrink-0">
-                                        Batalkan Pemesanan
-                                    </button>
-                                </form>
+                                <button type="button"
+                                        onclick="document.getElementById('cancel-confirm-dialog')?.showModal()"
+                                        class="px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-rose-600 shrink-0">
+                                    Batalkan Pemesanan
+                                </button>
                             @endif
                         </div>
                     </div>
                 </section>
+
+                @if($canCancel && Route::has('booking.cancel'))
+                    <dialog id="cancel-confirm-dialog"
+                            closedby="any"
+                            aria-labelledby="cancel-confirm-title"
+                            class="m-auto w-[min(92vw,28rem)] p-0 rounded-2xl bg-white dark:bg-gray-900 text-navy-900 dark:text-gray-100 border border-gray-200 dark:border-gray-800 shadow-2xl overscroll-contain backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-navy-950/65 backdrop:backdrop-blur-sm">
+                        <div class="p-6 space-y-4">
+                            <div class="w-11 h-11 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation text-lg" aria-hidden="true"></i>
+                            </div>
+                            <h1 id="cancel-confirm-title" class="font-serif text-2xl text-navy-900 dark:text-white">
+                                Batalkan Pemesanan {{ $booking->booking_code }}?
+                            </h1>
+                            <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                                Status pemesanan di <strong>{{ $booking->hotel_name }}</strong> akan diubah menjadi <code class="font-mono">cancelled</code> dan simulasi pengembalian dana dicatat sebagai <code class="font-mono">refunded</code>.
+                            </p>
+                            <div class="flex items-center justify-end gap-2 pt-2">
+                                <button type="button"
+                                        autofocus
+                                        onclick="document.getElementById('cancel-confirm-dialog')?.close()"
+                                        class="px-4 py-2 rounded-full border border-gray-200 dark:border-gray-700 text-xs font-semibold text-navy-900 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                    Kembali
+                                </button>
+                                <form action="{{ route('booking.cancel') }}" method="POST">
+                                    @csrf
+                                    <button type="submit"
+                                            class="px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-rose-600">
+                                        Ya, Batalkan Sekarang
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </dialog>
+                @endif
             @endif
         </div>
     </div>
