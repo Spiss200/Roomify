@@ -27,6 +27,7 @@ class Booking extends Model
         'guests',
         'guest_name',
         'guest_email',
+        'email_hash',
         'guest_phone',
         'no_ktp',
         'special_requests',
@@ -36,6 +37,20 @@ class Booking extends Model
         'payment_method',
         'payment_status',
     ];
+
+    public static function computeEmailHash(?string $email): string
+    {
+        return hash('sha256', mb_strtolower(trim((string) $email)));
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $booking): void {
+            if (filled($booking->guest_email)) {
+                $booking->email_hash = self::computeEmailHash($booking->guest_email);
+            }
+        });
+    }
 
     protected $casts = [
         'checkin_date' => 'date',

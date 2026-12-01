@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\BookingConfirmationMail;
 use App\Models\Booking;
 use App\Services\MsbdDb;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class PaymentController extends Controller
 {
@@ -77,7 +80,10 @@ class PaymentController extends Controller
                 // SAVEPOINT untuk langkah sampingan (tidak membatalkan transaksi utama bila gagal)
                 DB::statement('SAVEPOINT sp_payment_side');
                 try {
-                    Booking::where('id', $bookingId)->update(['payment_method' => $method]);
+                    Booking::where('id', $bookingId)->update([
+                        'payment_method' => $method,
+                        'tax'            => (int) round(((int) Booking::where('id', $bookingId)->value('subtotal')) * 0.11),
+                    ]);
                 } catch (\Throwable $sideEx) {
                     DB::statement('ROLLBACK TO SAVEPOINT sp_payment_side');
                 }
@@ -95,17 +101,31 @@ class PaymentController extends Controller
             throw $e;
         }
 
-        $tax   = (int) ($bookingModel->tax ?? round($bookingModel->subtotal * 0.11));
+        $tax   = (int) ($bookingModel->tax ?: round($bookingModel->subtotal * 0.11));
         $total = (int) $bookingModel->total_price;
+
+        $emailDispatched = false;
+        if (filled($bookingModel->guest_email)) {
+            try {
+                Mail::to($bookingModel->guest_email)->send(new BookingConfirmationMail($bookingModel));
+                $emailDispatched = true;
+            } catch (\Throwable $mailEx) {
+                Log::warning('Gagal mengirim email konfirmasi booking', [
+                    'booking_code' => $bookingModel->booking_code,
+                    'error'        => $mailEx->getMessage(),
+                ]);
+            }
+        }
 
         session()->forget('checkout_idempotency_key');
 
         session([
-            'invoice_id'     => $bookingModel->booking_code,
-            'booking_id'     => $bookingModel->id,
-            'payment_method' => $method,
-            'payment_tax'    => $tax,
-            'payment_total'  => $total,
+            'invoice_id'      => $bookingModel->booking_code,
+            'booking_id'      => $bookingModel->id,
+            'payment_method'  => $method,
+            'payment_tax'     => $tax,
+            'payment_total'   => $total,
+            'email_dispatched' => $emailDispatched,
         ]);
 
         return view('payment.success', [

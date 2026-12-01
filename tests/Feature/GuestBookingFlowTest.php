@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Mail\BookingConfirmationMail;
 use App\Models\Booking;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -82,5 +84,42 @@ class GuestBookingFlowTest extends TestCase
         $booking = Booking::where('guest_email', 'siti@example.com')->first();
         $this->assertNotNull($booking);
         $this->assertNull($booking->no_ktp);
+    }
+
+    public function test_a3_confirmation_email_sent_and_email_hash_saved(): void
+    {
+        Mail::fake();
+
+        $payload = [
+            'idempotency_key' => (string) Str::uuid(),
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => "d'primahotel Kualanamu Medan",
+            'room_type'       => 'Deluxe',
+            'room_price'      => 500000,
+            'checkin'         => now()->addDays(14)->format('Y-m-d'),
+            'checkout'        => now()->addDays(16)->format('Y-m-d'),
+            'guests'          => 2,
+            'name'            => 'Rina Wijaya',
+            'email'           => 'Rina.Wijaya@Example.COM',
+            'phone'           => '081277778888',
+            'consent'         => '1',
+        ];
+
+        $this->post(route('booking.store'), $payload)->assertRedirect(route('payment.show'));
+        $pay = $this->post(route('payment.process'), ['payment_method' => 'bca']);
+        $pay->assertStatus(200);
+
+        $booking = Booking::where('guest_email', 'Rina.Wijaya@Example.COM')->first();
+        $this->assertNotNull($booking);
+        $this->assertSame(hash('sha256', 'rina.wijaya@example.com'), $booking->email_hash);
+
+        Mail::assertSent(BookingConfirmationMail::class, function (BookingConfirmationMail $mail) use ($booking) {
+            $rendered = html_entity_decode($mail->render(), ENT_QUOTES, 'UTF-8');
+            return $mail->hasTo('Rina.Wijaya@Example.COM')
+                && str_contains($rendered, $booking->booking_code)
+                && str_contains($rendered, $booking->hotel_name)
+                && str_contains($rendered, 'Cek pesanan')
+                && str_contains($rendered, '/booking/cari');
+        });
     }
 }
