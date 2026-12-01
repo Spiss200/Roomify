@@ -98,6 +98,8 @@ class PaymentController extends Controller
         $tax   = (int) ($bookingModel->tax ?? round($bookingModel->subtotal * 0.11));
         $total = (int) $bookingModel->total_price;
 
+        session()->forget('checkout_idempotency_key');
+
         session([
             'invoice_id'     => $bookingModel->booking_code,
             'booking_id'     => $bookingModel->id,

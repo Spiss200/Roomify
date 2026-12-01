@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Services\FusekiClient;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
@@ -58,38 +60,34 @@ class BookingController extends Controller
 
         $today = now()->format('Y-m-d');
         $tomorrow = now()->addDay()->format('Y-m-d');
+        $idempotencyKey = session('checkout_idempotency_key') ?: (string) Str::uuid();
+        session(['checkout_idempotency_key' => $idempotencyKey]);
 
         return view('booking.form', [
-            'hotel'         => $hotel,
-            'id'            => $id,
-            'checkin'       => $request->input('checkin', $today),
-            'checkout'      => $request->input('checkout', $tomorrow),
-            'checkin_time'  => '14:00 WIB',
-            'checkout_time' => '12:00 WIB',
-            'guests'        => $request->input('guests', 1),
+            'hotel'          => $hotel,
+            'id'             => $id,
+            'checkin'        => $request->input('checkin', $today),
+            'checkout'       => $request->input('checkout', $tomorrow),
+            'checkin_time'   => '14:00 WIB',
+            'checkout_time'  => '12:00 WIB',
+            'guests'         => $request->input('guests', 1),
+            'idempotencyKey' => $idempotencyKey,
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreBookingRequest $request)
     {
-        $validated = $request->validate([
-            'hotel_id'         => 'required|string',
-            'room_type'        => 'required|string',
-            'checkin'          => 'required|date',
-            'checkout'         => 'required|date|after:checkin',
-            'guests'           => 'required|integer|min:1',
-            'name'             => 'required|string|max:255',
-            'email'            => 'required|email|max:255',
-            'phone'            => 'required|string|max:30',
-            'no_ktp'           => 'required|string|min:16|max:20',
-            'special_requests' => 'nullable|string|max:1000',
-            'room_price'       => 'required|numeric|min:0',
-            'hotel_name'       => 'required|string',
-            'hotel_foto'       => 'nullable|string',
-        ], [
-            'no_ktp.required' => 'Nomor Identitas (KTP/NIK) wajib diisi untuk verifikasi reservasi.',
-            'no_ktp.min'      => 'Nomor KTP harus terdiri dari minimal 16 digit.',
-        ]);
+        $validated = $request->validated();
+        $idempotencyKey = filled($validated['idempotency_key'] ?? null)
+            ? trim((string) $validated['idempotency_key'])
+            : null;
+
+        if ($idempotencyKey !== null) {
+            $existing = Booking::where('idempotency_key', $idempotencyKey)->first();
+            if ($existing) {
+                return $this->redirectExistingBooking($existing, $validated);
+            }
+        }
 
         if ((float) $validated['room_price'] <= 0) {
             return redirect()->route('hotel.detail', ['id' => $validated['hotel_id']])
@@ -115,9 +113,10 @@ class BookingController extends Controller
         $bookingCode = 'RMF-' . now()->format('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
 
         try {
-            $bookingModel = DB::transaction(function () use ($validated, $bookingCode, $roomPrice, $nights, $subtotal) {
+            $bookingModel = DB::transaction(function () use ($validated, $bookingCode, $idempotencyKey, $roomPrice, $nights, $subtotal) {
                 $created = Booking::create([
                     'booking_code'     => $bookingCode,
+                    'idempotency_key'  => $idempotencyKey,
                     'user_id'          => Auth::id(),
                     'hotel_id'         => $validated['hotel_id'],
                     'hotel_name'       => $validated['hotel_name'],
@@ -145,6 +144,12 @@ class BookingController extends Controller
                 return $created->refresh();
             });
         } catch (QueryException $e) {
+            if ($idempotencyKey !== null && ($e->getCode() === '23000' || (int) ($e->errorInfo[1] ?? 0) === 1062)) {
+                $existing = Booking::where('idempotency_key', $idempotencyKey)->first();
+                if ($existing) {
+                    return $this->redirectExistingBooking($existing, $validated);
+                }
+            }
             if ($e->getCode() === '45000' || str_contains($e->getMessage(), '45000') || str_contains($e->getMessage(), 'Kamar penuh')) {
                 throw ValidationException::withMessages([
                     'room_type' => 'Kamar penuh pada rentang tanggal tersebut. Silakan pilih tipe kamar atau tanggal lain.',
@@ -153,17 +158,54 @@ class BookingController extends Controller
             throw $e;
         }
 
-        session(['booking' => array_merge($validated, [
-            'booking_id'    => $bookingModel->id,
-            'booking_code'  => $bookingModel->booking_code,
-            'checkin_time'  => $bookingModel->checkin_time,
-            'checkout_time' => $bookingModel->checkout_time,
-            'nights'        => $nights,
-            'subtotal'      => $subtotal,
-            'total_price'   => (int) $bookingModel->total_price,
-        ])]);
+        $this->putBookingInSession($bookingModel, $validated);
 
         return redirect()->route('payment.show');
+    }
+
+    protected function putBookingInSession(Booking $bookingModel, array $input = []): void
+    {
+        session(['booking' => array_merge($input, [
+            'booking_id'       => $bookingModel->id,
+            'booking_code'     => $bookingModel->booking_code,
+            'hotel_id'         => $bookingModel->hotel_id,
+            'hotel_name'       => $bookingModel->hotel_name,
+            'hotel_foto'       => $bookingModel->hotel_foto,
+            'room_type'        => $bookingModel->room_type,
+            'room_price'       => (int) $bookingModel->price_per_night,
+            'checkin'          => optional($bookingModel->checkin_date)->format('Y-m-d') ?? ($input['checkin'] ?? ''),
+            'checkout'         => optional($bookingModel->checkout_date)->format('Y-m-d') ?? ($input['checkout'] ?? ''),
+            'checkin_time'     => $bookingModel->checkin_time,
+            'checkout_time'    => $bookingModel->checkout_time,
+            'nights'           => (int) $bookingModel->nights,
+            'guests'           => (int) $bookingModel->guests,
+            'name'             => $bookingModel->guest_name,
+            'email'            => $bookingModel->guest_email,
+            'phone'            => $bookingModel->guest_phone,
+            'special_requests' => $bookingModel->special_requests,
+            'subtotal'         => (int) $bookingModel->subtotal,
+            'total_price'      => (int) $bookingModel->total_price,
+        ])]);
+    }
+
+    protected function redirectExistingBooking(Booking $existing, array $validated = [])
+    {
+        $this->putBookingInSession($existing, $validated);
+
+        if ($existing->payment_status === 'paid') {
+            session([
+                'invoice_id'     => $existing->booking_code,
+                'booking_id'     => $existing->id,
+                'payment_method' => $existing->payment_method,
+                'payment_tax'    => (int) ($existing->tax ?? round($existing->subtotal * 0.11)),
+                'payment_total'  => (int) $existing->total_price,
+            ]);
+
+            return redirect()->route('payment.success');
+        }
+
+        return redirect()->route('payment.show')
+            ->with('info', 'Permintaan pemesanan yang sama terdeteksi — menampilkan data pemesanan awal Anda.');
     }
 
     public function confirm(Request $request)

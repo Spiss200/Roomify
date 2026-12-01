@@ -205,6 +205,7 @@
 
                 <form action="{{ route('booking.store') }}" method="POST" id="bookingForm">
                     @csrf
+                    <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey ?? session('checkout_idempotency_key') }}">
                     <input type="hidden" name="hotel_id" value="{{ $id }}">
                     <input type="hidden" name="hotel_name" value="{{ $hotel['nama'] }}">
                     <input type="hidden" name="hotel_foto" value="{{ $hotel['foto'] }}">
