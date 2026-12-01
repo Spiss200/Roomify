@@ -1,450 +1,605 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pesan Hotel â€“ Roomify</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
-                    colors: {
-                        primary: { DEFAULT: '#4F46E5', dark: '#3730A3', light: '#818CF8' },
-                    }
-                }
-            }
-        }
-        function getAutoTimeTheme() {
-            try {
-                const str = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', hour: 'numeric', hour12: false }).format(new Date());
-                const h = parseInt(str, 10);
-                const hour = isNaN(h) ? new Date().getHours() : h;
-                return (hour >= 6 && hour < 18) ? 'light' : 'dark';
-            } catch (e) {
-                const hour = (new Date().getUTCHours() + 7) % 24;
-                return (hour >= 6 && hour < 18) ? 'light' : 'dark';
-            }
-        }
-        function initTheme() {
-            if (localStorage.getItem('theme_user_override') === 'true' && !localStorage.getItem('theme_mode')) {
-                localStorage.removeItem('theme_user_override');
-                localStorage.setItem('theme_mode', 'auto');
-            }
-            const mode = localStorage.getItem('theme_mode') || 'auto';
-            const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
-            if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-            }
-        }
-        function toggleTheme() {
-            if (typeof window.cycleThemeMode === 'function') {
-                window.cycleThemeMode();
-            } else {
-                const isDark = document.documentElement.classList.contains('dark');
-                const nextMode = isDark ? 'light' : 'dark';
-                localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') {
-                    document.documentElement.classList.add('dark');
-                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-                }
-            }
-        }
-        initTheme();
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-        .gradient-hero { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #EC4899 100%); }
-        input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(79,70,229,0.25); }
-    </style>
-</head>
-<body class="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-200">
+@php
+    $roomsList = array_values($hotel['kamar'] ?? []);
+    $defaultRoom = old('room_type', request('room')) ?: ($roomsList[0]['tipe'] ?? '');
+    $matchedRoom = collect($roomsList)->firstWhere('tipe', $defaultRoom) ?? ($roomsList[0] ?? null);
+    $initialPrice = (int) (old('room_price') ?: ($matchedRoom['harga'] ?? 0));
 
-{{-- TOP LIVE BAR & NAVBAR --}}
-<div class="sticky top-0 z-50">
-    <x-live-clock-bar />
-    <x-navbar active="search" />
-</div>
-
-{{-- BREADCRUMB --}}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-    <nav class="flex text-sm text-gray-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center space-x-2">
-            <li><a href="{{ url('/') }}" class="hover:text-indigo-600 transition-colors">Beranda</a></li>
-            <li><i class="fa fa-chevron-right text-xs mx-1"></i></li>
-            <li><a href="{{ url('/search') }}" class="hover:text-indigo-600 transition-colors">Cari Hotel</a></li>
-            <li><i class="fa fa-chevron-right text-xs mx-1"></i></li>
-            <li><a href="{{ route('hotel.detail', $id) }}" class="hover:text-indigo-600 transition-colors">{{ $hotel['nama'] }}</a></li>
-            <li><i class="fa fa-chevron-right text-xs mx-1"></i></li>
-            <li class="text-indigo-600 font-medium">Pemesanan</li>
-        </ol>
-    </nav>
-</div>
-
-{{-- PROGRESS BAR --}}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8">
-    <div class="flex items-center justify-center gap-0">
-        <div class="flex flex-col items-center">
-            <div class="w-10 h-10 rounded-full gradient-hero text-white flex items-center justify-center font-bold shadow-lg">1</div>
-            <span class="text-xs font-semibold text-indigo-600 mt-1">Isi Data</span>
-        </div>
-        <div class="h-1 w-20 bg-gradient-to-r from-indigo-500 to-purple-300 rounded mx-1"></div>
-        <div class="flex flex-col items-center">
-            <div class="w-10 h-10 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold">2</div>
-            <span class="text-xs text-gray-400 mt-1">Pembayaran</span>
-        </div>
-        <div class="h-1 w-20 bg-gray-200 rounded mx-1"></div>
-        <div class="flex flex-col items-center">
-            <div class="w-10 h-10 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center font-bold">3</div>
-            <span class="text-xs text-gray-400 mt-1">Konfirmasi</span>
-        </div>
-    </div>
-</div>
-
-{{-- MAIN CONTENT --}}
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-    @if (isset($errors) && $errors->any())
-    <div class="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 flex items-start gap-3">
-        <i class="fa fa-circle-exclamation text-red-500 mt-0.5"></i>
-        <ul class="text-sm text-red-700 space-y-1">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-    @endif
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-
-        {{-- LEFT: Hotel Summary + Price Summary --}}
-        <div class="lg:col-span-1 space-y-6">
-
-            {{-- Hotel Card --}}
-            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl overflow-hidden border border-slate-200 dark:border-slate-700 transition-colors">
-                <div class="relative h-52 overflow-hidden">
-                    <img src="{{ $hotel['foto'] }}" alt="{{ $hotel['nama'] }}"
-                         class="w-full h-full object-cover"
-                         onerror="this.src='/images/placeholder.svg'">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
-                    <div class="absolute bottom-4 left-4 right-4">
-                        @if($hotel['starRating'])
-                        <div class="flex gap-0.5 mb-1">
-                            @for ($s = 1; $s <= 5; $s++)
-                                <i class="fa fa-star text-xs {{ $s <= $hotel['starRating'] ? 'text-yellow-400' : 'text-slate-400' }}"></i>
-                            @endfor
-                        </div>
-                        @endif
-                        <h2 class="text-white font-extrabold text-lg leading-tight">{{ $hotel['nama'] }}</h2>
-                    </div>
-                </div>
-                <div class="p-5 space-y-3">
-                    <div class="flex items-start gap-2 text-slate-600 dark:text-slate-300">
-                        <i class="fa fa-location-dot text-indigo-500 mt-0.5 flex-shrink-0"></i>
-                        <span class="text-sm">{{ $hotel['alamat'] }}</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 font-semibold">
-                        <i class="fa fa-shield-check"></i>
-                        <span>Pembayaran aman & terverifikasi</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400 font-semibold">
-                        <i class="fa fa-clock-rotate-left"></i>
-                        <span>Check-in 14:00 WIB Â· Check-out 12:00 WIB</span>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Price Summary --}}
-            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl p-6 sticky top-24 border border-slate-200 dark:border-slate-700 transition-colors">
-                <h3 class="font-extrabold text-slate-900 dark:text-white text-lg mb-4 flex items-center gap-2">
-                    <i class="fa fa-receipt text-indigo-500"></i> Ringkasan Harga
-                </h3>
-                <div class="space-y-3">
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-slate-600 dark:text-slate-400">Tipe Kamar</span>
-                        <span class="font-bold text-slate-900 dark:text-white" id="summary-room-type">â€“</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-slate-600 dark:text-slate-400">Harga per malam</span>
-                        <span class="font-bold text-slate-900 dark:text-white" id="summary-price-night">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between items-center text-sm">
-                        <span class="text-slate-600 dark:text-slate-400">Jumlah malam</span>
-                        <span class="font-bold text-slate-900 dark:text-white" id="summary-nights">0 malam</span>
-                    </div>
-                    <div class="border-t border-dashed border-slate-200 dark:border-slate-700 pt-3 mt-2 flex justify-between items-center">
-                        <span class="font-extrabold text-slate-900 dark:text-white">Subtotal</span>
-                        <span class="font-black text-indigo-600 dark:text-indigo-400 text-xl" id="summary-total">Rp 0</span>
-                    </div>
-                </div>
-                <p class="text-xs text-slate-400 dark:text-slate-400 mt-3 flex items-center gap-1.5">
-                    <i class="fa fa-info-circle text-indigo-400"></i>
-                    <span>Harga belum termasuk pajak 10% (dihitung saat pembayaran)</span>
-                </p>
-            </div>
-        </div>
-
-        {{-- RIGHT: Booking Form --}}
-        <div class="lg:col-span-2">
-            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-xl p-6 sm:p-8 border border-slate-200 dark:border-slate-700 transition-colors">
-                <h1 class="text-2xl font-black text-slate-900 dark:text-white mb-1">Detail Pemesanan Kamar</h1>
-                <p class="text-slate-500 dark:text-slate-400 text-sm mb-8">Lengkapi data identitas resmi sesuai e-KTP untuk melanjutkan reservasi</p>
-
-                <form action="{{ route('booking.store') }}" method="POST" id="bookingForm">
-                    @csrf
-                    <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey ?? session('checkout_idempotency_key') }}">
-                    <input type="hidden" name="hotel_id" value="{{ $id }}">
-                    <input type="hidden" name="hotel_name" value="{{ $hotel['nama'] }}">
-                    <input type="hidden" name="hotel_foto" value="{{ $hotel['foto'] }}">
-                    <input type="hidden" name="room_price" id="hidden_room_price" value="">
-
-                    {{-- Room Type --}}
-                    <div class="mb-6">
-                        <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
-                            <i class="fa fa-bed text-indigo-500 mr-1"></i> Tipe Kamar <span class="text-red-500">*</span>
-                        </label>
-                        @if(!empty($hotel['kamar']))
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="room-cards">
-                            @foreach($hotel['kamar'] as $kamar)
-                            <label class="room-card cursor-pointer border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/60 rounded-2xl p-4 hover:border-indigo-400 dark:hover:border-indigo-500 transition-all block"
-                                   data-price="{{ $kamar['harga'] }}" data-type="{{ $kamar['tipe'] }}">
-                                <input type="radio" name="room_type" value="{{ $kamar['tipe'] }}"
-                                       class="sr-only" {{ old('room_type') == $kamar['tipe'] ? 'checked' : '' }}>
-                                <div class="flex justify-between items-start">
-                                    <div>
-                                        <p class="font-extrabold text-slate-900 dark:text-white text-sm">{{ $kamar['tipe'] }}</p>
-                                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                                            <i class="fa fa-user mr-1 text-indigo-400"></i> Maks {{ $kamar['kapasitas'] }} tamu
-                                        </p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-indigo-600 dark:text-indigo-400 font-black text-sm">Rp {{ number_format($kamar['harga'], 0, ',', '.') }}</p>
-                                        <p class="text-[10px] text-slate-400">/malam</p>
-                                    </div>
-                                </div>
-                                <div class="mt-2 hidden check-mark">
-                                    <span class="text-xs text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1">
-                                        <i class="fa fa-check-circle"></i> Kamar Dipilih
-                                    </span>
-                                </div>
-                            </label>
-                            @endforeach
-                        </div>
-                        @else
-                        <input type="text" name="room_type" value="{{ old('room_type') }}"
-                               placeholder="Contoh: Deluxe Room"
-                               class="w-full border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-xl px-4 py-3 text-sm focus:border-indigo-500 dark:text-white transition-colors"
-                               required>
-                        @endif
-                    </div>
-
-                    {{-- Dates & Guests with Real-time 14:00 Checkin & 12:00 Checkout Standards --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-                        <div class="bg-indigo-50/60 dark:bg-slate-800/60 p-3 rounded-2xl border border-indigo-100 dark:border-slate-700">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 flex items-center gap-1">
-                                    <i class="fa fa-calendar-check"></i> Check-in <span class="text-red-500">*</span>
-                                </label>
-                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white">14.00 WIB</span>
-                            </div>
-                            <input type="date" name="checkin" id="checkin" value="{{ old('checkin', $checkin) }}"
-                                   min="{{ date('Y-m-d') }}"
-                                   class="w-full border border-indigo-200 dark:border-slate-600 rounded-xl px-3 py-2 text-sm focus:border-indigo-500 transition-colors bg-white dark:bg-slate-900 dark:text-white font-medium" required>
-                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block mt-1">Waktu masuk mulai jam 2 siang</span>
-                        </div>
-
-                        <div class="bg-purple-50/60 dark:bg-slate-800/60 p-3 rounded-2xl border border-purple-100 dark:border-slate-700">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400 flex items-center gap-1">
-                                    <i class="fa fa-calendar-xmark"></i> Check-out <span class="text-red-500">*</span>
-                                </label>
-                                <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-600 text-white">12.00 WIB</span>
-                            </div>
-                            <input type="date" name="checkout" id="checkout" value="{{ old('checkout', $checkout) }}"
-                                   min="{{ date('Y-m-d', strtotime('+1 day')) }}"
-                                   class="w-full border border-purple-200 dark:border-slate-600 rounded-xl px-3 py-2 text-sm focus:border-purple-500 transition-colors bg-white dark:bg-slate-900 dark:text-white font-medium" required>
-                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block mt-1">Waktu keluar maksimal jam 12 siang</span>
-                        </div>
-
-                        <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                                    <i class="fa fa-users text-indigo-400"></i> Tamu <span class="text-red-500">*</span>
-                                </label>
-                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">Kapasitas</span>
-                            </div>
-                            <input type="number" name="guests" id="guests" value="{{ old('guests', $guests) }}"
-                                   min="1" max="20"
-                                   class="w-full border border-slate-300 dark:border-slate-600 rounded-xl px-3 py-2 text-sm focus:border-indigo-500 transition-colors bg-white dark:bg-slate-900 dark:text-white font-medium" required>
-                            <span class="text-[11px] text-gray-500 dark:text-gray-400 block mt-1">Dewasa & anak-anak</span>
-                        </div>
-                    </div>
-
-                    {{-- Guest Data with KTP/NIK Requirement --}}
-                    <div class="border-t border-slate-200 dark:border-slate-700 pt-6 mb-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                                <i class="fa fa-user-circle text-indigo-500"></i> Data Pemesan (Identitas e-KTP / NIK)
-                            </h3>
-                            <span class="text-xs text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50 dark:bg-indigo-950/70 px-2.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
-                                <i class="fa-solid fa-lock mr-1"></i> Data Terenkripsi
-                            </span>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="sm:col-span-2">
-                                <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">
-                                    Nama Lengkap (Sesuai KTP) <span class="text-red-500">*</span>
-                                </label>
-                                <input type="text" name="name" value="{{ old('name', Auth::user()?->name ?? '') }}"
-                                       placeholder="Masukkan nama lengkap sesuai kartu identitas"
-                                       class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors bg-white dark:bg-slate-900 text-slate-900 dark:text-white" required>
-                            </div>
-
-                            <div class="sm:col-span-2">
-                                <label for="no_ktp" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">
-                                    <i class="fa-solid fa-id-card text-indigo-500 mr-1" aria-hidden="true"></i>
-                                    Nomor KTP / NIK (16 Digit)
-                                    <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">(Opsional &mdash; ditunjukkan saat check-in)</span>
-                                </label>
-                                <input type="text" name="no_ktp" id="no_ktp" value="{{ old('no_ktp') }}" maxlength="16" minlength="16" pattern="[0-9]{16}"
-                                       placeholder="Contoh: 1271012345678901 (opsional)"
-                                       class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors font-mono tracking-wider bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
-                                    <i class="fa-solid fa-info-circle text-indigo-400" aria-hidden="true"></i>
-                                    Opsional saat memesan; wajib ditunjukkan saat check-in di resepsionis hotel. Jika diisi, NIK disimpan terenkripsi.
-                                </p>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Email Aktif <span class="text-red-500">*</span></label>
-                                <input type="email" name="email" value="{{ old('email', Auth::user()?->email ?? '') }}"
-                                       placeholder="email@contoh.com"
-                                       class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors bg-white dark:bg-slate-900 text-slate-900 dark:text-white" required>
-                                <span class="text-[11px] text-slate-400">E-tiket & bukti pemesanan dikirim ke sini</span>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Nomor Telepon / WhatsApp <span class="text-red-500">*</span></label>
-                                <input type="tel" name="phone" value="{{ old('phone') }}"
-                                       placeholder="08xxxxxxxxxx"
-                                       class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors bg-white dark:bg-slate-900 text-slate-900 dark:text-white" required>
-                                <span class="text-[11px] text-slate-400">Untuk koordinasi check-in cepat</span>
-                            </div>
-
-                            <div class="sm:col-span-2">
-                                <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-2">Permintaan Khusus <span class="text-slate-400 font-normal">(opsional)</span></label>
-                                <textarea name="special_requests" rows="3"
-                                          placeholder="Contoh: Kamar bebas asap rokok, lantai tinggi, check-in lebih awal jika tersedia, dsb."
-                                          class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors resize-none bg-white dark:bg-slate-900 text-slate-900 dark:text-white">{{ old('special_requests') }}</textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Consent & Terms --}}
-                    <div class="border-t border-slate-200 dark:border-slate-700 pt-6 mb-8">
-                        <label for="consent" class="flex items-start gap-3 cursor-pointer group">
-                            <input type="checkbox" name="consent" id="consent" value="1" required {{ old('consent') ? 'checked' : '' }}
-                                   class="mt-0.5 w-5 h-5 accent-emerald-600 cursor-pointer">
-                            <span class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-                                Saya menyetujui <a href="{{ url('/terms-of-service') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-bold">Syarat &amp; Ketentuan</a>
-                                dan <a href="{{ url('/privacy-policy') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-bold">Kebijakan Privasi</a> Roomify (termasuk pemrosesan data pemesanan sesuai UU PDP).
-                                Saya memahami bahwa KTP/NIK asli wajib ditunjukkan saat check-in (14.00 WIB).
-                            </span>
-                        </label>
-                    </div>
-
-                    {{-- Submit --}}
-                    <button type="submit" id="submitBtn"
-                            class="w-full gradient-hero text-white font-black py-4 rounded-2xl text-base shadow-xl hover:opacity-95 hover:shadow-2xl transition-all duration-200 flex items-center justify-center gap-2">
-                        <i class="fa fa-credit-card"></i>
-                        Lanjut ke Pembayaran
-                        <i class="fa fa-arrow-right ml-1"></i>
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Room card selection
-    const roomCards  = document.querySelectorAll('.room-card');
-    const hiddenPrice = document.getElementById('hidden_room_price');
-
-    function updatePrice() {
-        const checkin  = document.getElementById('checkin').value;
-        const checkout = document.getElementById('checkout').value;
-        const selected = document.querySelector('.room-card.selected');
-
-        let nights = 0;
-        if (checkin && checkout) {
-            const d1 = new Date(checkin), d2 = new Date(checkout);
-            nights = Math.max(0, Math.round((d2 - d1) / 86400000));
-        }
-
-        document.getElementById('summary-nights').textContent = nights + ' malam';
-
-        if (selected) {
-            const price  = parseInt(selected.dataset.price) || 0;
-            const type   = selected.dataset.type;
-            const total  = price * nights;
-            document.getElementById('summary-room-type').textContent   = type;
-            document.getElementById('summary-price-night').textContent = 'Rp ' + price.toLocaleString('id-ID');
-            document.getElementById('summary-total').textContent       = 'Rp ' + total.toLocaleString('id-ID');
-            hiddenPrice.value = price;
+    $initialStep = 1;
+    if (isset($errors) && $errors->any()) {
+        if ($errors->has('consent')) {
+            $initialStep = 3;
+        } elseif ($errors->hasAny(['name', 'no_ktp', 'email', 'phone', 'special_requests'])) {
+            $initialStep = 2;
+        } else {
+            $initialStep = 1;
         }
     }
+@endphp
 
-    roomCards.forEach(card => {
-        card.addEventListener('click', () => {
-            roomCards.forEach(c => {
-                c.classList.remove('selected', 'border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-950/60', 'dark:border-indigo-500');
-                c.classList.add('border-slate-200', 'dark:border-slate-700');
-                c.querySelector('.check-mark')?.classList.add('hidden');
-                c.querySelector('input[type=radio]').checked = false;
-            });
-            card.classList.add('selected', 'border-indigo-600', 'bg-indigo-50', 'dark:bg-indigo-950/60', 'dark:border-indigo-500');
-            card.classList.remove('border-slate-200', 'dark:border-slate-700');
-            card.querySelector('.check-mark')?.classList.remove('hidden');
-            card.querySelector('input[type=radio]').checked = true;
-            updatePrice();
-        });
-    });
+<x-app-layout nav-active="search">
+    <x-slot name="title">Checkout 3 Langkah: {{ $hotel['nama'] }} — Roomify</x-slot>
+    <x-slot name="description">Lengkapi pemesanan kamar di {{ $hotel['nama'] }} dalam 3 langkah mudah dengan rincian harga transparan termasuk pajak 11%.</x-slot>
 
-    // Auto-select first room
-    if (roomCards.length > 0) roomCards[0].click();
+    <div x-data="{
+            step: {{ $initialStep }},
+            submitting: false,
+            roomType: @js($defaultRoom),
+            roomPrice: {{ $initialPrice }},
+            checkin: @js(old('checkin', $checkin)),
+            checkout: @js(old('checkout', $checkout)),
+            guests: {{ (int) old('guests', $guests) }},
+            guestName: @js(old('name', Auth::user()?->name ?? '')),
+            noKtp: @js(old('no_ktp', '')),
+            guestEmail: @js(old('email', Auth::user()?->email ?? '')),
+            guestPhone: @js(old('phone', '')),
+            specialRequests: @js(old('special_requests', '')),
+            stepError: '',
+            selectRoom(type, price) {
+                this.roomType = type;
+                this.roomPrice = Number(price) || 0;
+                this.stepError = '';
+            },
+            onCheckinChange() {
+                if (!this.checkin) return;
+                const d = new Date(this.checkin);
+                d.setDate(d.getDate() + 1);
+                const minCo = d.toISOString().split('T')[0];
+                const coEl = this.$refs.checkoutInput;
+                if (coEl) coEl.min = minCo;
+                if (!this.checkout || this.checkout <= this.checkin) {
+                    this.checkout = minCo;
+                }
+            },
+            nights() {
+                if (!this.checkin || !this.checkout) return 0;
+                const d1 = new Date(this.checkin);
+                const d2 = new Date(this.checkout);
+                const diff = Math.round((d2 - d1) / 86400000);
+                return Math.max(0, Number.isNaN(diff) ? 0 : diff);
+            },
+            subtotal() {
+                return (Number(this.roomPrice) || 0) * this.nights();
+            },
+            tax() {
+                return Math.round(this.subtotal() * 0.11);
+            },
+            total() {
+                return this.subtotal() + this.tax();
+            },
+            formatRp(val) {
+                return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+            },
+            goToStep(target) {
+                this.stepError = '';
+                if (target > this.step) {
+                    if (this.step === 1) {
+                        if (!this.roomType || Number(this.roomPrice) <= 0) {
+                            this.stepError = 'Pilih tipe kamar terlebih dahulu untuk melanjutkan.';
+                            return;
+                        }
+                        if (!this.checkin || !this.checkout || this.nights() < 1) {
+                            this.stepError = 'Tanggal check-out wajib minimal 1 hari setelah tanggal check-in.';
+                            return;
+                        }
+                    }
+                    if (this.step === 2) {
+                        const nameInput = this.$refs.nameInput;
+                        const ktpInput = this.$refs.ktpInput;
+                        const emailInput = this.$refs.emailInput;
+                        const phoneInput = this.$refs.phoneInput;
+                        const fields = [nameInput, ktpInput, emailInput, phoneInput].filter(Boolean);
+                        for (const f of fields) {
+                            if (!f.checkValidity()) {
+                                f.reportValidity();
+                                f.focus();
+                                return;
+                            }
+                        }
+                    }
+                }
+                this.step = target;
+                this.$nextTick(() => {
+                    const heading = document.getElementById('step-' + target + '-heading');
+                    if (heading) heading.focus();
+                    window.scrollTo({
+                        top: 0,
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                    });
+                });
+            },
+            handleFinalSubmit(e) {
+                const form = e.target;
+                if (!form.checkValidity()) {
+                    e.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+                this.submitting = true;
+            }
+        }"
+        class="bg-gray-50 dark:bg-gray-950 min-h-screen py-8 sm:py-10">
 
-    document.getElementById('checkin').addEventListener('change', function () {
-        const ci = new Date(this.value);
-        ci.setDate(ci.getDate() + 1);
-        const minCo = ci.toISOString().split('T')[0];
-        const coEl  = document.getElementById('checkout');
-        coEl.min = minCo;
-        if (coEl.value && coEl.value <= this.value) coEl.value = minCo;
-        updatePrice();
-    });
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <!-- Breadcrumb -->
+            <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+                <a href="{{ url('/') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Beranda</a>
+                <i class="fa-solid fa-chevron-right text-[9px] text-gray-400" aria-hidden="true"></i>
+                <a href="{{ url('/search') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Cari Hotel</a>
+                <i class="fa-solid fa-chevron-right text-[9px] text-gray-400" aria-hidden="true"></i>
+                <a href="{{ route('hotel.detail', $id) }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors truncate max-w-[200px]">{{ $hotel['nama'] }}</a>
+                <i class="fa-solid fa-chevron-right text-[9px] text-gray-400" aria-hidden="true"></i>
+                <span class="text-emerald-700 dark:text-emerald-400 font-semibold">Checkout</span>
+            </nav>
 
-    document.getElementById('checkout').addEventListener('change', updatePrice);
+            <!-- 3-Step Checkout Progress Bar -->
+            <nav aria-label="Progres Checkout 3 Langkah" class="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <ol class="grid grid-cols-3 gap-3 sm:gap-6">
+                    <li :aria-current="step === 1 ? 'step' : null">
+                        <button type="button"
+                                @click="goToStep(1)"
+                                class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600"
+                                :class="step === 1 ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800/60'">
+                            <span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0"
+                                  :class="step >= 1 ? 'bg-emerald-700 text-white' : 'bg-gray-200 dark:bg-gray-800 text-gray-600'">
+                                <span x-show="step <= 1">1</span>
+                                <i x-show="step > 1" x-cloak class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-[10px] uppercase tracking-wider font-semibold text-emerald-700 dark:text-emerald-400">Langkah 1</span>
+                                <span class="block text-xs sm:text-sm font-bold text-navy-900 dark:text-white truncate">Pilih Kamar</span>
+                            </span>
+                        </button>
+                    </li>
+                    <li :aria-current="step === 2 ? 'step' : null">
+                        <button type="button"
+                                @click="if (step >= 2) goToStep(2); else goToStep(2);"
+                                class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600"
+                                :class="step === 2 ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800' : 'hover:bg-gray-50 dark:hover:bg-gray-800/60'">
+                            <span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0"
+                                  :class="step >= 2 ? 'bg-emerald-700 text-white' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400'">
+                                <span x-show="step <= 2">2</span>
+                                <i x-show="step > 2" x-cloak class="fa-solid fa-check text-[11px]" aria-hidden="true"></i>
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400" :class="step === 2 && '!text-emerald-700 dark:!text-emerald-400'">Langkah 2</span>
+                                <span class="block text-xs sm:text-sm font-bold text-navy-900 dark:text-white truncate">Data Tamu</span>
+                            </span>
+                        </button>
+                    </li>
+                    <li :aria-current="step === 3 ? 'step' : null">
+                        <div class="w-full flex items-center gap-3 p-2.5 rounded-xl"
+                             :class="step === 3 ? 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800' : ''">
+                            <span class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0"
+                                  :class="step === 3 ? 'bg-emerald-700 text-white' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400'">
+                                3
+                            </span>
+                            <span class="min-w-0">
+                                <span class="block text-[10px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400" :class="step === 3 && '!text-emerald-700 dark:!text-emerald-400'">Langkah 3</span>
+                                <span class="block text-xs sm:text-sm font-bold text-navy-900 dark:text-white truncate">Konfirmasi</span>
+                            </span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
 
-    // Trigger initial calculation if dates pre-filled
-    updatePrice();
-</script>
+            @if (isset($errors) && $errors->any())
+                <div role="alert" class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl p-4 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-exclamation text-rose-600 dark:text-rose-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+                    <ul class="text-sm text-rose-800 dark:text-rose-200 space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-    <!-- Branded Footer -->
-    <x-footer />
-</body>
-</html>
+            <div x-show="stepError !== ''" x-cloak role="alert" class="bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 flex items-center gap-3 text-sm text-amber-900 dark:text-amber-200 font-medium">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true"></i>
+                <span x-text="stepError"></span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <!-- LEFT: Hotel Card & Sticky 11% Price Breakdown -->
+                <aside aria-label="Ringkasan hotel dan harga" class="lg:col-span-1 space-y-6 lg:sticky lg:top-28 lg:self-start">
+                    <!-- Hotel Snapshot -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+                        <div class="relative aspect-[16/10] bg-gray-100 dark:bg-gray-800 overflow-hidden">
+                            <img src="{{ asset($hotel['foto']) }}"
+                                 alt="{{ $hotel['nama'] }}"
+                                 width="800"
+                                 height="500"
+                                 class="w-full h-full object-cover"
+                                 onerror="this.src='{{ asset('images/placeholder.svg') }}'">
+                            <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/20 to-transparent"></div>
+                            <div class="absolute bottom-4 left-4 right-4">
+                                @if(!empty($hotel['starRating']))
+                                    <div class="flex gap-0.5 mb-1">
+                                        @for ($s = 1; $s <= 5; $s++)
+                                            <i class="fa-solid fa-star text-xs {{ $s <= $hotel['starRating'] ? 'text-amber-400' : 'text-gray-400' }}" aria-hidden="true"></i>
+                                        @endfor
+                                    </div>
+                                @endif
+                                <h2 class="font-serif text-xl text-white leading-tight">{{ $hotel['nama'] }}</h2>
+                            </div>
+                        </div>
+                        <div class="p-5 space-y-2.5 text-xs text-gray-600 dark:text-gray-300">
+                            <p class="flex items-start gap-2">
+                                <i class="fa-solid fa-location-dot text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+                                <span>{{ $hotel['alamat'] }}</span>
+                            </p>
+                            <p class="flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-400">
+                                <i class="fa-solid fa-clock-rotate-left shrink-0" aria-hidden="true"></i>
+                                <span>Check-in 14:00 WIB &bull; Check-out 12:00 WIB</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Sticky Price Breakdown (Subtotal + Pajak 11% = fn_hitung_total) -->
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 space-y-4">
+                        <h3 class="font-serif text-xl text-navy-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-receipt text-emerald-600 dark:text-emerald-400 text-base" aria-hidden="true"></i>
+                            <span>Rincian Harga Transparan</span>
+                        </h3>
+
+                        <dl class="space-y-2.5 text-xs sm:text-sm">
+                            <div class="flex justify-between items-center gap-2">
+                                <dt class="text-gray-600 dark:text-gray-400">Tipe Kamar</dt>
+                                <dd class="font-semibold text-navy-900 dark:text-white text-right" x-text="roomType || '—'"></dd>
+                            </div>
+                            <div class="flex justify-between items-center gap-2">
+                                <dt class="text-gray-600 dark:text-gray-400">Tarif / Malam</dt>
+                                <dd class="font-semibold text-navy-900 dark:text-white tabular-nums" x-text="formatRp(roomPrice)"></dd>
+                            </div>
+                            <div class="flex justify-between items-center gap-2">
+                                <dt class="text-gray-600 dark:text-gray-400">Durasi Menginap</dt>
+                                <dd class="font-semibold text-navy-900 dark:text-white tabular-nums" x-text="nights() + ' malam'"></dd>
+                            </div>
+                            <div class="pt-2.5 border-t border-dashed border-gray-200 dark:border-gray-700 flex justify-between items-center gap-2">
+                                <dt class="text-gray-700 dark:text-gray-300 font-medium">Subtotal Kamar</dt>
+                                <dd class="font-semibold text-navy-900 dark:text-white tabular-nums" id="summary-subtotal" x-text="formatRp(subtotal())"></dd>
+                            </div>
+                            <div class="flex justify-between items-center gap-2">
+                                <dt class="text-gray-600 dark:text-gray-400">Pajak &amp; Layanan (11%)</dt>
+                                <dd class="font-semibold text-navy-900 dark:text-white tabular-nums" id="summary-tax" x-text="formatRp(tax())"></dd>
+                            </div>
+                            <div class="pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-baseline gap-2">
+                                <dt class="font-bold text-navy-900 dark:text-white">Total Pembayaran</dt>
+                                <dd class="font-serif text-2xl text-emerald-700 dark:text-emerald-400 tabular-nums" id="summary-total" x-text="formatRp(total())"></dd>
+                            </div>
+                        </dl>
+
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 flex items-start gap-1.5 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+                            <span>Total final dihitung konsisten oleh fungsi database <code class="font-mono">fn_hitung_total(harga, malam, 0.11)</code>.</span>
+                        </p>
+                    </div>
+                </aside>
+
+                <!-- RIGHT: 3-Step Checkout Wizard Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-800 p-6 sm:p-8">
+                        <div class="mb-6 pb-5 border-b border-gray-100 dark:border-gray-800">
+                            <span class="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Reservasi Resmi Roomify</span>
+                            <h1 class="font-serif text-3xl sm:text-4xl font-normal text-navy-900 dark:text-white tracking-tight mt-1">
+                                Formulir <span class="italic text-emerald-700 dark:text-emerald-400">Pemesanan Kamar</span>
+                            </h1>
+                        </div>
+
+                        <form action="{{ route('booking.store') }}"
+                              method="POST"
+                              id="bookingForm"
+                              aria-label="Formulir checkout 3 langkah"
+                              @submit="handleFinalSubmit($event)">
+                            @csrf
+                            <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey ?? session('checkout_idempotency_key') }}">
+                            <input type="hidden" name="hotel_id" value="{{ $id }}">
+                            <input type="hidden" name="hotel_name" value="{{ $hotel['nama'] }}">
+                            <input type="hidden" name="hotel_foto" value="{{ $hotel['foto'] }}">
+                            <input type="hidden" name="room_price" id="hidden_room_price" :value="roomPrice">
+
+                            <!-- ================= STEP 1: KAMAR & TANGGAL ================= -->
+                            <div x-show="step === 1" class="space-y-6">
+                                <h2 id="step-1-heading" tabindex="-1" class="font-serif text-2xl text-navy-900 dark:text-white focus:outline-none">
+                                    1. Pilih Tipe Kamar &amp; Jadwal Menginap
+                                </h2>
+
+                                <fieldset class="space-y-3">
+                                    <legend class="text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300 mb-2">
+                                        Tipe Kamar Tersedia <span class="text-rose-600" aria-hidden="true">*</span>
+                                    </legend>
+
+                                    @if(!empty($roomsList))
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="room-cards">
+                                            @foreach($roomsList as $idx => $kamar)
+                                                @php $rType = $kamar['tipe']; $rPrice = (int) $kamar['harga']; @endphp
+                                                <label @click="selectRoom(@js($rType), {{ $rPrice }})"
+                                                       :class="roomType === @js($rType) ? 'border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/50 ring-1 ring-emerald-600' : 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/60 hover:border-emerald-400'"
+                                                       class="room-card cursor-pointer border-2 rounded-2xl p-4 transition-all motion-reduce:transition-none block focus-within:ring-2 focus-within:ring-emerald-600">
+                                                    <input type="radio"
+                                                           name="room_type"
+                                                           value="{{ $rType }}"
+                                                           x-model="roomType"
+                                                           @change="selectRoom(@js($rType), {{ $rPrice }})"
+                                                           class="sr-only"
+                                                           {{ $defaultRoom === $rType ? 'checked' : '' }}
+                                                           required>
+                                                    <div class="flex justify-between items-start gap-3">
+                                                        <div>
+                                                            <p class="font-bold text-navy-900 dark:text-white text-sm">{{ $rType }}</p>
+                                                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                                                                <i class="fa-solid fa-user-group mr-1 text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
+                                                                Maks {{ $kamar['kapasitas'] }} tamu
+                                                            </p>
+                                                        </div>
+                                                        <div class="text-right shrink-0">
+                                                            <p class="text-emerald-700 dark:text-emerald-400 font-bold text-sm tabular-nums">Rp {{ number_format($rPrice, 0, ',', '.') }}</p>
+                                                            <p class="text-[11px] text-gray-500 dark:text-gray-400">/malam</p>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mt-2.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400" x-show="roomType === @js($rType)">
+                                                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+                                                        <span>Kamar Dipilih</span>
+                                                    </div>
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </fieldset>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label for="checkin" class="text-xs font-semibold uppercase tracking-wider text-navy-900 dark:text-gray-200">
+                                                Check-in <span class="text-rose-600" aria-hidden="true">*</span>
+                                            </label>
+                                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-700 text-white">14.00 WIB</span>
+                                        </div>
+                                        <input type="date"
+                                               id="checkin"
+                                               name="checkin"
+                                               x-model="checkin"
+                                               @change="onCheckinChange()"
+                                               min="{{ date('Y-m-d') }}"
+                                               required
+                                               class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-sm text-navy-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                    </div>
+
+                                    <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label for="checkout" class="text-xs font-semibold uppercase tracking-wider text-navy-900 dark:text-gray-200">
+                                                Check-out <span class="text-rose-600" aria-hidden="true">*</span>
+                                            </label>
+                                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-navy-800 text-white">12.00 WIB</span>
+                                        </div>
+                                        <input type="date"
+                                               id="checkout"
+                                               name="checkout"
+                                               x-ref="checkoutInput"
+                                               x-model="checkout"
+                                               min="{{ date('Y-m-d', strtotime('+1 day')) }}"
+                                               required
+                                               class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-sm text-navy-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                    </div>
+
+                                    <div class="p-3.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 space-y-1.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <label for="guests" class="text-xs font-semibold uppercase tracking-wider text-navy-900 dark:text-gray-200">
+                                                Tamu <span class="text-rose-600" aria-hidden="true">*</span>
+                                            </label>
+                                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-700 text-navy-900 dark:text-gray-200">Kapasitas</span>
+                                        </div>
+                                        <input type="number"
+                                               id="guests"
+                                               name="guests"
+                                               x-model.number="guests"
+                                               min="1"
+                                               max="20"
+                                               required
+                                               class="w-full min-h-[48px] px-3 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-sm text-navy-900 dark:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                                    <a href="{{ route('hotel.detail', $id) }}"
+                                       class="px-5 py-3 rounded-full border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-semibold text-gray-700 dark:text-gray-200 hover:border-emerald-500 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                        &larr; Kembali ke Hotel
+                                    </a>
+                                    <button type="button"
+                                            @click="goToStep(2)"
+                                            class="px-6 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                                        <span>Lanjut ke Data Tamu</span>
+                                        <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- ================= STEP 2: DATA TAMU ================= -->
+                            <div x-show="step === 2" x-cloak class="space-y-6">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h2 id="step-2-heading" tabindex="-1" class="font-serif text-2xl text-navy-900 dark:text-white focus:outline-none">
+                                        2. Data Pemesan &amp; Kontak Voucher
+                                    </h2>
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-1 rounded-full">
+                                        <i class="fa-solid fa-lock" aria-hidden="true"></i> Data Terenkripsi
+                                    </span>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="sm:col-span-2 space-y-1.5">
+                                        <label for="guest_name" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                            Nama Lengkap (Sesuai KTP) <span class="text-rose-600" aria-hidden="true">*</span>
+                                        </label>
+                                        <input type="text"
+                                               id="guest_name"
+                                               name="name"
+                                               x-ref="nameInput"
+                                               x-model="guestName"
+                                               autocomplete="name"
+                                               enterkeyhint="next"
+                                               required
+                                               placeholder="Masukkan nama lengkap sesuai kartu identitas"
+                                               class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-base sm:text-sm text-navy-900 dark:text-white placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                    </div>
+
+                                    <div class="sm:col-span-2 space-y-1.5">
+                                        <label for="no_ktp" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                            Nomor KTP / NIK (16 Digit)
+                                            <span class="normal-case font-medium text-emerald-700 dark:text-emerald-400 ml-1">(Opsional &mdash; ditunjukkan saat check-in)</span>
+                                        </label>
+                                        <input type="text"
+                                               id="no_ktp"
+                                               name="no_ktp"
+                                               x-ref="ktpInput"
+                                               x-model="noKtp"
+                                               inputmode="numeric"
+                                               maxlength="16"
+                                               minlength="16"
+                                               pattern="[0-9]{16}"
+                                               autocomplete="off"
+                                               autocorrect="off"
+                                               autocapitalize="none"
+                                               spellcheck="false"
+                                               enterkeyhint="next"
+                                               aria-describedby="nik-hint"
+                                               placeholder="Contoh: 1271012345678901 (opsional)"
+                                               class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-base sm:text-sm font-mono tracking-wider text-navy-900 dark:text-white placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                        <p id="nik-hint" class="text-[11px] text-gray-500 dark:text-gray-400">
+                                            Opsional saat memesan; wajib ditunjukkan saat check-in di resepsionis hotel. Jika diisi, NIK disimpan terenkripsi.
+                                        </p>
+                                    </div>
+
+                                    <div class="space-y-1.5">
+                                        <label for="guest_email" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                            Email Aktif <span class="text-rose-600" aria-hidden="true">*</span>
+                                        </label>
+                                        <input type="email"
+                                               id="guest_email"
+                                               name="email"
+                                               x-ref="emailInput"
+                                               x-model="guestEmail"
+                                               autocomplete="email"
+                                               autocorrect="off"
+                                               autocapitalize="none"
+                                               spellcheck="false"
+                                               enterkeyhint="next"
+                                               aria-describedby="email-hint"
+                                               required
+                                               placeholder="email@contoh.com"
+                                               class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-base sm:text-sm text-navy-900 dark:text-white placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                        <p id="email-hint" class="text-[11px] text-gray-500 dark:text-gray-400">E-voucher &amp; akses cek pemesanan dikirim ke sini.</p>
+                                    </div>
+
+                                    <div class="space-y-1.5">
+                                        <label for="guest_phone" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                            Nomor Telepon / WhatsApp <span class="text-rose-600" aria-hidden="true">*</span>
+                                        </label>
+                                        <input type="tel"
+                                               id="guest_phone"
+                                               name="phone"
+                                               x-ref="phoneInput"
+                                               x-model="guestPhone"
+                                               autocomplete="tel"
+                                               enterkeyhint="next"
+                                               required
+                                               placeholder="08xxxxxxxxxx"
+                                               class="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-base sm:text-sm text-navy-900 dark:text-white placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                                    </div>
+
+                                    <div class="sm:col-span-2 space-y-1.5">
+                                        <label for="special_requests" class="block text-xs font-semibold uppercase tracking-wider text-gray-700 dark:text-gray-300">
+                                            Permintaan Khusus <span class="normal-case font-normal text-gray-500">(opsional)</span>
+                                        </label>
+                                        <textarea id="special_requests"
+                                                  name="special_requests"
+                                                  rows="3"
+                                                  x-model="specialRequests"
+                                                  placeholder="Contoh: Kamar bebas asap rokok, lantai tinggi, check-in lebih awal jika tersedia."
+                                                  class="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-base sm:text-sm text-navy-900 dark:text-white placeholder-gray-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                                    <button type="button"
+                                            @click="goToStep(1)"
+                                            enterkeyhint="previous"
+                                            class="px-5 py-3 rounded-full border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-semibold text-navy-900 dark:text-gray-200 hover:border-emerald-500 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                        &larr; Kembali ke Kamar
+                                    </button>
+                                    <button type="button"
+                                            @click="goToStep(3)"
+                                            class="px-6 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                                        <span>Tinjau &amp; Konfirmasi</span>
+                                        <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- ================= STEP 3: KONFIRMASI & CONSENT ================= -->
+                            <div x-show="step === 3" x-cloak class="space-y-6">
+                                <h2 id="step-3-heading" tabindex="-1" class="font-serif text-2xl text-navy-900 dark:text-white focus:outline-none">
+                                    3. Tinjau Ringkasan &amp; Konfirmasi
+                                </h2>
+
+                                <div class="p-5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-200 dark:border-gray-700 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                                    <div>
+                                        <span class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 block">Kamar &amp; Tamu</span>
+                                        <p class="font-bold text-navy-900 dark:text-white mt-0.5" x-text="roomType || '—'"></p>
+                                        <p class="text-gray-600 dark:text-gray-300 mt-0.5"><span x-text="nights()"></span> malam &bull; <span x-text="guests"></span> tamu</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 block">Jadwal Menginap</span>
+                                        <p class="font-semibold text-navy-900 dark:text-white mt-0.5">Check-in: <span x-text="checkin"></span> (14:00 WIB)</p>
+                                        <p class="font-semibold text-navy-900 dark:text-white mt-0.5">Check-out: <span x-text="checkout"></span> (12:00 WIB)</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 block">Pemesan</span>
+                                        <p class="font-bold text-navy-900 dark:text-white mt-0.5" x-text="guestName || '—'"></p>
+                                        <p class="text-gray-600 dark:text-gray-300 mt-0.5" x-text="(guestEmail || '—') + ' • ' + (guestPhone || '—')"></p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 block">Identitas Check-in</span>
+                                        <p class="text-navy-900 dark:text-white mt-0.5" x-text="noKtp ? 'NIK disertakan (disimpan terenkripsi)' : 'KTP/NIK akan ditunjukkan saat check-in'"></p>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 rounded-2xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30">
+                                    <label for="consent" class="flex items-start gap-3 cursor-pointer">
+                                        <input type="checkbox"
+                                               name="consent"
+                                               id="consent"
+                                               value="1"
+                                               required
+                                               {{ old('consent') ? 'checked' : '' }}
+                                               class="mt-0.5 w-5 h-5 accent-emerald-600 dark:accent-emerald-500 rounded cursor-pointer shrink-0">
+                                        <span class="text-xs sm:text-sm text-gray-700 dark:text-gray-200 leading-relaxed">
+                                            Saya menyetujui <a href="{{ url('/terms-of-service') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Syarat &amp; Ketentuan</a>,
+                                            <a href="{{ url('/privacy-policy') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Kebijakan Privasi</a>, dan
+                                            <a href="{{ url('/refund-policy') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold">Kebijakan Refund</a> Roomify. Saya memahami bahwa e-KTP/NIK asli wajib ditunjukkan saat check-in (14.00 WIB).
+                                        </span>
+                                    </label>
+                                </div>
+
+                                <div class="pt-4 border-t border-gray-100 dark:border-gray-800 flex flex-wrap items-center justify-between gap-3">
+                                    <button type="button"
+                                            @click="goToStep(2)"
+                                            enterkeyhint="previous"
+                                            class="px-5 py-3 rounded-full border border-gray-200 dark:border-gray-700 text-xs sm:text-sm font-semibold text-navy-900 dark:text-gray-200 hover:border-emerald-500 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                        &larr; Kembali ke Data Tamu
+                                    </button>
+                                    <button type="submit"
+                                            id="submitBtn"
+                                            :disabled="submitting"
+                                            class="px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-2 transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                                        <i class="fa-solid fa-credit-card" aria-hidden="true"></i>
+                                        <span x-text="submitting ? 'Memproses Pesanan...' : ('Konfirmasi & Bayar (' + formatRp(total()) + ')')"></span>
+                                        <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</x-app-layout>

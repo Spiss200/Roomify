@@ -20,6 +20,10 @@ class GuestBookingFlowTest extends TestCase
         $response = $this->get('/hotel/hotel-001/book');
         $response->assertStatus(200);
         $response->assertSee('name="idempotency_key"', false);
+        $response->assertSee('Pilih Kamar')
+            ->assertSee('Data Tamu')
+            ->assertSee('Konfirmasi')
+            ->assertSee('Pajak &amp; Layanan (11%)', false);
         $this->assertNotEmpty(session('checkout_idempotency_key'));
     }
 
