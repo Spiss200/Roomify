@@ -16,10 +16,10 @@
     <meta property="og:image" content="{{ asset('favicon.svg') }}">
     <meta property="og:url" content="{{ url()->current() }}">
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -31,19 +31,25 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+                    },
                     colors: {
+                        navy: {
+                            50:  '#f0f4f8',
+                            100: '#d9e2ec',
+                            700: '#334e68',
+                            800: '#102a43',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
                         brand: {
-                            50:  '#eff6ff',
-                            100: '#dbeafe',
-                            200: '#bfdbfe',
-                            300: '#93c5fd',
-                            400: '#60a5fa',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            800: '#1e40af',
-                            900: '#1e3a8a',
+                            50:  '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
                         }
                     }
                 }
@@ -91,6 +97,7 @@
         }
         initTheme();
     </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" integrity="sha384-X9kJyAubVxnP0hcA+AMMs21U445qsnqhnUF8EBlEpP3a42Kh/JwWjlv2ZcvGfphb" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <style>
         * { font-family: 'Inter', sans-serif; }
@@ -805,202 +812,7 @@
                             @php
                                 $pageIndex = (int)ceil($loop->iteration / 20);
                             @endphp
-                            {{-- RDFa: roomify:Hotel & schema:Hotel --}}
-                            <article
-                                typeof="roomify:Hotel schema:Hotel"
-                                about="https://roomify.example/ontology#{{ $item['id'] ?? $loop->index }}"
-                                id="hotel-card-{{ $item['id'] ?? $loop->index }}"
-                                data-lat="{{ $item['latitude'] ?? '' }}"
-                                data-lng="{{ $item['longitude'] ?? '' }}"
-                                data-hotel-id="{{ $item['id'] ?? $loop->index }}"
-                                data-page="{{ $pageIndex }}"
-                                class="hotel-card rounded-2xl overflow-hidden flex flex-col cursor-pointer transition transform hover:-translate-y-1"
-                                style="{{ $pageIndex > 1 ? 'display: none;' : '' }}"
-                                onclick="window.location.href='{{ route('hotel.detail', ['id' => $item['id'] ?? 1]) }}'"
-                            >
-                                <!-- Hotel Photo -->
-                                <div class="relative overflow-hidden h-48 bg-gradient-to-br from-blue-100 to-indigo-100">
-                                    @php
-                                        $rawImg = $item['foto'] ?? '';
-                                        $displayImg = (!empty($rawImg) && $rawImg !== '/images/placeholder.svg')
-                                            ? (str_starts_with($rawImg, 'http') || str_starts_with($rawImg, '/') ? $rawImg : asset($rawImg))
-                                            : asset('images/placeholder.svg');
-                                    @endphp
-                                    <img src="{{ $displayImg }}"
-                                         property="schema:image"
-                                         alt="{{ $item['nama'] ?? 'Hotel' }}"
-                                         class="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                                         onerror="this.src='{{ asset('images/placeholder.svg') }}'; this.onerror=null;">
-                                    <!-- Fallback gradient placeholder -->
-                                    <div class="absolute inset-0 items-center justify-center hidden"
-                                         style="background: linear-gradient(135deg, #1e3a8a 0%, #312e81 100%);">
-                                        <div class="text-center text-white">
-                                            <i class="fa-solid fa-hotel text-4xl mb-2 opacity-60"></i>
-                                            <p class="text-xs font-medium opacity-80">{{ $item['nama'] ?? 'Hotel' }}</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Star Rating Badge (top-left) -->
-                                    @if(!empty($item['bintang']) || !empty($item['starRating']))
-                                        @php $stars = (int)($item['bintang'] ?? $item['starRating'] ?? 0); @endphp
-                                        <div class="absolute top-3 left-3">
-                                            <span property="roomify:starRating schema:starRating"
-                                                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-lg"
-                                                  style="background: linear-gradient(135deg, #f59e0b, #d97706);">
-                                                <i class="fa-solid fa-star text-[10px]"></i>
-                                                {{ $stars }}
-                                            </span>
-                                        </div>
-                                    @endif
-
-                                    <!-- Clean Score Badge (top-right, no awkward 'kurang' label) -->
-                                    @if(!empty($item['reviewScore']) || !empty($item['rating']))
-                                        @php
-                                            $score = (float)($item['reviewScore'] ?? $item['rating'] ?? 0);
-                                        @endphp
-                                        <div class="absolute top-3 right-3">
-                                            <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-lg bg-emerald-600">
-                                                <i class="fa-solid fa-star text-[10px] text-amber-300"></i>
-                                                <span>{{ number_format($score, 1) }}</span>
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    <!-- Map Action Buttons (Rute & Peta) -->
-                                    @if(!empty($item['latitude']) && !empty($item['longitude']))
-                                        <div class="absolute bottom-3 right-3 z-10 flex items-center gap-1.5">
-                                            <button type="button"
-                                                    onclick="event.stopPropagation(); startNavigationToHotel({{ $item['latitude'] }}, {{ $item['longitude'] }}, '{{ addslashes($item['nama'] ?? 'Hotel') }}')"
-                                                    title="Petunjuk arah rute Google Maps"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 hover:bg-emerald-600 hover:text-white text-emerald-700 dark:bg-slate-900/90 dark:text-emerald-400 shadow transition">
-                                                <i class="fa-solid fa-diamond-turn-right text-emerald-500 text-[9px]"></i> Rute
-                                            </button>
-                                            <button type="button"
-                                                    onclick="event.stopPropagation(); focusHotelOnMap('{{ $item['id'] ?? $loop->index }}', {{ $item['latitude'] ?? 'null' }}, {{ $item['longitude'] ?? 'null' }})"
-                                                    title="Fokuskan hotel di peta"
-                                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/95 hover:bg-blue-600 hover:text-white text-blue-700 dark:bg-slate-900/90 dark:text-blue-400 shadow transition">
-                                                <i class="fa-solid fa-location-dot text-blue-500 text-[9px]"></i> Peta
-                                            </button>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <!-- Card Body -->
-                                <div class="p-4 flex-1 flex flex-col">
-
-                                    <!-- Provenance / Data Source Badge -->
-                                    <div class="mb-1.5 flex items-center gap-1.5">
-                                        @php
-    $src = $item['dataSource'] ?? 'google_maps';
-    $badge = match($src) {
-        'osm' => ['OpenStreetMap','osm','bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800','fa-globe'],
-        'osm+google_maps' => ['OSM + Google','osm+google_maps','bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800','fa-circle-check'],
-        'osm+booking' => ['Terverifikasi (Booking)','osm+booking','bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800','fa-circle-check'],
-        default => ['Terverifikasi (Google)','google_maps','bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800','fa-circle-check'],
-    };
-@endphp
-<span property="roomify:dataSource" content="{{ $badge[1] }}" class="text-[10px] font-semibold px-2 py-0.5 rounded border {{ $badge[2] }} inline-flex items-center gap-1">
-    <i class="fa-solid {{ $badge[3] }} text-[9px]"></i> {{ $badge[0] }}
-</span>
-                                    </div>
-
-                                    <!-- Hotel Name -->
-                                    <h3 property="rdfs:label schema:name"
-                                        class="font-bold text-slate-900 dark:text-white text-base leading-tight mb-1.5 line-clamp-1">
-                                        <a href="{{ route('hotel.detail', ['id' => $item['id'] ?? 1]) }}"
-                                           class="hover:text-blue-500 transition">
-                                            {{ $item['nama'] ?? 'Nama Hotel' }}
-                                        </a>
-                                    </h3>
-
-                                    <!-- Address -->
-                                    <p property="roomify:address schema:address"
-                                       class="text-xs text-slate-500 dark:text-slate-400 flex items-start gap-1.5 mb-2.5">
-                                        <i class="fa-solid fa-location-dot text-blue-400 mt-0.5 shrink-0"></i>
-                                        <span class="line-clamp-1">{{ $item['alamat'] ?? 'Medan, Sumatera Utara' }}</span>
-                                    </p>
-
-                                    <!-- Facilities Chips -->
-                                    @if(!empty($item['fasilitas']))
-                                        @php
-                                            $facIcons = [
-                                                'WiFi'         => 'fa-wifi',
-                                                'Kolam Renang' => 'fa-water-ladder',
-                                                'AC'           => 'fa-snowflake',
-                                                'Sarapan'      => 'fa-utensils',
-                                                'Gym'          => 'fa-dumbbell',
-                                                'Parkir'       => 'fa-square-parking',
-                                                'Spa'          => 'fa-spa',
-                                                'Restaurant'   => 'fa-fork-knife',
-                                            ];
-                                        @endphp
-                                        <div class="flex flex-wrap gap-1.5 mb-2.5">
-                                            @foreach(array_slice($item['fasilitas'], 0, 4) as $fac)
-                                                <span rel="roomify:hasFacility"
-                                                      class="inline-flex items-center gap-1 bg-blue-50 dark:bg-slate-800 text-blue-700 dark:text-blue-300 text-[10px] font-semibold px-2 py-0.5 rounded-lg border border-blue-100/50 dark:border-slate-700">
-                                                    <i class="fa-solid {{ $facIcons[$fac] ?? 'fa-check' }} text-blue-400 text-[9px]"></i>
-                                                    <span property="rdfs:label">{{ $fac }}</span>
-                                                </span>
-                                            @endforeach
-                                            @if(count($item['fasilitas']) > 4)
-                                                <span class="inline-flex items-center text-[10px] text-slate-400 font-medium px-2 py-0.5 bg-slate-50 dark:bg-slate-800/60 rounded-lg">
-                                                    +{{ count($item['fasilitas']) - 4 }} lagi
-                                                </span>
-                                            @endif
-                                        </div>
-                                    @endif
-
-                                    <!-- Nearby Landmark -->
-                                    @if(!empty($item['landmarks']))
-                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-2">
-                                            <i class="fa-solid fa-landmark text-purple-400 text-[10px]"></i>
-                                            <span>Dekat: </span>
-                                            <span rel="roomify:nearLandmark" class="font-semibold text-slate-700 dark:text-slate-200">
-                                                <span property="rdfs:label">{{ is_array($item['landmarks']) ? $item['landmarks'][0] : $item['landmarks'] }}</span>
-                                            </span>
-                                        </p>
-                                    @endif
-
-                                    <!-- Distance Badge (Populated when user coords exist or on GPS detection) -->
-                                    <div class="dist-badge {{ !empty($item['jarak']) ? '' : 'hidden' }} mb-2.5 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-100 dark:border-indigo-800/80 px-2 py-0.5 rounded-lg inline-flex items-center gap-1">
-                                        <i class="fa-solid fa-location-crosshairs text-[10px]"></i>
-                                        <span class="dist-val">{{ $item['jarak'] ?? '' }}</span> dari lokasi Anda
-                                    </div>
-
-                                    <!-- Spacer -->
-                                    <div class="flex-1"></div>
-
-                                    <!-- Price + CTA -->
-                                    <div class="pt-3 mt-2 border-t border-slate-100 dark:border-slate-800 flex items-end justify-between gap-2">
-                                        <div>
-                                            @php
-                                                $cardPrice = (int)($item['harga'] ?? $item['startPrice'] ?? 0);
-                                            @endphp
-                                            @if($cardPrice > 0)
-                                                <span class="text-[10px] text-slate-400 font-semibold uppercase block tracking-wide">Mulai dari</span>
-                                                <span property="roomify:startPrice"
-                                                      content="{{ $cardPrice }}"
-                                                      class="text-lg font-black text-blue-600 dark:text-blue-400">
-                                                    Rp&nbsp;{{ number_format($cardPrice, 0, ',', '.') }}
-                                                </span>
-                                                <span class="text-[10px] text-slate-400">/malam</span>
-                                            @else
-                                                <span class="text-[10px] text-slate-400 font-semibold uppercase block tracking-wide">Tarif Kamar</span>
-                                                <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                                    <i class="fa-solid fa-circle-info text-amber-500 text-[10px]"></i> Harga belum tersedia
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <a href="{{ route('hotel.detail', ['id' => $item['id'] ?? 1]) }}"
-                                           onclick="event.stopPropagation()"
-                                           class="btn-gradient text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-md shrink-0 flex items-center gap-1.5">
-                                            Lihat Detail
-                                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </article>
-
+                            <x-card-hotel :hotel="$item" :landmarks="$landmarks ?? []" :page-index="$pageIndex" />
                         @empty
                             <!-- EMPTY STATE -->
                             <div class="col-span-full">
