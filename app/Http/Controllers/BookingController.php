@@ -132,7 +132,7 @@ class BookingController extends Controller
                     'guest_name'       => $validated['name'],
                     'guest_email'      => $validated['email'],
                     'guest_phone'      => $validated['phone'],
-                    'no_ktp'           => $validated['no_ktp'],
+                    'no_ktp'           => filled($validated['no_ktp'] ?? null) ? $validated['no_ktp'] : null,
                     'special_requests' => $validated['special_requests'] ?? null,
                     'subtotal'         => $subtotal,
                     'tax'              => 0,

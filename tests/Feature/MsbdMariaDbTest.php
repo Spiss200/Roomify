@@ -33,6 +33,7 @@ class MsbdMariaDbTest extends TestCase
             'email'            => 'pertama@test.local',
             'phone'            => '081211112222',
             'no_ktp'           => '1271012345678901',
+            'consent'          => '1',
             'special_requests' => null,
         ];
 

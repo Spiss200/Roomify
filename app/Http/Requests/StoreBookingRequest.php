@@ -23,7 +23,8 @@ class StoreBookingRequest extends FormRequest
             'name'             => 'required|string|max:255',
             'email'            => 'required|email|max:255',
             'phone'            => 'required|string|max:30',
-            'no_ktp'           => 'required|string|min:16|max:20',
+            'no_ktp'           => 'nullable|string|min:16|max:20',
+            'consent'          => 'required|accepted',
             'special_requests' => 'nullable|string|max:1000',
             'room_price'       => 'required|numeric|min:0',
             'hotel_name'       => 'required|string',
@@ -34,8 +35,9 @@ class StoreBookingRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'no_ktp.required' => 'Nomor Identitas (KTP/NIK) wajib diisi untuk verifikasi reservasi.',
-            'no_ktp.min'      => 'Nomor KTP harus terdiri dari minimal 16 digit.',
+            'no_ktp.min'       => 'Nomor KTP harus terdiri dari minimal 16 digit jika diisi.',
+            'consent.required' => 'Anda wajib menyetujui Kebijakan Privasi & Syarat Ketentuan sebelum memesan.',
+            'consent.accepted' => 'Anda wajib menyetujui Kebijakan Privasi & Syarat Ketentuan sebelum memesan.',
         ];
     }
 }

@@ -75,6 +75,7 @@ class RoomifyFlowTest extends TestCase
             'email'            => 'budi@example.com',
             'phone'            => '081234567890',
             'no_ktp'           => '1271012345678901',
+            'consent'          => '1',
             'special_requests' => 'Dekat lift',
         ];
 

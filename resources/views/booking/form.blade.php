@@ -315,14 +315,17 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">
-                                    <i class="fa-solid fa-id-card text-indigo-500 mr-1"></i> Nomor KTP / NIK (16 Digit) <span class="text-red-500">*</span>
+                                <label for="no_ktp" class="block text-sm font-bold text-slate-800 dark:text-slate-200 mb-1">
+                                    <i class="fa-solid fa-id-card text-indigo-500 mr-1" aria-hidden="true"></i>
+                                    Nomor KTP / NIK (16 Digit)
+                                    <span class="text-xs font-medium text-emerald-700 dark:text-emerald-400">(Opsional &mdash; ditunjukkan saat check-in)</span>
                                 </label>
                                 <input type="text" name="no_ktp" id="no_ktp" value="{{ old('no_ktp') }}" maxlength="16" minlength="16" pattern="[0-9]{16}"
-                                       placeholder="Contoh: 1271012345678901"
-                                       class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors font-mono tracking-wider bg-white dark:bg-slate-900 text-slate-900 dark:text-white" required>
+                                       placeholder="Contoh: 1271012345678901 (opsional)"
+                                       class="w-full border-2 border-slate-300 dark:border-slate-700 rounded-xl px-4 py-3 text-sm focus:border-indigo-600 transition-colors font-mono tracking-wider bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
                                 <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
-                                    <i class="fa-solid fa-info-circle text-indigo-400"></i> Wajib 16 digit angka NIK KTP untuk verifikasi identitas resmi saat check-in di resepsionis hotel.
+                                    <i class="fa-solid fa-info-circle text-indigo-400" aria-hidden="true"></i>
+                                    Opsional saat memesan; wajib ditunjukkan saat check-in di resepsionis hotel. Jika diisi, NIK disimpan terenkripsi.
                                 </p>
                             </div>
 
@@ -351,15 +354,15 @@
                         </div>
                     </div>
 
-                    {{-- Terms --}}
+                    {{-- Consent & Terms --}}
                     <div class="border-t border-slate-200 dark:border-slate-700 pt-6 mb-8">
-                        <label class="flex items-start gap-3 cursor-pointer group">
-                            <input type="checkbox" name="terms" id="terms" required
-                                   class="mt-0.5 w-5 h-5 accent-indigo-600 cursor-pointer">
+                        <label for="consent" class="flex items-start gap-3 cursor-pointer group">
+                            <input type="checkbox" name="consent" id="consent" value="1" required {{ old('consent') ? 'checked' : '' }}
+                                   class="mt-0.5 w-5 h-5 accent-emerald-600 cursor-pointer">
                             <span class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
-                                Saya menyetujui <a href="#" class="text-indigo-600 dark:text-indigo-400 hover:underline font-bold">Syarat & Ketentuan</a>
-                                dan <a href="#" class="text-indigo-600 dark:text-indigo-400 hover:underline font-bold">Kebijakan Privasi</a> Roomify.
-                                Saya memahami kebijakan check-in (14.00 WIB) dan check-out (12.00 WIB).
+                                Saya menyetujui <a href="{{ url('/terms-of-service') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-bold">Syarat &amp; Ketentuan</a>
+                                dan <a href="{{ url('/privacy-policy') }}" target="_blank" rel="noopener" class="text-emerald-700 dark:text-emerald-400 hover:underline font-bold">Kebijakan Privasi</a> Roomify (termasuk pemrosesan data pemesanan sesuai UU PDP).
+                                Saya memahami bahwa KTP/NIK asli wajib ditunjukkan saat check-in (14.00 WIB).
                             </span>
                         </label>
                     </div>

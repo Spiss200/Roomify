@@ -60,7 +60,7 @@ class PaymentController extends Controller
                         'guest_name'       => $booking['name'],
                         'guest_email'      => $booking['email'],
                         'guest_phone'      => $booking['phone'],
-                        'no_ktp'           => $booking['no_ktp'] ?? '1271012345678901',
+                        'no_ktp'           => filled($booking['no_ktp'] ?? null) ? $booking['no_ktp'] : null,
                         'special_requests' => $booking['special_requests'] ?? null,
                         'subtotal'         => (int) $booking['subtotal'],
                         'tax'              => (int) round($booking['subtotal'] * 0.11),
