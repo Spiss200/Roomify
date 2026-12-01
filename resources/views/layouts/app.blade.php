@@ -155,11 +155,11 @@
 
     @stack('head')
 </head>
-<body class="bg-gray-50 dark:bg-gray-950 text-navy-900 dark:text-gray-100 font-sans leading-relaxed min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200 motion-reduce:transition-none">
+<body class="bg-gray-50 dark:bg-gray-950 print:bg-white text-navy-900 dark:text-gray-100 font-sans leading-relaxed min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200 motion-reduce:transition-none">
 
     <!-- Skip to main content (A11y) -->
     <a href="#main-content"
-       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-emerald-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-white">
+       class="print:hidden sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-emerald-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-white">
         Lewati ke konten utama
     </a>
 
@@ -172,7 +172,7 @@
     @endphp
 
     <!-- STICKY / OVERLAY TOP BAR: LIVE CLOCK & NAVBAR -->
-    <div class="{{ $isTransparentNav ? 'fixed inset-x-0 top-0 z-50' : 'sticky top-0 z-50' }}">
+    <div class="{{ $isTransparentNav ? 'fixed inset-x-0 top-0 z-50' : 'sticky top-0 z-50' }} print:hidden">
         <x-live-clock-bar />
         <x-navbar :active="$currentNavActive" :transparent="$isTransparentNav" />
     </div>

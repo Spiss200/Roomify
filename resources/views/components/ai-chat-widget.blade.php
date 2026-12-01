@@ -1,5 +1,5 @@
 <!-- Roomify AI Concierge Widget (Slide-Over Right Drawer + localStorage History) -->
-<div id="roomify-chat-container" class="font-sans">
+<div id="roomify-chat-container" class="font-sans print:hidden">
 
     <!-- Fixed Bottom-Right Trigger Button (bottom-6 right-6 with motion-safe pulse) -->
     <button id="chat-open-btn"

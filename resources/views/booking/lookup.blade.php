@@ -186,11 +186,11 @@
                 </section>
 
                 <!-- Printable E-Voucher & Manage Booking Card -->
-                <section aria-labelledby="voucher-heading" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden print:shadow-none print:border-gray-300">
-                    <div class="bg-navy-900 text-white px-6 py-5 sm:px-8 flex flex-wrap items-center justify-between gap-4">
+                <section aria-labelledby="voucher-heading" class="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden print:shadow-none print:border-gray-400 print:text-black">
+                    <div class="bg-navy-900 print:bg-gray-100 text-white print:text-black px-6 py-5 sm:px-8 flex flex-wrap items-center justify-between gap-4 border-b print:border-gray-300 border-transparent">
                         <div>
-                            <span class="text-[11px] uppercase tracking-widest text-emerald-300 font-semibold block">E-Voucher Menginap Roomify</span>
-                            <h2 id="voucher-heading" class="font-mono text-2xl sm:text-3xl font-bold tracking-wider text-white mt-0.5">
+                            <span class="text-[11px] uppercase tracking-widest text-emerald-300 print:text-emerald-800 font-semibold block">E-Voucher Menginap Roomify</span>
+                            <h2 id="voucher-heading" class="font-mono text-2xl sm:text-3xl font-bold tracking-wider text-white print:text-black mt-0.5">
                                 {{ $booking->booking_code }}
                             </h2>
                         </div>
@@ -272,6 +272,12 @@
                                     Batalkan Pemesanan
                                 </button>
                             @endif
+                        </div>
+
+                        <!-- Print-only Footer Verification Stamp -->
+                        <div class="hidden print:block pt-4 border-t border-gray-300 text-xs text-gray-700">
+                            <p class="font-semibold">Verifikasi Resmi Portal Tamu Roomify Medan &bull; Kode: {{ $booking->booking_code }}</p>
+                            <p class="mt-0.5">Harap tunjukkan e-voucher ini beserta kartu e-KTP/NIK asli saat check-in di resepsionis (14:00 WIB).</p>
                         </div>
                     </div>
                 </section>

@@ -1,5 +1,5 @@
 <!-- Editorial 4-Column Footer Component -->
-<footer class="bg-gray-900 text-white border-t border-gray-800 pt-16 pb-10 px-4 sm:px-6 lg:px-8 mt-auto">
+<footer class="print:hidden bg-gray-900 text-white border-t border-gray-800 pt-16 pb-10 px-4 sm:px-6 lg:px-8 mt-auto">
     <div class="max-w-7xl mx-auto">
 
         <!-- Top Grid: 4 Columns (About, Explore, Support, Social) -->
