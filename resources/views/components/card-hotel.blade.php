@@ -2,6 +2,8 @@
     'hotel' => [],
     'landmarks' => [],
     'pageIndex' => 1,
+    'selectedLandmark' => '',
+    'searchQuery' => '',
 ])
 
 @php
@@ -33,6 +35,8 @@
     $primaryLmName = $rdfLandmarks[0] ?? null;
     $primaryBadgeText = $primaryLmName;
     $walkBadgeText = null;
+    $primaryMeters = null;
+    $selectedLandmarkMeters = null;
 
     if ($lat !== null && $lng !== null && !empty($landmarks)) {
         $computed = [];
@@ -47,14 +51,23 @@
         }
         usort($computed, fn ($a, $b) => $a['meters'] <=> $b['meters']);
 
+        if (!empty($selectedLandmark)) {
+            $selMatched = collect($computed)->first(fn ($c) => str_contains(mb_strtolower($c['nama']), mb_strtolower($selectedLandmark)) || str_contains(mb_strtolower($selectedLandmark), mb_strtolower($c['nama'])));
+            if ($selMatched) {
+                $selectedLandmarkMeters = $selMatched['meters'];
+            }
+        }
+
         if ($primaryLmName) {
             $matched = collect($computed)->first(fn ($c) => str_contains(mb_strtolower($c['nama']), mb_strtolower($primaryLmName)) || str_contains(mb_strtolower($primaryLmName), mb_strtolower($c['nama'])));
             if ($matched) {
+                $primaryMeters = $matched['meters'];
                 $shortName = \Illuminate\Support\Str::limit($primaryLmName, 18, '');
                 $primaryBadgeText = $fmtDist($matched['meters']) . ' ' . $shortName;
             }
         } elseif (!empty($computed[0])) {
             $primaryLmName = $computed[0]['nama'];
+            $primaryMeters = $computed[0]['meters'];
             $primaryBadgeText = $fmtDist($computed[0]['meters']) . ' ' . \Illuminate\Support\Str::limit($primaryLmName, 18, '');
         }
 
@@ -75,6 +88,54 @@
             $walkBadgeText = $mins . ' mnt ' . \Illuminate\Support\Str::limit($walkTarget['nama'], 16, '');
         }
     }
+
+    // Semantic Match Score (0-100): Fasilitas Match (35) + Jarak Landmark (35) + Rating & Bintang (30)
+    $hotelFacs = array_values($hotel['fasilitas'] ?? []);
+    $hotelFacsLower = array_map(fn ($f) => mb_strtolower((string) $f), $hotelFacs);
+    $wantedFacs = array_map(fn ($f) => mb_strtolower((string) $f), (array) request('facilities', []));
+    $qLower = mb_strtolower((string) $searchQuery);
+    foreach (['wifi' => 'wifi', 'kolam' => 'kolam renang', 'pool' => 'kolam renang', 'sarapan' => 'sarapan', 'breakfast' => 'sarapan', 'gym' => 'gym', 'fitness' => 'gym', 'parkir' => 'parkir', 'spa' => 'spa'] as $kw => $facNorm) {
+        if ($qLower !== '' && str_contains($qLower, $kw) && !in_array($facNorm, $wantedFacs, true)) {
+            $wantedFacs[] = $facNorm;
+        }
+    }
+
+    if (count($wantedFacs) > 0) {
+        $facMatchedCount = 0;
+        foreach ($wantedFacs as $wf) {
+            foreach ($hotelFacsLower as $hf) {
+                if (str_contains($hf, $wf) || str_contains($wf, $hf)) {
+                    $facMatchedCount++;
+                    break;
+                }
+            }
+        }
+        $facPoints = (int) round(35 * ($facMatchedCount / count($wantedFacs)));
+    } else {
+        $facPoints = count($hotelFacs) > 0 ? min(35, max(14, (int) round((count($hotelFacs) / 5) * 35))) : 12;
+    }
+
+    $refMeters = $selectedLandmarkMeters ?? $primaryMeters;
+    if ($refMeters === null) {
+        $distPoints = 22;
+    } elseif ($refMeters <= 500) {
+        $distPoints = 35;
+    } elseif ($refMeters <= 1500) {
+        $distPoints = 30;
+    } elseif ($refMeters <= 3000) {
+        $distPoints = 24;
+    } elseif ($refMeters <= 6000) {
+        $distPoints = 18;
+    } else {
+        $distPoints = 12;
+    }
+
+    $ratingPoints = $score > 0
+        ? (int) round((min(5.0, max(0.0, $score)) / 5.0) * 24 + (min(5, max(0, $stars)) / 5) * 6)
+        : ($stars > 0 ? (int) round(14 + (min(5, $stars) / 5) * 10) : 18);
+
+    $matchScore = max(55, min(99, $facPoints + $distPoints + $ratingPoints));
+    $matchAccentClass = $matchScore >= 70 ? 'accent-emerald-600 dark:accent-emerald-500' : 'accent-amber-500';
 
     $wishPayload = [
         'id' => $hotelId,
@@ -291,6 +352,22 @@
                 @endif
             </div>
         @endif
+
+        <!-- Semantic Match Score Progress Bar -->
+        <div class="mb-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+            <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
+                <span id="match-label-{{ $hotelId }}" class="font-medium text-gray-700 dark:text-gray-200">
+                    <strong class="font-bold text-emerald-700 dark:text-emerald-400">{{ $matchScore }}%</strong> cocok dengan pencarianmu
+                </span>
+                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400 shrink-0" title="Skor dihitung dari fasilitas, jarak landmark, dan rating">
+                    Semantik
+                </span>
+            </div>
+            <progress value="{{ $matchScore }}"
+                      max="100"
+                      aria-labelledby="match-label-{{ $hotelId }}"
+                      class="w-full h-2 block {{ $matchAccentClass }}"></progress>
+        </div>
 
         <!-- Distance Badge from User GPS -->
         <div class="dist-badge {{ !empty($hotel['jarak']) ? '' : 'hidden' }} mb-3 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full inline-flex items-center gap-1 self-start">

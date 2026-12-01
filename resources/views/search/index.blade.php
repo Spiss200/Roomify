@@ -130,23 +130,10 @@
             box-shadow: 0 8px 32px rgba(37,99,235,0.08), 0 1px 4px rgba(0,0,0,0.04);
         }
 
-        /* Hotel card hover */
-        .hotel-card {
-            background: rgba(255,255,255,0.95);
-            border: 1px solid rgba(226,232,240,0.8);
-            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
-        .hotel-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(37,99,235,0.12), 0 4px 12px rgba(0,0,0,0.06);
-            border-color: rgba(147,197,253,0.6);
-        }
+        /* Hotel card highlight for map pin sync */
         .hotel-card.highlighted {
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px rgba(37,99,235,0.25), 0 4px 12px rgba(37,99,235,0.15);
-            border-color: #3b82f6;
-            outline: 2px solid #3b82f6;
+            outline: 2px solid #059669;
+            outline-offset: 2px;
         }
 
         /* Map container */
@@ -342,22 +329,6 @@
         html.dark .facility-option:hover {
             background: #374151 !important;
             border-color: #60a5fa !important;
-        }
-        html.dark .hotel-card {
-            background: #111827 !important;
-            border: 1px solid #1f2937 !important;
-            color: #f1f5f9 !important;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
-        }
-        html.dark .hotel-card:hover {
-            border-color: #3b82f6 !important;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
-        }
-        html.dark .hotel-card h3 a {
-            color: #ffffff !important;
-        }
-        html.dark .hotel-card h3 a:hover {
-            color: #60a5fa !important;
         }
         html.dark main .text-slate-900:not(.gm-style *),
         html.dark main .text-slate-800:not(.gm-style *),
@@ -812,7 +783,11 @@
                             @php
                                 $pageIndex = (int)ceil($loop->iteration / 20);
                             @endphp
-                            <x-card-hotel :hotel="$item" :landmarks="$landmarks ?? []" :page-index="$pageIndex" />
+                            <x-card-hotel :hotel="$item"
+                                          :landmarks="$landmarks ?? []"
+                                          :page-index="$pageIndex"
+                                          :selected-landmark="$selectedLandmark ?? ''"
+                                          :search-query="$q ?? ''" />
                         @empty
                             <!-- EMPTY STATE -->
                             <div class="col-span-full">
