@@ -547,4 +547,63 @@ class GuestBookingFlowTest extends TestCase
             ->assertSee('Kirim Ulasan Verified Stay')
             ->assertSee('RMF-TEST-D2ELIG');
     }
+
+    public function test_d3_cached_review_stats_populate_and_invalidate_on_new_review(): void
+    {
+        \Illuminate\Support\Facades\Cache::forget('hotel_review_stats:all');
+        \Illuminate\Support\Facades\Cache::forget('hotel_review_stats:hotel-001');
+
+        $user = \App\Models\User::factory()->create();
+        $booking = Booking::create([
+            'booking_code'    => 'RMF-TEST-D3CCH',
+            'idempotency_key' => (string) Str::uuid(),
+            'user_id'         => $user->id,
+            'hotel_id'        => 'hotel-001',
+            'hotel_name'      => "d'primahotel Kualanamu Medan",
+            'room_type'       => 'Deluxe',
+            'price_per_night' => 500000,
+            'checkin_date'    => now()->subDays(4)->format('Y-m-d'),
+            'checkin_time'    => '14:00 WIB',
+            'checkout_date'   => now()->subDays(2)->format('Y-m-d'),
+            'checkout_time'   => '12:00 WIB',
+            'nights'          => 2,
+            'guests'          => 1,
+            'guest_name'      => $user->name,
+            'guest_email'     => $user->email,
+            'guest_phone'     => '081234560000',
+            'subtotal'        => 1000000,
+            'tax'             => 110000,
+            'total_price'     => 1110000,
+            'payment_method'  => 'bca',
+            'payment_status'  => 'paid',
+        ]);
+
+        // Primed cache before review -> count 0
+        $this->get('/search?q=primahotel')->assertStatus(200);
+        $this->get(route('hotel.detail', ['id' => 'hotel-001']))->assertStatus(200);
+        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('hotel_review_stats:all'));
+        $this->assertTrue(\Illuminate\Support\Facades\Cache::has('hotel_review_stats:hotel-001'));
+        $this->assertSame(0, \Illuminate\Support\Facades\Cache::get('hotel_review_stats:hotel-001')['count']);
+
+        // Kirim ulasan -> cache di-invalidate dan halaman search & detail langsung memunculkan skor DB + badge Verified stay
+        $this->actingAs($user)
+            ->post(route('reviews.store', ['id' => 'hotel-001']), [
+                'booking_id' => $booking->id,
+                'rating'     => 5,
+                'comment'    => 'Ulasan terverifikasi untuk validasi cache statistik 5 menit.',
+            ])
+            ->assertRedirect(route('hotel.detail', ['id' => 'hotel-001']));
+
+        $searchRes = $this->get('/search?q=primahotel');
+        $searchRes->assertStatus(200)->assertSee('Verified stay');
+
+        $detailRes = $this->get(route('hotel.detail', ['id' => 'hotel-001']));
+        $detailRes->assertStatus(200)
+            ->assertSee('1 ulasan Verified stay')
+            ->assertSee('Verified stay');
+
+        $cachedHotel = \Illuminate\Support\Facades\Cache::get('hotel_review_stats:hotel-001');
+        $this->assertSame(1, $cachedHotel['count']);
+        $this->assertEquals(5.0, $cachedHotel['avg_rating']);
+    }
 }

@@ -81,8 +81,9 @@ class SearchController extends Controller
 
         $userLat = $request->filled('user_lat') ? (float)$request->input('user_lat') : null;
         $userLng = $request->filled('user_lng') ? (float)$request->input('user_lng') : null;
+        $dbReviewStats = \App\Models\Review::cachedAllHotelStats();
 
-        $hotels = array_map(function ($r) use ($fac, $lm, $userLat, $userLng) {
+        $hotels = array_map(function ($r) use ($fac, $lm, $userLat, $userLng, $dbReviewStats) {
             $lat = $r['lat'] ?? null;
             $lon = $r['lon'] ?? null;
             $distanceKm = null;
@@ -96,24 +97,27 @@ class SearchController extends Controller
             }
 
             $rawPrice = (!empty($r['harga']) && (int)$r['harga'] > 0) ? (int)$r['harga'] : null;
+            $hotelStats = $dbReviewStats[$r['id']] ?? null;
 
             return [
-                'id'         => $r['id'],
-                'nama'       => $r['nama'],
-                'alamat'     => $r['alamat'],
-                'bintang'    => $r['star'] ?? null,
-                'starRating' => $r['star'] ?? null,
-                'harga'      => $rawPrice,
-                'startPrice' => $rawPrice,
-                'rating'     => $r['rating'] ?? null,
-                'foto'       => (!empty($r['foto']) && $r['foto'] !== '') ? $r['foto'] : '/images/placeholder.svg',
-                'latitude'   => $lat,
-                'longitude'  => $lon,
-                'fasilitas'  => $fac[$r['id']] ?? [],
-                'landmarks'  => $lm[$r['id']] ?? [],
-                'jarak_km'   => $distanceKm,
-                'jarak'      => $distFormatted,
-                'dataSource' => $r['dataSource'] ?? (!empty($rawPrice) ? 'google_maps' : 'osm'),
+                'id'                     => $r['id'],
+                'nama'                   => $r['nama'],
+                'alamat'                 => $r['alamat'],
+                'bintang'                => $r['star'] ?? null,
+                'starRating'             => $r['star'] ?? null,
+                'harga'                  => $rawPrice,
+                'startPrice'             => $rawPrice,
+                'rating'                 => $r['rating'] ?? null,
+                'db_rating'              => $hotelStats['avg_rating'] ?? null,
+                'verified_reviews_count' => $hotelStats['count'] ?? 0,
+                'foto'                   => (!empty($r['foto']) && $r['foto'] !== '') ? $r['foto'] : '/images/placeholder.svg',
+                'latitude'               => $lat,
+                'longitude'              => $lon,
+                'fasilitas'              => $fac[$r['id']] ?? [],
+                'landmarks'              => $lm[$r['id']] ?? [],
+                'jarak_km'               => $distanceKm,
+                'jarak'                  => $distFormatted,
+                'dataSource'             => $r['dataSource'] ?? (!empty($rawPrice) ? 'google_maps' : 'osm'),
             ];
         }, $rows);
 

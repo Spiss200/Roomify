@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 
 class Review extends Model
 {
@@ -69,5 +70,56 @@ class Review extends Model
         }
 
         return [true, null];
+    }
+
+    /**
+     * Statistik jumlah ulasan & rata-rata rating terverifikasi per hotel dari DB (cache 5 menit).
+     *
+     * @return array<string, array{count: int, avg_rating: float}>
+     */
+    public static function cachedAllHotelStats(): array
+    {
+        return Cache::remember('hotel_review_stats:all', 300, function () {
+            return static::query()
+                ->select('hotel_id')
+                ->selectRaw('COUNT(*) as review_count')
+                ->selectRaw('AVG(rating) as avg_rating')
+                ->whereNotNull('hotel_id')
+                ->where('verified_stay', true)
+                ->whereNotNull('rating')
+                ->groupBy('hotel_id')
+                ->get()
+                ->mapWithKeys(fn ($row) => [
+                    (string) $row->hotel_id => [
+                        'count'      => (int) $row->review_count,
+                        'avg_rating' => round((float) $row->avg_rating, 1),
+                    ],
+                ])
+                ->all();
+        });
+    }
+
+    /**
+     * Statistik jumlah ulasan & rating rata-rata satu hotel dari DB (cache 5 menit).
+     *
+     * @return array{count: int, avg_rating: ?float}
+     */
+    public static function cachedHotelStats(string $hotelId): array
+    {
+        return Cache::remember("hotel_review_stats:{$hotelId}", 300, function () use ($hotelId) {
+            $agg = static::query()
+                ->selectRaw('COUNT(*) as review_count, AVG(rating) as avg_rating')
+                ->where('hotel_id', $hotelId)
+                ->where('verified_stay', true)
+                ->whereNotNull('rating')
+                ->first();
+
+            $count = (int) ($agg->review_count ?? 0);
+
+            return [
+                'count'      => $count,
+                'avg_rating' => $count > 0 ? round((float) $agg->avg_rating, 1) : null,
+            ];
+        });
     }
 }

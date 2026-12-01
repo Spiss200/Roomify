@@ -117,6 +117,7 @@ class HotelController extends Controller
             'id'               => $id,
             'hotel'            => $hotel,
             'verifiedReviews'  => $verifiedReviews,
+            'reviewStats'      => Review::cachedHotelStats($id),
             'eligibleBookings' => $eligibleBookings,
         ]);
     }
