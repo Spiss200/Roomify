@@ -1,333 +1,275 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Pemesanan Berhasil â€“ Roomify</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } }
-        }
+<x-app-layout nav-active="search">
+    <x-slot name="title">Pembayaran Berhasil ({{ $invoice ?? 'E-Voucher' }}) — Roomify Medan</x-slot>
+    <x-slot name="description">Pembayaran reservasi hotel Anda di Roomify Medan telah berhasil diverifikasi. Akses e-voucher, kode booking, atau buat akun untuk menyimpan pesanan ini.</x-slot>
 
-        window.getAutoTimeTheme = function() {
-            var now = new Date();
-            var h = now.getHours();
-            return (h >= 6 && h < 18) ? 'light' : 'dark';
-        };
+    @php
+        $bookingCode = $invoice ?? ($booking['booking_code'] ?? 'RMF-XXXXXXXX');
+        $nights = (int) ($booking['nights'] ?? 1);
+        $price = (int) ($booking['price_per_night'] ?? $booking['room_price'] ?? 0);
+        $sub = (int) ($booking['subtotal'] ?? ($price * $nights));
+        $taxAmt = isset($tax) ? (int) $tax : (int) round($sub * 0.11);
+        $tot = isset($total) ? (int) $total : ($sub + $taxAmt);
+        $methods = [
+            'bca'     => 'Transfer Bank BCA',
+            'mandiri' => 'Transfer Bank Mandiri',
+            'bni'     => 'Transfer Bank BNI',
+            'va'      => 'Virtual Account',
+            'gopay'   => 'GoPay / QRIS',
+            'ovo'     => 'OVO SmartPay',
+        ];
+        $methodLabel = $methods[$payment_method ?? ''] ?? strtoupper((string) ($payment_method ?? 'Transfer Bank'));
+        $guestEmail = $booking['email'] ?? ($booking['guest_email'] ?? '');
+        $guestName = $booking['name'] ?? ($booking['guest_name'] ?? 'Tamu Roomify');
+        $noKtp = $booking['no_ktp'] ?? null;
+    @endphp
 
-        (function() {
-            try { localStorage.removeItem('theme_user_override'); } catch(e){}
-            var mode = localStorage.getItem('theme_mode') || 'auto';
-            var effectiveTheme = (mode === 'auto') ? window.getAutoTimeTheme() : mode;
-            if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+    <div x-data="{
+            copied: false,
+            toastMsg: '',
+            copyCode(code) {
+                const text = String(code || '');
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).catch(() => {});
+                } else {
+                    const input = document.createElement('input');
+                    input.value = text;
+                    document.body.appendChild(input);
+                    input.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(input);
+                }
+                this.copied = true;
+                this.toastMsg = 'Kode booking ' + text + ' disalin ke clipboard.';
+                setTimeout(() => { this.copied = false; }, 2500);
             }
-        })();
+        }"
+        class="bg-gray-50 dark:bg-gray-950 min-h-screen py-10 sm:py-14 px-4 sm:px-6 lg:px-8 print:bg-white print:py-0 print:px-0">
 
-        window.applyRoomifyTheme = function(theme) {
-            if (theme === 'dark') {
-                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-            } else {
-                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-            }
-        };
+        <!-- Centralized Polite Live Region -->
+        <div role="status" aria-live="polite" aria-atomic="true" class="sr-only" x-text="toastMsg"></div>
 
-        window.cycleThemeMode = function() {
-            var currentMode = localStorage.getItem('theme_mode') || 'auto';
-            var nextMode = 'auto';
-            if (currentMode === 'auto') nextMode = 'light';
-            else if (currentMode === 'light') nextMode = 'dark';
-            else nextMode = 'auto';
+        <div class="max-w-3xl mx-auto space-y-6">
 
-            localStorage.setItem('theme_mode', nextMode);
-            var effective = (nextMode === 'auto') ? window.getAutoTimeTheme() : nextMode;
-            window.applyRoomifyTheme(effective);
-            if (window.updateThemeBadge) window.updateThemeBadge();
-        };
+            <!-- Primary Success Card -->
+            <section aria-labelledby="success-heading"
+                     class="bg-white dark:bg-gray-900 rounded-3xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden print:shadow-none print:border-gray-300">
 
-        window.toggleTheme = function() {
-            window.cycleThemeMode();
-        };
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-        .gradient-hero { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #EC4899 100%); }
+                <!-- Editorial Header -->
+                <div class="relative overflow-hidden bg-navy-900 print:bg-gray-100 text-white print:text-black px-6 sm:px-10 py-10 text-center border-b border-gray-800 print:border-gray-300">
+                    <div aria-hidden="true" class="print:hidden absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950/90"></div>
+                    <div class="relative space-y-3">
+                        <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 print:bg-emerald-100 border border-emerald-400/40 print:border-emerald-400 text-emerald-300 print:text-emerald-700 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-check text-3xl" aria-hidden="true"></i>
+                        </div>
 
-        /* Animated checkmark */
-        .checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
-        .checkmark { stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards; }
-        @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-500/15 print:bg-emerald-50 border border-emerald-400/30 text-emerald-300 print:text-emerald-800 text-xs font-semibold uppercase tracking-widest">
+                            Reservasi Terverifikasi Otomatis
+                        </span>
 
-        .bounce-in { animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards; }
-        @keyframes bounceIn {
-            0% { opacity: 0; transform: scale(0.3) translateY(20px); }
-            50% { opacity: 1; transform: scale(1.05) translateY(-5px); }
-            70% { transform: scale(0.9) translateY(2px); }
-            100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .fade-up { opacity: 0; animation: fadeUp 0.6s ease forwards; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .delay-1 { animation-delay: 0.2s; }
-        .delay-2 { animation-delay: 0.4s; }
-        .delay-3 { animation-delay: 0.6s; }
-        .delay-4 { animation-delay: 0.8s; }
+                        <h1 id="success-heading" class="font-serif text-3xl sm:text-5xl font-normal text-white print:text-black tracking-tight">
+                            Pembayaran <span class="italic text-emerald-400 print:text-emerald-700">Berhasil</span>!
+                        </h1>
 
-        @keyframes confetti-fall {
-            0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-        }
-        .confetti-piece { position: fixed; width: 10px; height: 10px; top: -10px; animation: confetti-fall 3s ease-in forwards; pointer-events: none; z-index: 60; }
-    </style>
-</head>
-<body class="min-h-screen flex flex-col bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-200 justify-between">
-
-<div>
-    {{-- LIVE SYSTEM CLOCK BAR & NAVBAR --}}
-    <div class="sticky top-0 z-50">
-        <x-live-clock-bar />
-        <x-navbar active="search" />
-    </div>
-
-    {{-- CONFETTI CONTAINER --}}
-    <div id="confetti-container"></div>
-
-    {{-- MAIN CONTENT --}}
-    <main class="py-8 sm:py-12 px-4">
-        <div class="max-w-2xl mx-auto w-full">
-
-            {{-- Success Card --}}
-            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bounce-in transition-colors">
-
-                {{-- Top gradient banner --}}
-                <div class="gradient-hero px-6 sm:px-8 py-10 text-center text-white relative">
-                    {{-- Animated Checkmark SVG --}}
-                    <div class="flex justify-center mb-4">
-                        <svg class="w-20 h-20 sm:w-24 sm:h-24" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
-                            <circle cx="26" cy="26" r="25" fill="rgba(255,255,255,0.2)"/>
-                            <path class="checkmark" d="M14.1 27.2l7.1 7.2 16.7-16.8" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+                        <p class="text-sm text-gray-300 print:text-gray-700 max-w-md mx-auto leading-relaxed">
+                            Terima kasih telah memilih Roomify Medan. E-Voucher resmi kamar Anda telah diterbitkan dan siap digunakan saat check-in.
+                        </p>
                     </div>
-                    <span class="inline-block px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs font-black uppercase tracking-wider mb-2">
-                        Reservasi Terverifikasi Otomatis
-                    </span>
-                    <h1 class="text-2xl sm:text-3xl font-black text-white mb-2">Pembayaran Berhasil!</h1>
-                    <p class="text-white/90 text-sm max-w-md mx-auto leading-relaxed">
-                        Terima kasih telah memilih Roomify. E-Voucher kamar Anda telah resmi diterbitkan.
-                    </p>
                 </div>
 
-                {{-- Invoice Number --}}
-                <div class="bg-indigo-50/80 dark:bg-indigo-950/60 border-b border-indigo-100 dark:border-indigo-900/60 px-6 sm:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-up delay-1">
+                <!-- Large Booking Code Strip -->
+                <div class="bg-emerald-50/80 dark:bg-emerald-950/40 print:bg-gray-50 border-b border-emerald-100 dark:border-emerald-900/60 print:border-gray-300 px-6 sm:px-8 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <p class="text-[11px] text-indigo-600 dark:text-indigo-400 font-extrabold uppercase tracking-wider">Nomor Booking & Invoice</p>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <p class="text-xl sm:text-2xl font-black text-indigo-800 dark:text-indigo-300 font-mono tracking-wider" id="invoice-text">{{ $invoice ?? 'INV-XXXXXXXX' }}</p>
-                            <button type="button" onclick="copyInvoice('{{ $invoice ?? 'INV-XXXXXXXX' }}', this)" class="p-1.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900 dark:hover:bg-indigo-800 text-indigo-700 dark:text-indigo-300 text-xs transition" title="Salin Nomor Invoice">
-                                <i class="fa-solid fa-copy"></i>
+                        <span class="text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold uppercase tracking-widest block">
+                            Kode Pemesanan &amp; E-Voucher
+                        </span>
+                        <div class="flex flex-wrap items-center gap-2.5 mt-1">
+                            <p id="invoice-text"
+                               class="text-2xl sm:text-4xl font-mono font-bold tracking-wider text-navy-900 dark:text-white print:text-black">
+                                {{ $bookingCode }}
+                            </p>
+                            <button type="button"
+                                    @click="copyCode(@js($bookingCode))"
+                                    aria-label="Salin kode pemesanan {{ $bookingCode }}"
+                                    class="print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-gray-800 hover:bg-emerald-700 hover:text-white text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                <i class="fa-regular fa-copy text-[11px]" aria-hidden="true"></i>
+                                <span x-text="copied ? 'Tersalin!' : 'Salin'">Salin</span>
                             </button>
                         </div>
                     </div>
-                    <div class="self-start sm:self-center bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5">
-                        <i class="fa-solid fa-check-circle"></i>
-                        <span>Lunas & Terkonfirmasi</span>
+
+                    <span class="self-start sm:self-center inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-semibold shadow-xs">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        <span>Lunas &amp; Terkonfirmasi</span>
+                    </span>
+                </div>
+
+                <!-- Email Confirmation Notice -->
+                <div class="px-6 sm:px-8 pt-6">
+                    <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/80 flex items-start gap-3">
+                        <i class="fa-solid fa-envelope-circle-check text-emerald-700 dark:text-emerald-400 text-lg mt-0.5 shrink-0" aria-hidden="true"></i>
+                        <div class="text-xs sm:text-sm text-navy-900 dark:text-gray-200 leading-relaxed">
+                            <p class="font-bold">Email konfirmasi &amp; e-voucher telah terkirim</p>
+                            <p class="text-xs text-gray-700 dark:text-gray-300 mt-0.5">
+                                Salinan e-voucher dikirim ke <strong class="text-navy-900 dark:text-white">{{ $guestEmail ?: 'alamat email pemesan' }}</strong> berisi kode booking dan tautan langsung ke halaman <a href="{{ route('booking.lookup', ['code' => $bookingCode]) }}" class="font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Cek Pemesanan</a>.
+                            </p>
+                        </div>
                     </div>
                 </div>
 
-                {{-- Booking Details --}}
-                <div class="px-6 sm:px-8 py-6 fade-up delay-2">
-                    <h2 class="font-extrabold text-slate-900 dark:text-white mb-5 flex items-center gap-2 text-base sm:text-lg">
-                        <i class="fa-solid fa-clipboard-list text-indigo-500"></i>
+                <!-- Booking & Payment Details -->
+                <div class="p-6 sm:p-8 space-y-6">
+                    <h2 class="font-serif text-2xl text-navy-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-list text-emerald-600 dark:text-emerald-400 text-base" aria-hidden="true"></i>
                         <span>Rincian Reservasi Kamar</span>
                     </h2>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Hotel Tujuan</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{{ $booking['hotel_name'] ?? 'â€“' }}</p>
-                            <p class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mt-0.5">Kota Medan</p>
+                        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-1">Hotel Tujuan</p>
+                            <p class="font-bold text-navy-900 dark:text-white text-sm sm:text-base">{{ $booking['hotel_name'] ?? '—' }}</p>
+                            <p class="text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-0.5">Kota Medan, Sumatera Utara</p>
                         </div>
-                        <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Tipe Kamar</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm sm:text-base">{{ $booking['room_type'] ?? 'â€“' }}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $booking['nights'] ?? 1 }} Malam Â· {{ $booking['guests'] ?? 1 }} Tamu</p>
+
+                        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-1">Tipe Kamar &amp; Tamu</p>
+                            <p class="font-bold text-navy-900 dark:text-white text-sm sm:text-base">{{ $booking['room_type'] ?? '—' }}</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">{{ $nights }} Malam &bull; {{ $booking['guests'] ?? 1 }} Tamu</p>
                         </div>
-                        <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Jadwal Check-in</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm">
+
+                        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-1">Jadwal Check-in</p>
+                            <p class="font-bold text-navy-900 dark:text-white text-sm">
                                 @php
-                                    try { echo \Carbon\Carbon::parse($booking['checkin'] ?? '')->isoFormat('D MMMM YYYY'); } catch(\Exception $e) { echo $booking['checkin'] ?? 'â€“'; }
+                                    try { echo \Carbon\Carbon::parse($booking['checkin'] ?? ($booking['checkin_date'] ?? ''))->isoFormat('D MMMM YYYY'); } catch (\Exception $e) { echo e($booking['checkin'] ?? '—'); }
                                 @endphp
                             </p>
-                            <span class="inline-block text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/80 px-2 py-0.5 rounded mt-1">Mulai pukul 14:00 WIB</span>
+                            <span class="inline-block text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-2.5 py-0.5 rounded-full mt-1">
+                                Mulai pukul {{ $booking['checkin_time'] ?? '14:00 WIB' }}
+                            </span>
                         </div>
-                        <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Jadwal Check-out</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm">
+
+                        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-1">Jadwal Check-out</p>
+                            <p class="font-bold text-navy-900 dark:text-white text-sm">
                                 @php
-                                    try { echo \Carbon\Carbon::parse($booking['checkout'] ?? '')->isoFormat('D MMMM YYYY'); } catch(\Exception $e) { echo $booking['checkout'] ?? 'â€“'; }
+                                    try { echo \Carbon\Carbon::parse($booking['checkout'] ?? ($booking['checkout_date'] ?? ''))->isoFormat('D MMMM YYYY'); } catch (\Exception $e) { echo e($booking['checkout'] ?? '—'); }
                                 @endphp
                             </p>
-                            <span class="inline-block text-xs font-bold text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/80 px-2 py-0.5 rounded mt-1">Maksimal pukul 12:00 WIB</span>
+                            <span class="inline-block text-[11px] font-semibold text-navy-800 dark:text-gray-200 bg-gray-200/80 dark:bg-gray-700 px-2.5 py-0.5 rounded-full mt-1">
+                                Maksimal pukul {{ $booking['checkout_time'] ?? '12:00 WIB' }}
+                            </span>
                         </div>
-                        <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Nama Pemesan</p>
-                            <p class="font-extrabold text-slate-900 dark:text-white text-sm">{{ $booking['name'] ?? 'â€“' }}</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ $booking['email'] ?? 'â€“' }}</p>
+
+                        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-1">Nama Pemesan</p>
+                            <p class="font-bold text-navy-900 dark:text-white text-sm">{{ $guestName }}</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">{{ $guestEmail ?: '—' }}</p>
                         </div>
-                        <div class="bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-700/80 rounded-2xl p-4">
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wide mb-1">Identitas e-KTP (NIK)</p>
-                            <p class="font-mono text-xs font-black text-slate-900 dark:text-white tracking-wider">
-                                {{ !empty($booking['no_ktp']) ? (substr($booking['no_ktp'], 0, 6) . '******' . substr($booking['no_ktp'], -4)) : '127101******8901' }}
-                            </p>
-                            <span class="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">
-                                <i class="fa-solid fa-shield-check"></i> Terverifikasi Resepsionis
+
+                        <div class="p-4 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
+                            <p class="text-[11px] uppercase tracking-wider font-semibold text-gray-500 dark:text-gray-400 mb-1">Identitas Check-in</p>
+                            @if(!empty($noKtp))
+                                <p class="font-mono text-xs font-bold text-navy-900 dark:text-white tracking-wider">
+                                    {{ substr($noKtp, 0, 6) . '******' . substr($noKtp, -4) }}
+                                </p>
+                                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold mt-1">
+                                    <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Terenkripsi (bawa e-KTP asli)
+                                </span>
+                            @else
+                                <p class="text-xs font-semibold text-navy-900 dark:text-white">Tunjukkan e-KTP / Paspor asli</p>
+                                <span class="text-[11px] text-gray-600 dark:text-gray-400 block mt-0.5">Verifikasi langsung di resepsionis saat tiba.</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <!-- Payment Breakdown (Subtotal + 11% Tax + Total) -->
+                    <div class="p-5 rounded-2xl bg-gray-50 dark:bg-gray-800/80 border border-gray-100 dark:border-gray-800 space-y-2.5 text-xs sm:text-sm">
+                        <h3 class="font-serif text-lg text-navy-900 dark:text-white flex items-center gap-2 mb-2">
+                            <i class="fa-solid fa-receipt text-emerald-600 dark:text-emerald-400 text-sm" aria-hidden="true"></i>
+                            <span>Rincian Pembayaran Lunas</span>
+                        </h3>
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>Metode Pembayaran</span>
+                            <span class="font-semibold text-navy-900 dark:text-white">{{ $methodLabel }}</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>Kamar ({{ $nights }} malam)</span>
+                            <span class="font-semibold text-navy-900 dark:text-white tabular-nums">Rp {{ number_format($sub, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600 dark:text-gray-400">
+                            <span>Pajak &amp; Layanan (11%)</span>
+                            <span class="font-semibold text-navy-900 dark:text-white tabular-nums">Rp {{ number_format($taxAmt, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="pt-3 border-t border-gray-200 dark:border-gray-700 flex justify-between items-baseline">
+                            <span class="font-bold text-navy-900 dark:text-white">Total Lunas</span>
+                            <span class="font-serif text-2xl sm:text-3xl text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                Rp {{ number_format($tot, 0, ',', '.') }}
                             </span>
                         </div>
                     </div>
 
-                    {{-- Payment Summary --}}
-                    @php
-                        $nights  = $booking['nights'] ?? 1;
-                        $price   = $booking['room_price'] ?? 0;
-                        $sub     = $booking['subtotal'] ?? ($price * $nights);
-                        $taxAmt  = $tax ?? (int) round($sub * 0.10);
-                        $tot     = $total ?? ($sub + $taxAmt);
-                        $methods = ['bca' => 'Transfer Bank BCA', 'mandiri' => 'Transfer Bank Mandiri', 'bni' => 'Transfer Bank BNI', 'va' => 'Virtual Account', 'gopay' => 'GoPay / QRIS', 'ovo' => 'OVO SmartPay'];
-                        $methodLabel = $methods[$payment_method ?? ''] ?? ($payment_method ?? 'Transfer Bank');
-                    @endphp
+                    <!-- Primary Action CTAs -->
+                    <div class="flex flex-col sm:flex-row gap-3 pt-1 print:hidden">
+                        <a href="{{ route('booking.lookup', ['code' => $bookingCode]) }}"
+                           class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                            <i class="fa-solid fa-ticket" aria-hidden="true"></i>
+                            <span>Cek &amp; Kelola Pesanan</span>
+                        </a>
 
-                    <div class="mt-6 bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 rounded-2xl p-5">
-                        <h3 class="font-black text-indigo-900 dark:text-indigo-300 mb-3 flex items-center gap-2 text-sm">
-                            <i class="fa-solid fa-receipt"></i>
-                            <span>Rincian Pembayaran Lunas</span>
-                        </h3>
-                        <div class="space-y-2 text-xs">
-                            <div class="flex justify-between text-slate-600 dark:text-slate-400">
-                                <span>Metode Pembayaran</span>
-                                <span class="font-bold text-slate-900 dark:text-white">{{ $methodLabel }}</span>
-                            </div>
-                            <div class="flex justify-between text-slate-600 dark:text-slate-400">
-                                <span>Kamar ({{ $nights }} malam)</span>
-                                <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($sub, 0, ',', '.') }}</span>
-                            </div>
-                            <div class="flex justify-between text-slate-600 dark:text-slate-400">
-                                <span>Pajak & Layanan (10%)</span>
-                                <span class="font-bold text-slate-900 dark:text-white">Rp {{ number_format($taxAmt, 0, ',', '.') }}</span>
-                            </div>
-                            <div class="border-t border-indigo-200 dark:border-indigo-800/80 pt-2.5 flex justify-between items-center">
-                                <span class="font-extrabold text-indigo-950 dark:text-indigo-200 text-sm">Total Lunas</span>
-                                <span class="font-black text-indigo-700 dark:text-indigo-400 text-xl">Rp {{ number_format($tot, 0, ',', '.') }}</span>
-                            </div>
-                        </div>
+                        <button type="button"
+                                onclick="window.print()"
+                                class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 text-navy-900 dark:text-gray-100 text-xs sm:text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600">
+                            <i class="fa-solid fa-print text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
+                            <span>Cetak E-Voucher</span>
+                        </button>
+
+                        <a href="{{ route('search') }}"
+                           class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-navy-900 dark:text-gray-200 text-xs sm:text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600">
+                            <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+                            <span>Cari Hotel Lain</span>
+                        </a>
                     </div>
                 </div>
+            </section>
 
-                {{-- Info Notice Box --}}
-                <div class="px-6 sm:px-8 pb-4 fade-up delay-3">
-                    <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-4 flex items-start gap-3">
-                        <i class="fa-solid fa-envelope-circle-check text-amber-500 text-lg mt-0.5 shrink-0"></i>
-                        <div class="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                            <p class="font-extrabold mb-0.5">E-Voucher telah otomatis dikirimkan:</p>
-                            <p class="text-amber-700 dark:text-amber-300">
-                                E-voucher resmi dikirim ke <strong class="text-amber-900 dark:text-amber-100">{{ $booking['email'] ?? 'email Anda' }}</strong> dan tersimpan permanen di riwayat akun Roomify.
-                            </p>
-                        </div>
+            <!-- Guest Claim Invitation (A6 Hook) or Authenticated Dashboard Link -->
+            @guest
+                <aside aria-labelledby="claim-cta-heading"
+                       class="print:hidden bg-white dark:bg-gray-900 rounded-2xl border border-emerald-200 dark:border-emerald-800/80 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                    <div class="space-y-1.5">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-semibold uppercase tracking-wider">
+                            <i class="fa-solid fa-user-check text-[10px]" aria-hidden="true"></i>
+                            <span>Simpan Riwayat &amp; Ulasan Verified Stay</span>
+                        </span>
+                        <h2 id="claim-cta-heading" class="font-serif text-2xl text-navy-900 dark:text-white">
+                            Buat akun untuk menyimpan pesanan ini
+                        </h2>
+                        <p class="text-xs sm:text-sm text-gray-600 dark:text-gray-300 max-w-xl leading-relaxed">
+                            Daftar atau masuk menggunakan email <strong class="text-navy-900 dark:text-white">{{ $guestEmail ?: 'yang sama' }}</strong> agar pesanan <code class="font-mono">{{ $bookingCode }}</code> dapat langsung diklaim ke Dashboard Anda dan memenuhi syarat ulasan Verified Stay.
+                        </p>
                     </div>
-                </div>
-
-                {{-- Action CTA Buttons --}}
-                <div class="px-6 sm:px-8 pb-8 pt-2 flex flex-col sm:flex-row gap-3 fade-up delay-4">
-                    <button type="button" onclick="window.print()" class="flex-1 flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 font-bold py-3.5 px-4 rounded-2xl text-xs transition shadow-xs">
-                        <i class="fa-solid fa-print"></i>
-                        <span>Cetak E-Tiket</span>
-                    </button>
-                    @auth
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <a href="{{ route('register') }}"
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-navy-900 hover:bg-navy-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-emerald-600">
+                            <i class="fa-solid fa-user-plus text-xs" aria-hidden="true"></i>
+                            <span>Buat Akun Sekarang</span>
+                        </a>
+                        <a href="{{ route('login') }}"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-gray-200 dark:border-gray-700 text-navy-900 dark:text-gray-200 hover:border-emerald-500 text-xs font-semibold transition-colors">
+                            Masuk
+                        </a>
+                    </div>
+                </aside>
+            @else
+                <div class="print:hidden text-center">
                     <a href="{{ route('dashboard') }}"
-                       class="flex-1 flex items-center justify-center gap-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/80 dark:hover:bg-indigo-900/80 text-indigo-700 dark:text-indigo-300 font-bold py-3.5 px-4 rounded-2xl border border-indigo-200 dark:border-indigo-800 text-xs transition shadow-xs">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                        <span>Lihat di Dashboard</span>
-                    </a>
-                    @endauth
-                    <a href="{{ url('/search') }}"
-                       class="flex-1 flex items-center justify-center gap-2 gradient-hero text-white font-black py-3.5 px-4 rounded-2xl shadow-lg hover:opacity-95 text-xs transition">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Cari Hotel Lain</span>
+                       class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-navy-900 hover:bg-navy-800 dark:bg-gray-800 dark:hover:bg-gray-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+                        <i class="fa-solid fa-gauge-high text-emerald-400" aria-hidden="true"></i>
+                        <span>Lihat Semua Pemesanan di Dashboard</span>
                     </a>
                 </div>
-            </div>
+            @endguest
 
-            <p class="text-center text-xs text-slate-400 mt-6">
-                Butuh bantuan check-in? Hubungi Resepsionis atau Concierge AI Roomify 24 Jam.
-            </p>
         </div>
-    </main>
-</div>
-
-{{-- TOAST --}}
-<div id="copy-toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white dark:bg-white dark:text-slate-900 px-4 py-2 rounded-xl text-xs font-bold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2">
-    <i class="fa-solid fa-check text-emerald-400"></i>
-    <span id="copy-toast-text">Invoice disalin!</span>
-</div>
-
-<script>
-    function copyInvoice(val, btn) {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(val);
-        } else {
-            const input = document.createElement('input');
-            input.value = val;
-            document.body.appendChild(input);
-            input.select();
-            document.execCommand('copy');
-            document.body.removeChild(input);
-        }
-
-        const toast = document.getElementById('copy-toast');
-        const toastText = document.getElementById('copy-toast-text');
-        toastText.textContent = 'Nomor Invoice ' + val + ' berhasil disalin!';
-        toast.classList.remove('opacity-0', 'pointer-events-none');
-        toast.classList.add('opacity-100');
-
-        setTimeout(() => {
-            toast.classList.add('opacity-0', 'pointer-events-none');
-            toast.classList.remove('opacity-100');
-        }, 2500);
-    }
-
-    // Confetti burst animation
-    const colors = ['#4F46E5', '#7C3AED', '#EC4899', '#F59E0B', '#10B981', '#3B82F6'];
-    const container = document.getElementById('confetti-container');
-    if (container) {
-        for (let i = 0; i < 60; i++) {
-            const piece = document.createElement('div');
-            piece.className = 'confetti-piece';
-            piece.style.left = Math.random() * 100 + 'vw';
-            piece.style.top = '-10px';
-            piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-            piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
-            piece.style.width = (Math.random() * 8 + 6) + 'px';
-            piece.style.height = (Math.random() * 8 + 6) + 'px';
-            piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
-            piece.style.animationDelay = (Math.random() * 1.5) + 's';
-            container.appendChild(piece);
-            setTimeout(() => piece.remove(), 5000);
-        }
-    }
-</script>
-
-    <!-- Branded Footer -->
-    <x-footer />
-</body>
-</html>
+    </div>
+</x-app-layout>
