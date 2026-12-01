@@ -62,7 +62,7 @@
         </div>
 
         <div class="flex items-center gap-4 pt-2">
-            <button type="submit" class="btn-gradient px-6 py-2.5 rounded-xl text-white font-extrabold text-xs shadow-md flex items-center gap-2">
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 px-6 py-2.5 rounded-full text-white font-semibold text-xs shadow-sm hover:shadow-md flex items-center gap-2 transition-all motion-reduce:transition-none">
                 <i class="fa-solid fa-floppy-disk"></i>
                 <span>Simpan Perubahan</span>
             </button>

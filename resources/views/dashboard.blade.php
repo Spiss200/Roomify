@@ -52,7 +52,7 @@
                         <i class="fa-solid fa-user-pen"></i>
                         <span>Edit Profil</span>
                     </a>
-                    <a href="{{ url('/search') }}" class="btn-gradient text-white text-xs font-bold px-4 py-2.5 rounded-2xl flex items-center gap-1.5 shadow-lg">
+                    <a href="{{ url('/search') }}" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5 shadow-sm hover:shadow-md transition-all motion-reduce:transition-none">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <span>Cari Hotel</span>
                     </a>
@@ -205,7 +205,7 @@
                                         <span class="text-[10px] text-slate-400 block font-medium">Subtotal</span>
                                         <span class="text-lg font-black text-indigo-600 dark:text-indigo-400">Rp {{ number_format($b['subtotal'] ?? 0, 0, ',', '.') }}</span>
                                     </div>
-                                    <a href="{{ route('payment.show') }}" class="mt-3 btn-gradient text-white text-xs font-bold px-4 py-2 rounded-xl text-center">
+                                    <a href="{{ route('payment.show') }}" class="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full text-center shadow-sm transition-colors motion-reduce:transition-none">
                                         Lanjut Bayar →
                                     </a>
                                 </div>

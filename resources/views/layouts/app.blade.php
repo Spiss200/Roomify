@@ -1,24 +1,43 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth motion-reduce:scroll-auto">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#059669">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Dashboard Member â€“ Roomify' }}</title>
 
+    <title>{{ $title ?? 'Roomify Medan — Hotel Kurasi & Navigasi Semantik' }}</title>
+    <meta name="description" content="{{ $description ?? 'Temukan dan pesan 312 hotel terkurasi di Kota Medan dengan pencarian semantik RDF/SPARQL dan panduan 24 landmark ikonik.' }}">
+
+    <!-- Open Graph & Social Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Roomify Medan">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="{{ $title ?? 'Roomify Medan — Hotel Kurasi & Navigasi Semantik' }}">
+    <meta property="og:description" content="{{ $description ?? 'Temukan dan pesan 312 hotel terkurasi di Kota Medan dengan pencarian semantik RDF/SPARQL dan panduan 24 landmark ikonik.' }}">
+    <meta property="og:image" content="{{ $ogImage ?? asset('favicon.svg') }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title ?? 'Roomify Medan — Hotel Kurasi & Navigasi Semantik' }}">
+    <meta name="twitter:description" content="{{ $description ?? 'Temukan dan pesan 312 hotel terkurasi di Kota Medan dengan pencarian semantik RDF/SPARQL dan panduan 24 landmark ikonik.' }}">
+    <meta name="twitter:image" content="{{ $ogImage ?? asset('favicon.svg') }}">
+
+    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="alternate icon" href="{{ asset('favicon.ico') }}">
+    <link rel="apple-touch-icon" href="{{ asset('favicon.svg') }}">
 
-    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <!-- Google Fonts: Instrument Serif & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 
     <!-- Font Awesome 6.5 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous" referrerpolicy="no-referrer">
 
-    <!-- Tailwind CSS CDN -->
+    <!-- Tailwind CSS CDN & Design System Tokens -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -26,20 +45,31 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                        serif: ['"Instrument Serif"', 'Georgia', 'serif'],
                     },
                     colors: {
+                        navy: {
+                            50:  '#f0f4f8',
+                            100: '#d9e2ec',
+                            200: '#bcccdc',
+                            700: '#334e68',
+                            800: '#102a43',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        },
                         brand: {
-                            50:  '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            700: '#4338ca',
+                            50:  '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
                         }
                     }
                 }
             }
-        }
+        };
+
         function getAutoTimeTheme() {
             try {
                 const str = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', hour: 'numeric', hour12: false }).format(new Date());
@@ -51,6 +81,7 @@
                 return (hour >= 6 && hour < 18) ? 'light' : 'dark';
             }
         }
+
         function initTheme() {
             if (localStorage.getItem('theme_user_override') === 'true' && !localStorage.getItem('theme_mode')) {
                 localStorage.removeItem('theme_user_override');
@@ -59,11 +90,14 @@
             const mode = localStorage.getItem('theme_mode') || 'auto';
             const effectiveTheme = (mode === 'auto') ? getAutoTimeTheme() : mode;
             if (effectiveTheme === 'dark') {
-                document.documentElement.classList.add('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
+                document.documentElement.classList.add('dark');
+                document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
             } else {
-                document.documentElement.classList.remove('dark'); document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
+                document.documentElement.classList.remove('dark');
+                document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
             }
         }
+
         function toggleTheme() {
             if (typeof window.cycleThemeMode === 'function') {
                 window.cycleThemeMode();
@@ -71,50 +105,35 @@
                 const isDark = document.documentElement.classList.contains('dark');
                 const nextMode = isDark ? 'light' : 'dark';
                 localStorage.setItem('theme_mode', nextMode);
-                if (nextMode === 'dark') {
-                    document.documentElement.classList.add('dark');
-                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
-                } else {
-                    document.documentElement.classList.remove('dark');
-                    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light');
-                }
+                document.documentElement.classList.toggle('dark', nextMode === 'dark');
+                document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', nextMode);
             }
         }
+
         initTheme();
     </script>
-    <style>
-        * { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
-        .glass-nav {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-        }
-        .dark .glass-nav {
-            background: rgba(15, 23, 42, 0.92);
-            border-bottom: 1px solid rgba(51, 65, 85, 0.8);
-        }
-        .btn-gradient {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
-            transition: all 0.2s ease;
-        }
-        .btn-gradient:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
-        }
-    </style>
+
+    <!-- Alpine.js 3.x -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js" integrity="sha384-X9kJyAubVxnP0hcA+AMMs21U445qsnqhnUF8EBlEpP3a42Kh/JwWjlv2ZcvGfphb" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    @stack('head')
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-200">
+<body class="bg-gray-50 dark:bg-gray-950 text-navy-900 dark:text-gray-100 font-sans leading-relaxed min-h-screen flex flex-col antialiased selection:bg-emerald-600 selection:text-white transition-colors duration-200 motion-reduce:transition-none">
+
+    <!-- Skip to main content (A11y) -->
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-emerald-600 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-white">
+        Lewati ke konten utama
+    </a>
 
     <!-- STICKY TOP BAR: LIVE CLOCK & NAVBAR -->
     <div class="sticky top-0 z-50">
         <x-live-clock-bar />
-        <x-navbar active="dashboard" />
+        <x-navbar :active="$navActive ?? 'dashboard'" :transparent="$transparentNav ?? false" />
     </div>
 
     <!-- CONTENT DINAMIS -->
-    <main class="flex-1">
+    <main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
         {{ $slot ?? '' }}
         @yield('content')
     </main>
@@ -124,16 +143,6 @@
 
     <!-- Roomify AI Chatbot Concierge Component -->
     <x-ai-chat-widget />
-
-    <script>
-        document.addEventListener('click', function(e) {
-            const container = document.getElementById('user-menu-container');
-            const dropdown = document.getElementById('user-dropdown');
-            if (container && dropdown && !container.contains(e.target)) {
-                dropdown.classList.add('hidden');
-            }
-        });
-    </script>
 
     @stack('scripts')
 </body>

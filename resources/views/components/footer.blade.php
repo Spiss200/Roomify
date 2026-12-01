@@ -1,174 +1,161 @@
-<!-- Unified High-End Footer Component -->
-<footer class="bg-slate-950 text-slate-400 border-t border-slate-800/80 pt-16 pb-10 px-4 sm:px-6 lg:px-8 mt-auto select-none">
+<!-- Editorial 4-Column Footer Component -->
+<footer class="bg-gray-900 text-white border-t border-gray-800 pt-16 pb-10 px-4 sm:px-6 lg:px-8 mt-auto">
     <div class="max-w-7xl mx-auto">
 
-        <!-- Top Grid: 4 Columns -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <!-- Top Grid: 4 Columns (About, Explore, Support, Social) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
 
-            <!-- Col 1: Brand & Ontology Context -->
+            <!-- Col 1: About -->
             <div class="space-y-4">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group no-underline">
-                    <x-application-logo class="w-10 h-10 drop-shadow transition transform group-hover:scale-105" />
+                <a href="{{ route('home') }}"
+                   class="inline-flex items-center gap-3 group rounded-full pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                    <x-application-logo aria-hidden="true" class="w-10 h-10 drop-shadow transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none" />
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl font-black text-white tracking-tight group-hover:text-blue-400 transition">Roomify</span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-300 bg-blue-950/80 border border-blue-800/80 px-2 py-0.5 rounded-full">Medan</span>
+                        <div class="flex items-baseline gap-2">
+                            <span class="font-serif text-2xl tracking-tight text-white">Roomify<span class="italic text-emerald-400">.</span></span>
+                            <span class="text-[10px] font-semibold uppercase tracking-widest text-emerald-300 bg-emerald-950/80 border border-emerald-800/80 px-2.5 py-0.5 rounded-full">Medan</span>
                         </div>
-                        <p class="text-[10px] text-slate-400 font-medium">Smart Semantic Hotel & Tourism Navigator</p>
+                        <p class="text-[11px] text-gray-300 font-medium">Curated Stays &amp; Semantic Navigator</p>
                     </div>
                 </a>
 
-                <p class="text-xs text-slate-400 leading-relaxed">
-                    Platform pencarian dan pemesanan <strong class="text-slate-200">312 hotel</strong> di Kota Medan terhubung dengan <strong class="text-slate-200">24 landmark ikonik</strong>. Berbasis ontologi Web Semantik RDF/OWL dengan dukungan triplestore Apache Jena Fuseki.
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-300 pt-2">About</h2>
+                <p class="text-sm text-gray-300 leading-relaxed max-w-xs">
+                    Kurasi <strong class="text-white font-semibold">312 hotel</strong> pilihan di Kota Medan terhubung dengan <strong class="text-white font-semibold">24 landmark</strong> ikonik melalui ontologi RDF/OWL Apache Jena Fuseki.
                 </p>
 
-                <!-- System Operational Status Pill -->
-                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/50 border border-emerald-800/60 text-emerald-300 text-[11px] font-semibold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>Semua Sistem Operasional Normal</span>
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-800/70 text-emerald-300 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+                    <span>Semua Sistem Normal</span>
                 </div>
             </div>
 
-            <!-- Col 2: Landmark Populer Medan -->
+            <!-- Col 2: Explore -->
             <div>
-                <h4 class="text-white text-xs font-black uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <i class="fa-solid fa-landmark text-amber-400 text-xs"></i>
-                    <span>Landmark Populer</span>
-                </h4>
-                <ul class="space-y-2.5 text-xs">
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-300 mb-5">Explore</h2>
+                <ul class="space-y-3 text-sm">
                     <li>
-                        <a href="{{ url('/search?landmark=Istana+Maimun') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i> Istana Maimun
+                        <a href="{{ route('search') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Jelajahi 312 Hotel Medan
                         </a>
                     </li>
                     <li>
-                        <a href="{{ url('/search?landmark=Tjong+A+Fie+Mansion') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i> Tjong A Fie Mansion
+                        <a href="{{ url('/search?landmark=Istana+Maimun') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Dekat Istana Maimun
                         </a>
                     </li>
                     <li>
-                        <a href="{{ url('/search?landmark=Masjid+Raya+Al+Mashun') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i> Masjid Raya Al-Mashun
+                        <a href="{{ url('/search?landmark=Tjong+A+Fie+Mansion') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Dekat Tjong A Fie Mansion
                         </a>
                     </li>
                     <li>
-                        <a href="{{ url('/search?landmark=Lapangan+Merdeka') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i> Lapangan Merdeka (KM 0)
+                        <a href="{{ url('/search?landmark=Sun+Plaza') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Dekat Sun Plaza Medan
                         </a>
                     </li>
                     <li>
-                        <a href="{{ url('/search?landmark=Sun+Plaza') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-chevron-right text-[9px] text-slate-400"></i> Sun Plaza Medan
+                        <a href="{{ route('landmark.index') }}" class="text-gray-300 hover:text-white transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            Direktori 24 Landmark
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('landmark.index') }}" class="text-blue-400 hover:text-blue-300 font-bold transition flex items-center gap-1.5 pt-1">
-                            <span>Lihat Seluruh 24 Landmark</span>
-                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        <a href="{{ route('semantik.index') }}" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            SPARQL Playground &amp; Ontologi →
                         </a>
                     </li>
                 </ul>
             </div>
 
-            <!-- Col 3: Navigasi Platform -->
+            <!-- Col 3: Support -->
             <div>
-                <h4 class="text-white text-xs font-black uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <i class="fa-solid fa-compass text-blue-400 text-xs"></i>
-                    <span>Navigasi Platform</span>
-                </h4>
-                <ul class="space-y-2.5 text-xs">
-                    <li>
-                        <a href="{{ route('home') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-house text-[10px] text-slate-400"></i> Beranda Utama
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('search') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-magnifying-glass text-[10px] text-slate-400"></i> Cari & Filter 312 Hotel
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('landmark.index') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-map-location-dot text-[10px] text-slate-400"></i> Direktori 24 Landmark
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('semantik.index') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                            <i class="fa-solid fa-diagram-project text-[10px] text-slate-400"></i> SPARQL Playground & Ontologi
-                        </a>
-                    </li>
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-300 mb-5">Support</h2>
+                <ul class="space-y-3 text-sm text-gray-300">
+                    <li>Check-in <strong class="text-white font-semibold">14:00 WIB</strong> • Check-out <strong class="text-white font-semibold">12:00 WIB</strong></li>
+                    <li>Verifikasi Tamu: <strong class="text-white font-semibold">e-KTP 16 Digit</strong></li>
+                    <li>Navigasi Rute: <strong class="text-white font-semibold">Google Maps + OSRM</strong></li>
                     @auth
                         <li>
-                            <a href="{{ route('dashboard') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                                <i class="fa-solid fa-circle-user text-[10px] text-slate-400"></i> Dashboard Pengguna
+                            <a href="{{ route('dashboard') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                                Dashboard &amp; Riwayat Pesanan
                             </a>
                         </li>
                     @else
                         <li>
-                            <a href="{{ route('login') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                                <i class="fa-solid fa-right-to-bracket text-[10px] text-slate-400"></i> Masuk Akun
+                            <a href="{{ route('login') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                                Masuk Akun Member
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('register') }}" class="hover:text-white transition flex items-center gap-2 text-slate-400">
-                                <i class="fa-solid fa-user-plus text-[10px] text-slate-400"></i> Daftar Akun Baru
+                            <a href="{{ route('register') }}" class="text-gray-300 hover:text-white underline decoration-gray-600 underline-offset-4 transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                                Daftar Member Baru
                             </a>
                         </li>
                     @endauth
                 </ul>
             </div>
 
-            <!-- Col 4: Layanan & Ketentuan Reservasi -->
-            <div>
-                <h4 class="text-white text-xs font-black uppercase tracking-wider mb-4 flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-check text-emerald-400 text-xs"></i>
-                    <span>Ketentuan & Standar</span>
-                </h4>
-                <ul class="space-y-2.5 text-xs text-slate-400">
-                    <li class="flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
-                        <span>Waktu Check-in: <strong>14:00 WIB</strong></span>
+            <!-- Col 4: Social -->
+            <div class="space-y-5">
+                <h2 class="text-xs font-semibold uppercase tracking-widest text-gray-300">Social</h2>
+                <p class="text-sm text-gray-300 leading-relaxed">
+                    Ikuti kurasi akomodasi editorial dan pembaruan graf pengetahuan wisata Kota Medan.
+                </p>
+
+                <ul class="flex items-center gap-3">
+                    <li>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"
+                           aria-label="Instagram Roomify"
+                           class="w-10 h-10 rounded-full bg-gray-800 hover:bg-emerald-600 border border-gray-700 flex items-center justify-center text-gray-200 hover:text-white transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            <i class="fa-brands fa-instagram text-sm" aria-hidden="true"></i>
+                        </a>
                     </li>
-                    <li class="flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0"></span>
-                        <span>Waktu Check-out: <strong>12:00 WIB</strong></span>
+                    <li>
+                        <a href="https://x.com" target="_blank" rel="noopener noreferrer"
+                           aria-label="X Twitter Roomify"
+                           class="w-10 h-10 rounded-full bg-gray-800 hover:bg-emerald-600 border border-gray-700 flex items-center justify-center text-gray-200 hover:text-white transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            <i class="fa-brands fa-x-twitter text-sm" aria-hidden="true"></i>
+                        </a>
                     </li>
-                    <li class="flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0"></span>
-                        <span>Verifikasi Identitas: <strong>e-KTP 16 Digit</strong></span>
+                    <li>
+                        <a href="https://github.com/Spiss200/Roomify" target="_blank" rel="noopener noreferrer"
+                           aria-label="GitHub Roomify"
+                           class="w-10 h-10 rounded-full bg-gray-800 hover:bg-emerald-600 border border-gray-700 flex items-center justify-center text-gray-200 hover:text-white transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            <i class="fa-brands fa-github text-sm" aria-hidden="true"></i>
+                        </a>
                     </li>
-                    <li class="flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-                        <span>Navigasi Peta: <strong>Google Maps + OSRM</strong></span>
-                    </li>
-                    <li class="flex items-center gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0"></span>
-                        <span>Concierge Pintar: <strong>AI Chatbot 24/7</strong></span>
+                    <li>
+                        <a href="{{ route('semantik.index') }}"
+                           aria-label="SPARQL Endpoint Roomify"
+                           class="w-10 h-10 rounded-full bg-gray-800 hover:bg-emerald-600 border border-gray-700 flex items-center justify-center text-gray-200 hover:text-white transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                            <i class="fa-solid fa-diagram-project text-sm" aria-hidden="true"></i>
+                        </a>
                     </li>
                 </ul>
 
-                <!-- Triplestore Specs Badge -->
-                <div class="mt-4 p-3 rounded-xl bg-slate-900 border border-slate-800 text-[10px] text-slate-400 space-y-1">
+                <div class="p-3.5 rounded-2xl bg-gray-800/70 border border-gray-800 text-xs text-gray-300 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span>Basis Pengetahuan:</span>
-                        <span class="font-bold text-slate-200">12.483 Triples</span>
+                        <span>Basis Pengetahuan</span>
+                        <span class="font-semibold text-white">12.483 Triples</span>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span>SPARQL Triplestore:</span>
-                        <span class="font-bold text-indigo-400">Apache Jena Fuseki</span>
+                        <span>Triplestore</span>
+                        <span class="font-semibold text-emerald-400">Apache Jena Fuseki</span>
                     </div>
                 </div>
             </div>
 
         </div>
 
-        <!-- Bottom Copyright Bar -->
-        <div class="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+        <!-- Bottom Bar -->
+        <div class="pt-8 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-400 gap-4">
             <p>&copy; {{ date('Y') }} Roomify Medan. Seluruh hak cipta dilindungi undang-undang.</p>
-            <div class="flex items-center gap-4 text-xs">
-                <span>Tugas Besar Web Semantik • Kota Medan</span>
-                <span>•</span>
-                <a href="{{ route('semantik.index') }}" class="text-blue-400 hover:text-blue-300 font-semibold transition">Ontologi RDF/OWL</a>
+            <div class="flex items-center gap-4">
+                <span>Koleksi Hotel &amp; Web Semantik Kota Medan</span>
+                <span aria-hidden="true">•</span>
+                <a href="{{ route('semantik.index') }}" class="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400">
+                    Ontologi RDF/OWL
+                </a>
             </div>
         </div>
 

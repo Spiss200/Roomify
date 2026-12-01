@@ -1,84 +1,125 @@
-@props(['active' => ''])
+@props(['active' => '', 'transparent' => false, 'overlay' => false])
 
-<header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 transition-colors shadow-xs">
+@php
+    $isTransparent = filter_var($transparent, FILTER_VALIDATE_BOOLEAN);
+    $isOverlay = filter_var($overlay, FILTER_VALIDATE_BOOLEAN);
+@endphp
+
+<header
+    x-data="{
+        scrolled: false,
+        mobileOpen: false,
+        transparentMode: {{ $isTransparent ? 'true' : 'false' }},
+        init() {
+            this.scrolled = window.scrollY > 24;
+        }
+    }"
+    @scroll.window.passive="scrolled = window.scrollY > 24"
+    @keydown.escape.window="mobileOpen = false"
+    :class="(transparentMode && !scrolled && !mobileOpen)
+        ? 'bg-transparent border-transparent text-white shadow-none'
+        : 'bg-white/95 dark:bg-gray-950/95 backdrop-blur-md border-gray-100 dark:border-gray-800 text-navy-900 dark:text-white ' + (scrolled ? 'shadow-md' : 'shadow-sm')"
+    class="{{ $isOverlay ? 'fixed inset-x-0 top-0 z-50' : 'sticky top-0 z-40' }} border-b transition-colors duration-300 motion-reduce:transition-none {{ $isTransparent ? 'bg-transparent border-transparent text-white' : 'bg-white/95 dark:bg-gray-950/95 backdrop-blur-md border-gray-100 dark:border-gray-800 text-navy-900 dark:text-white shadow-sm' }}"
+>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex items-center justify-between h-16 lg:h-20 gap-4">
 
             <!-- Brand Logo -->
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 group shrink-0 no-underline">
-                <x-application-logo class="w-9 h-9 drop-shadow-xs transition transform group-hover:scale-105" />
-                <div class="flex items-center gap-2">
-                    <span class="text-xl font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-                        Roomify
+            <a href="{{ route('home') }}"
+               class="flex items-center gap-2.5 group shrink-0 rounded-full py-1 pr-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                <x-application-logo aria-hidden="true" class="w-9 h-9 drop-shadow-sm transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:transform-none" />
+                <div class="flex items-baseline gap-2">
+                    <span
+                        :class="(transparentMode && !scrolled && !mobileOpen) ? 'text-white' : 'text-navy-900 dark:text-white'"
+                        class="font-serif text-2xl tracking-tight leading-none transition-colors duration-200 motion-reduce:transition-none {{ $isTransparent ? 'text-white' : 'text-navy-900 dark:text-white' }}">
+                        Roomify<span class="italic text-emerald-500">.</span>
                     </span>
-                    <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/70 border border-blue-200/80 dark:border-blue-800/80 px-2 py-0.5 rounded-full">
+                    <span
+                        :class="(transparentMode && !scrolled && !mobileOpen)
+                            ? 'text-white/95 bg-white/15 border-white/25'
+                            : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200/80 dark:border-emerald-800/70'"
+                        class="hidden sm:inline-flex items-center text-[10px] font-semibold uppercase tracking-widest border px-2.5 py-0.5 rounded-full {{ $isTransparent ? 'text-white/95 bg-white/15 border-white/25' : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border-emerald-200/80 dark:border-emerald-800/70' }}">
                         Medan
                     </span>
                 </div>
             </a>
 
-            <!-- Navigation Links -->
-            <nav class="hidden md:flex items-center gap-1">
-                <a href="{{ route('home') }}"
-                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition {{ $active === 'home' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60' }}">
-                    <i class="fa-solid fa-house mr-1.5 text-xs {{ $active === 'home' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}"></i>
-                    Beranda
-                </a>
-                <a href="{{ route('search') }}"
-                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition {{ $active === 'search' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60' }}">
-                    <i class="fa-solid fa-magnifying-glass mr-1.5 text-xs {{ $active === 'search' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}"></i>
-                    Cari Hotel
-                </a>
-                <a href="{{ route('landmark.index') }}"
-                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition {{ $active === 'landmarks' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60' }}">
-                    <i class="fa-solid fa-landmark mr-1.5 text-xs {{ $active === 'landmarks' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}"></i>
-                    Landmark Medan
-                </a>
-                <a href="{{ route('semantik.index') }}"
-                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition {{ $active === 'semantik' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-white hover:bg-slate-100/70 dark:hover:bg-slate-800/60' }}">
-                    <i class="fa-solid fa-diagram-project mr-1.5 text-xs {{ $active === 'semantik' ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400' }}"></i>
-                    Web Semantik
-                </a>
+            <!-- Primary Navigation Links -->
+            <nav aria-label="Utama" class="hidden md:flex items-center gap-1">
+                @php
+                    $navItems = [
+                        ['key' => 'home',      'label' => 'Beranda',      'href' => route('home'),           'icon' => 'fa-house'],
+                        ['key' => 'search',    'label' => 'Cari Hotel',   'href' => route('search'),         'icon' => 'fa-magnifying-glass'],
+                        ['key' => 'landmarks', 'label' => 'Landmark',     'href' => route('landmark.index'), 'icon' => 'fa-landmark'],
+                        ['key' => 'semantik',  'label' => 'Web Semantik', 'href' => route('semantik.index'), 'icon' => 'fa-diagram-project'],
+                    ];
+                @endphp
+
+                @foreach($navItems as $item)
+                    @php $isActive = $active === $item['key']; @endphp
+                    <a href="{{ $item['href'] }}"
+                       @if($isActive) aria-current="page" @endif
+                       :class="(transparentMode && !scrolled && !mobileOpen)
+                           ? '{{ $isActive ? 'bg-white/20 text-white font-semibold underline decoration-emerald-400 decoration-2 underline-offset-4' : 'text-white/90 hover:text-white hover:bg-white/10' }}'
+                           : '{{ $isActive ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold underline decoration-emerald-600 decoration-2 underline-offset-4' : 'text-gray-700 dark:text-gray-200 hover:text-navy-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-gray-800/70' }}'"
+                       class="px-4 py-2 rounded-full text-sm font-medium transition-colors duration-150 motion-reduce:transition-none inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 {{ $isTransparent ? ($isActive ? 'bg-white/20 text-white font-semibold' : 'text-white/90 hover:text-white') : ($isActive ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold underline decoration-emerald-600 decoration-2 underline-offset-4' : 'text-gray-700 dark:text-gray-200 hover:text-navy-900 dark:hover:text-white hover:bg-gray-100/80 dark:hover:bg-gray-800/70') }}">
+                        <i class="fa-solid {{ $item['icon'] }} text-xs opacity-80" aria-hidden="true"></i>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
             </nav>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-2.5 shrink-0">
                 <!-- Theme Switcher Toggle -->
                 <button type="button"
-                        onclick="cycleThemeMode()"
-                        class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition focus-visible:outline-2 focus-visible:outline-blue-600"
-                        aria-label="Ganti Tema"
-                        title="Ganti Tema">
-                    <i class="fa-solid fa-moon hidden dark:inline text-amber-300 text-sm"></i>
-                    <i class="fa-solid fa-sun inline dark:hidden text-amber-500 text-sm"></i>
+                        onclick="if (typeof cycleThemeMode === 'function') { cycleThemeMode(); } else if (typeof toggleTheme === 'function') { toggleTheme(); }"
+                        :class="(transparentMode && !scrolled && !mobileOpen)
+                            ? 'text-white bg-white/15 hover:bg-white/25 border-white/20'
+                            : 'text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border-gray-200/80 dark:border-gray-700'"
+                        class="w-10 h-10 rounded-full border flex items-center justify-center transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 {{ $isTransparent ? 'text-white bg-white/15 border-white/20' : 'text-gray-700 dark:text-gray-200 bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 border-gray-200/80 dark:border-gray-700' }}"
+                        aria-label="Ganti tema tampilan">
+                    <i class="fa-solid fa-moon hidden dark:inline text-amber-300 text-sm" aria-hidden="true"></i>
+                    <i class="fa-solid fa-sun inline dark:hidden text-amber-500 text-sm" aria-hidden="true"></i>
                 </button>
 
                 @auth
-                    <!-- Authenticated User Profile Dropdown / Link -->
                     <a href="{{ route('dashboard') }}"
-                       class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-                        <i class="fa-solid fa-circle-user text-blue-600 dark:text-blue-400 text-base"></i>
+                       :class="(transparentMode && !scrolled && !mobileOpen)
+                           ? 'bg-white/15 hover:bg-white/25 text-white border-white/25'
+                           : 'bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 text-navy-900 dark:text-white border-gray-200 dark:border-gray-700 shadow-sm'"
+                       class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                        <i class="fa-solid fa-circle-user text-emerald-600 dark:text-emerald-400 text-base" aria-hidden="true"></i>
                         <span class="max-w-[120px] truncate hidden sm:inline">{{ Auth::user()->name }}</span>
                     </a>
                 @else
-                    <!-- Guest Login & Register Buttons -->
                     <a href="{{ route('login') }}"
-                       class="text-xs sm:text-sm font-semibold text-slate-600 hover:text-blue-600 dark:text-slate-300 dark:hover:text-white px-3 py-2 transition hidden sm:inline-block">
+                       :class="(transparentMode && !scrolled && !mobileOpen)
+                           ? 'text-white hover:bg-white/10'
+                           : 'text-gray-700 dark:text-gray-200 hover:text-navy-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800'"
+                       class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
                         Masuk
                     </a>
                     <a href="{{ route('register') }}"
-                       class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-xl shadow-xs hover:shadow-sm transition">
-                        <i class="fa-solid fa-user-plus text-xs"></i>
+                       class="inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded-full shadow-sm hover:shadow-md transition-all duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                        <i class="fa-solid fa-user-plus text-xs" aria-hidden="true"></i>
                         <span>Daftar</span>
                     </a>
                 @endauth
 
                 <!-- Mobile Hamburger Toggle -->
                 <button type="button"
-                        onclick="document.getElementById('mobile-global-nav').classList.toggle('hidden')"
-                        class="md:hidden w-9 h-9 flex items-center justify-center rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                        aria-label="Menu navigasi">
-                    <i class="fa-solid fa-bars text-base"></i>
+                        @click="mobileOpen = !mobileOpen"
+                        onclick="if (!window.Alpine) { document.getElementById('mobile-global-nav')?.classList.toggle('hidden'); }"
+                        :aria-expanded="mobileOpen.toString()"
+                        aria-controls="mobile-global-nav"
+                        aria-label="Buka menu navigasi"
+                        :class="(transparentMode && !scrolled && !mobileOpen)
+                            ? 'text-white hover:bg-white/15 border-white/20'
+                            : 'text-navy-900 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 border-gray-200/80 dark:border-gray-700'"
+                        class="md:hidden w-10 h-10 flex items-center justify-center rounded-full border transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
+                    <i class="fa-solid fa-bars text-base" x-show="!mobileOpen" aria-hidden="true"></i>
+                    <i class="fa-solid fa-xmark text-base" x-show="mobileOpen" style="display:none;" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -86,29 +127,38 @@
     </div>
 
     <!-- Mobile Drawer Menu -->
-    <div id="mobile-global-nav" class="hidden md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/98 dark:bg-slate-900/98 px-4 py-3 space-y-1.5 shadow-xl backdrop-blur-md">
-        <a href="{{ route('home') }}" class="block px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold {{ $active === 'home' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-            <i class="fa-solid fa-house mr-2 text-blue-500"></i> Beranda
-        </a>
-        <a href="{{ route('search') }}" class="block px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold {{ $active === 'search' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-            <i class="fa-solid fa-magnifying-glass mr-2 text-blue-500"></i> Cari Hotel
-        </a>
-        <a href="{{ route('landmark.index') }}" class="block px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold {{ $active === 'landmarks' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-            <i class="fa-solid fa-landmark mr-2 text-blue-500"></i> Landmark Medan
-        </a>
-        <a href="{{ route('semantik.index') }}" class="block px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold {{ $active === 'semantik' ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
-            <i class="fa-solid fa-diagram-project mr-2 text-blue-500"></i> Web Semantik
-        </a>
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+    <div id="mobile-global-nav"
+         x-show="mobileOpen"
+         x-transition:enter="transition ease-out duration-200 motion-reduce:transition-none"
+         x-transition:enter-start="opacity-0 -translate-y-2 motion-reduce:transform-none"
+         x-transition:enter-end="opacity-100 translate-y-0 motion-reduce:transform-none"
+         x-transition:leave="transition ease-in duration-150 motion-reduce:transition-none"
+         x-transition:leave-start="opacity-100 translate-y-0 motion-reduce:transform-none"
+         x-transition:leave-end="opacity-0 -translate-y-2 motion-reduce:transform-none"
+         class="hidden md:hidden border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-950 px-4 py-4 space-y-1.5 shadow-xl text-navy-900 dark:text-white"
+         :class="mobileOpen ? '!block' : 'hidden'">
+        <nav aria-label="Menu seluler" class="space-y-1">
+            @foreach($navItems as $item)
+                @php $isActive = $active === $item['key']; @endphp
+                <a href="{{ $item['href'] }}"
+                   @if($isActive) aria-current="page" @endif
+                   class="flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-semibold transition-colors {{ $isActive ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 underline decoration-emerald-600 underline-offset-4' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800' }}">
+                    <i class="fa-solid {{ $item['icon'] }} text-emerald-600 dark:text-emerald-400 w-4 text-center" aria-hidden="true"></i>
+                    <span>{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </nav>
+
+        <div class="pt-3 mt-2 border-t border-gray-100 dark:border-gray-800 flex items-center gap-2">
             @auth
-                <a href="{{ route('dashboard') }}" class="w-full text-center py-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 font-bold text-xs">
+                <a href="{{ route('dashboard') }}" class="w-full text-center py-2.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-semibold text-sm">
                     Dashboard ({{ Auth::user()->name }})
                 </a>
             @else
-                <a href="{{ route('login') }}" class="w-1/2 text-center py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs">
+                <a href="{{ route('login') }}" class="w-1/2 text-center py-2.5 rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 font-semibold text-sm">
                     Masuk
                 </a>
-                <a href="{{ route('register') }}" class="w-1/2 text-center py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-xs">
+                <a href="{{ route('register') }}" class="w-1/2 text-center py-2.5 rounded-full bg-emerald-600 text-white font-semibold text-sm shadow-sm">
                     Daftar
                 </a>
             @endauth
