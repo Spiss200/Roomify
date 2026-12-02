@@ -51,7 +51,7 @@
                 window.setThemeMode(nextMode);
             } else {
                 document.documentElement.classList.toggle('dark', nextDark);
-                document.querySelector('meta[name=\"color-scheme\"]')?.setAttribute('content', nextMode);
+                document.querySelector('meta[name=color-scheme]')?.setAttribute('content', nextMode);
                 window.dispatchEvent(new CustomEvent('roomify:theme-changed', { detail: { mode: nextMode, effective: nextMode } }));
             }
             this.darkMode = nextDark;

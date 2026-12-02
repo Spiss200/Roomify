@@ -20,14 +20,9 @@
     <x-slot name="title">Checkout 3 Langkah: {{ $hotel['nama'] }} — Roomify</x-slot>
     <x-slot name="description">Lengkapi pemesanan kamar di {{ $hotel['nama'] }} dalam 3 langkah mudah dengan rincian harga transparan termasuk pajak 11%.</x-slot>
 
-    <div x-data="{
+    <div x-data="roomifyCheckoutForm({
             step: {{ $initialStep }},
-            submitting: false,
             holdKey: @js('roomify_hold_until_' . ($idempotencyKey ?? 'default')),
-            holdSeconds: 900,
-            holdExpired: false,
-            holdTimer: null,
-            holdAnnouncement: '',
             roomType: @js($defaultRoom),
             roomPrice: {{ $initialPrice }},
             checkin: @js(old('checkin', $checkin)),
@@ -37,147 +32,8 @@
             noKtp: @js(old('no_ktp', '')),
             guestEmail: @js(old('email', Auth::user()?->email ?? '')),
             guestPhone: @js(old('phone', '')),
-            specialRequests: @js(old('special_requests', '')),
-            stepError: '',
-            init() {
-                this.initRoomHold();
-            },
-            initRoomHold() {
-                let deadline = Date.now() + 900000;
-                try {
-                    const saved = sessionStorage.getItem(this.holdKey);
-                    if (saved) {
-                        const parsed = parseInt(saved, 10);
-                        if (!Number.isNaN(parsed)) deadline = parsed;
-                    } else {
-                        sessionStorage.setItem(this.holdKey, String(deadline));
-                    }
-                } catch (e) {}
-                this.startHoldTicker(deadline);
-            },
-            startHoldTicker(deadline) {
-                if (this.holdTimer) clearInterval(this.holdTimer);
-                let warnedThreeMin = false;
-                const tick = () => {
-                    const diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-                    this.holdSeconds = diff;
-                    if (diff > 0 && diff <= 180 && !warnedThreeMin) {
-                        warnedThreeMin = true;
-                        this.holdAnnouncement = 'Perhatian: tahanan kamar tersisa 3 menit.';
-                    }
-                    if (diff <= 0) {
-                        this.holdExpired = true;
-                        this.holdAnnouncement = 'Tahanan kamar berakhir. Silakan muat ulang tahanan 15 menit baru atau pilih kamar lain.';
-                        clearInterval(this.holdTimer);
-                        this.holdTimer = null;
-                    }
-                };
-                tick();
-                this.holdTimer = setInterval(tick, 1000);
-            },
-            refreshRoomHold() {
-                const newDeadline = Date.now() + 900000;
-                this.holdExpired = false;
-                this.holdSeconds = 900;
-                this.holdAnnouncement = 'Tahanan kamar diperbarui selama 15 menit.';
-                try {
-                    sessionStorage.setItem(this.holdKey, String(newDeadline));
-                } catch (e) {}
-                this.startHoldTicker(newDeadline);
-            },
-            formatHoldTime() {
-                const mins = String(Math.floor(this.holdSeconds / 60)).padStart(2, '0');
-                const secs = String(this.holdSeconds % 60).padStart(2, '0');
-                return mins + ':' + secs;
-            },
-            selectRoom(type, price) {
-                this.roomType = type;
-                this.roomPrice = Number(price) || 0;
-                this.stepError = '';
-            },
-            onCheckinChange() {
-                if (!this.checkin) return;
-                const d = new Date(this.checkin);
-                d.setDate(d.getDate() + 1);
-                const minCo = d.toISOString().split('T')[0];
-                const coEl = this.$refs.checkoutInput;
-                if (coEl) coEl.min = minCo;
-                if (!this.checkout || this.checkout <= this.checkin) {
-                    this.checkout = minCo;
-                }
-            },
-            nights() {
-                if (!this.checkin || !this.checkout) return 0;
-                const d1 = new Date(this.checkin);
-                const d2 = new Date(this.checkout);
-                const diff = Math.round((d2 - d1) / 86400000);
-                return Math.max(0, Number.isNaN(diff) ? 0 : diff);
-            },
-            subtotal() {
-                return (Number(this.roomPrice) || 0) * this.nights();
-            },
-            tax() {
-                return Math.round(this.subtotal() * 0.11);
-            },
-            total() {
-                return this.subtotal() + this.tax();
-            },
-            formatRp(val) {
-                return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
-            },
-            goToStep(target) {
-                this.stepError = '';
-                if (target > this.step) {
-                    if (this.step === 1) {
-                        if (!this.roomType || Number(this.roomPrice) <= 0) {
-                            this.stepError = 'Pilih tipe kamar terlebih dahulu untuk melanjutkan.';
-                            return;
-                        }
-                        if (!this.checkin || !this.checkout || this.nights() < 1) {
-                            this.stepError = 'Tanggal check-out wajib minimal 1 hari setelah tanggal check-in.';
-                            return;
-                        }
-                    }
-                    if (this.step === 2) {
-                        const nameInput = this.$refs.nameInput;
-                        const ktpInput = this.$refs.ktpInput;
-                        const emailInput = this.$refs.emailInput;
-                        const phoneInput = this.$refs.phoneInput;
-                        const fields = [nameInput, ktpInput, emailInput, phoneInput].filter(Boolean);
-                        for (const f of fields) {
-                            if (!f.checkValidity()) {
-                                f.reportValidity();
-                                f.focus();
-                                return;
-                            }
-                        }
-                    }
-                }
-                this.step = target;
-                this.$nextTick(() => {
-                    const heading = document.getElementById('step-' + target + '-heading');
-                    if (heading) heading.focus();
-                    window.scrollTo({
-                        top: 0,
-                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-                    });
-                });
-            },
-            handleFinalSubmit(e) {
-                if (this.holdExpired) {
-                    e.preventDefault();
-                    this.stepError = 'Tahanan kamar berakhir. Klik "Perbarui Tahanan 15 Menit" untuk melanjutkan.';
-                    return;
-                }
-                const form = e.target;
-                if (!form.checkValidity()) {
-                    e.preventDefault();
-                    form.reportValidity();
-                    return;
-                }
-                this.submitting = true;
-            }
-        }"
+            specialRequests: @js(old('special_requests', ''))
+        })"
         class="bg-gray-50 dark:bg-gray-950 min-h-screen py-8 sm:py-10">
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -721,4 +577,179 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+    <script>
+        window.roomifyCheckoutForm = function (cfg) {
+            return {
+                step: cfg.step || 1,
+                submitting: false,
+                holdKey: cfg.holdKey,
+                holdSeconds: 900,
+                holdExpired: false,
+                holdTimer: null,
+                holdAnnouncement: '',
+                roomType: cfg.roomType || '',
+                roomPrice: Number(cfg.roomPrice) || 0,
+                checkin: cfg.checkin || '',
+                checkout: cfg.checkout || '',
+                guests: Number(cfg.guests) || 1,
+                guestName: cfg.guestName || '',
+                noKtp: cfg.noKtp || '',
+                guestEmail: cfg.guestEmail || '',
+                guestPhone: cfg.guestPhone || '',
+                specialRequests: cfg.specialRequests || '',
+                stepError: '',
+                init() {
+                    this.initRoomHold();
+                },
+                initRoomHold() {
+                    let deadline = Date.now() + 900000;
+                    try {
+                        const saved = sessionStorage.getItem(this.holdKey);
+                        if (saved) {
+                            const parsed = parseInt(saved, 10);
+                            if (!Number.isNaN(parsed)) deadline = parsed;
+                        } else {
+                            sessionStorage.setItem(this.holdKey, String(deadline));
+                        }
+                    } catch (e) {}
+                    this.startHoldTicker(deadline);
+                },
+                startHoldTicker(deadline) {
+                    if (this.holdTimer) clearInterval(this.holdTimer);
+                    let warnedThreeMin = false;
+                    const tick = () => {
+                        const diff = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+                        this.holdSeconds = diff;
+                        if (diff > 0 && diff <= 180 && !warnedThreeMin) {
+                            warnedThreeMin = true;
+                            this.holdAnnouncement = 'Perhatian: tahanan kamar tersisa 3 menit.';
+                        }
+                        if (diff <= 0) {
+                            this.holdExpired = true;
+                            this.holdAnnouncement = 'Tahanan kamar berakhir. Silakan muat ulang tahanan 15 menit baru atau pilih kamar lain.';
+                            clearInterval(this.holdTimer);
+                            this.holdTimer = null;
+                        }
+                    };
+                    tick();
+                    this.holdTimer = setInterval(tick, 1000);
+                },
+                refreshRoomHold() {
+                    const newDeadline = Date.now() + 900000;
+                    this.holdExpired = false;
+                    this.holdSeconds = 900;
+                    this.holdAnnouncement = 'Tahanan kamar diperbarui selama 15 menit.';
+                    try {
+                        sessionStorage.setItem(this.holdKey, String(newDeadline));
+                    } catch (e) {}
+                    this.startHoldTicker(newDeadline);
+                },
+                formatHoldTime() {
+                    const mins = String(Math.floor(this.holdSeconds / 60)).padStart(2, '0');
+                    const secs = String(this.holdSeconds % 60).padStart(2, '0');
+                    return mins + ':' + secs;
+                },
+                selectRoom(type, price) {
+                    this.roomType = type;
+                    this.roomPrice = Number(price) || 0;
+                    this.stepError = '';
+                },
+                onCheckinChange() {
+                    if (!this.checkin) return;
+                    const d = new Date(this.checkin);
+                    d.setDate(d.getDate() + 1);
+                    const minCo = d.toISOString().split('T')[0];
+                    const coEl = this.$refs.checkoutInput;
+                    if (coEl) coEl.min = minCo;
+                    if (!this.checkout || this.checkout <= this.checkin) {
+                        this.checkout = minCo;
+                    }
+                },
+                nights() {
+                    if (!this.checkin || !this.checkout) return 0;
+                    const d1 = new Date(this.checkin);
+                    const d2 = new Date(this.checkout);
+                    const diff = Math.round((d2 - d1) / 86400000);
+                    return Math.max(0, Number.isNaN(diff) ? 0 : diff);
+                },
+                subtotal() {
+                    return (Number(this.roomPrice) || 0) * this.nights();
+                },
+                tax() {
+                    return Math.round(this.subtotal() * 0.11);
+                },
+                total() {
+                    return this.subtotal() + this.tax();
+                },
+                formatRp(val) {
+                    return 'Rp ' + Number(val || 0).toLocaleString('id-ID');
+                },
+                goToStep(target) {
+                    this.stepError = '';
+                    if (target > this.step) {
+                        if (this.step === 1) {
+                            if (!this.roomType || Number(this.roomPrice) <= 0) {
+                                this.stepError = 'Pilih tipe kamar terlebih dahulu untuk melanjutkan.';
+                                return;
+                            }
+                            if (!this.checkin || !this.checkout || this.nights() < 1) {
+                                this.stepError = 'Tanggal check-out wajib minimal 1 hari setelah tanggal check-in.';
+                                return;
+                            }
+                        }
+                        if (this.step === 2 || target === 3) {
+                            const fields = [this.$refs.nameInput, this.$refs.ktpInput, this.$refs.emailInput, this.$refs.phoneInput].filter(Boolean);
+                            for (const f of fields) {
+                                if (!f.checkValidity()) {
+                                    this.step = 2;
+                                    this.$nextTick(() => {
+                                        f.reportValidity();
+                                        f.focus();
+                                    });
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                    this.step = target;
+                    this.$nextTick(() => {
+                        const heading = document.getElementById('step-' + target + '-heading');
+                        if (heading) heading.focus();
+                        window.scrollTo({
+                            top: 0,
+                            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+                        });
+                    });
+                },
+                handleFinalSubmit(e) {
+                    if (this.holdExpired) {
+                        e.preventDefault();
+                        this.stepError = 'Tahanan kamar berakhir. Klik "Perbarui Tahanan 15 Menit" untuk melanjutkan.';
+                        return;
+                    }
+                    const form = e.target;
+                    const firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) {
+                        e.preventDefault();
+                        if (['room_type', 'checkin', 'checkout', 'guests'].includes(firstInvalid.name)) {
+                            this.step = 1;
+                        } else if (['name', 'no_ktp', 'email', 'phone', 'special_requests'].includes(firstInvalid.name)) {
+                            this.step = 2;
+                        } else {
+                            this.step = 3;
+                        }
+                        this.$nextTick(() => {
+                            firstInvalid.reportValidity();
+                            firstInvalid.focus();
+                        });
+                        return;
+                    }
+                    this.submitting = true;
+                }
+            };
+        };
+    </script>
+    @endpush
 </x-app-layout>
