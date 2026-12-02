@@ -3,7 +3,7 @@
         Dashboard Member – Roomify
     </x-slot>
 
-    <div class="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="py-10 w-[92%] max-w-[1536px] mx-auto">
 
         <!-- Welcome Banner -->
         <div class="rounded-3xl p-6 sm:p-8 mb-8 text-white relative overflow-hidden shadow-xl"

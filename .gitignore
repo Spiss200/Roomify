@@ -48,3 +48,5 @@ hasil_sparql.txt
 *.zip
 *.sql.gz
 >>>>>>> 1c7e930c0a16c989b1a0ef262be6a27508bfb980
+.env.bak
+roomify

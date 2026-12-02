@@ -73,14 +73,13 @@
 <body class="min-h-screen bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-200 flex flex-col justify-between">
 
 <div>
-    {{-- LIVE SYSTEM CLOCK BAR & NAVBAR --}}
+    {{-- STICKY NAVBAR --}}
     <div class="sticky top-0 z-50">
-        <x-live-clock-bar />
         <x-navbar active="search" />
     </div>
 
     {{-- PROGRESS STEPS --}}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="w-[92%] max-w-[1536px] mx-auto py-6">
         <div class="flex items-center justify-center gap-1 sm:gap-2 mb-8">
             <div class="flex flex-col items-center">
                 <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shadow-md">

@@ -40,7 +40,7 @@
 
         <!-- Breadcrumb Bar -->
         <div class="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800">
-            <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
+            <nav aria-label="Breadcrumb" class="w-[92%] max-w-[1536px] mx-auto py-3 flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
                 <a href="{{ url('/') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Beranda</a>
                 <i class="fa-solid fa-chevron-right text-[9px] text-gray-400" aria-hidden="true"></i>
                 <a href="{{ url('/search') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Cari Hotel</a>
@@ -49,7 +49,7 @@
             </nav>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+        <div class="w-[92%] max-w-[1536px] mx-auto py-6 sm:py-8 space-y-8">
 
             <!-- PHOTO GALLERY (Editorial Mosaic + Strip) -->
             @if(!empty($gallery))
@@ -223,10 +223,16 @@
                                 </span>
                             @endif
 
-                            <span class="text-xs text-gray-600 dark:text-gray-400 font-medium inline-flex items-center gap-1">
-                                <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
-                                <span>{{ $dbReviewCount > 0 ? $dbReviewCount : ($hotel['jumlahReview'] ?? '—') }} ulasan</span>
-                            </span>
+                            @php
+                                $hotelReviewCount = (int) preg_replace('/\D/', '', (string) ($hotel['jumlahReview'] ?? '0'));
+                                $displayReviewCount = $dbReviewCount > 0 ? $dbReviewCount : $hotelReviewCount;
+                            @endphp
+                            @if($displayReviewCount > 0)
+                                <span class="text-xs text-gray-600 dark:text-gray-400 font-medium inline-flex items-center gap-1">
+                                    <i class="fa-regular fa-comment-dots" aria-hidden="true"></i>
+                                    <span>{{ $displayReviewCount }} ulasan</span>
+                                </span>
+                            @endif
                             @if($dbReviewCount > 0)
                                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                     <i class="fa-solid fa-circle-check text-[10px]" aria-hidden="true"></i>
@@ -690,9 +696,11 @@
                                                 <i class="fa-solid fa-star {{ $i <= round($ratingVal) ? 'text-amber-500' : 'text-gray-300 dark:text-gray-700' }} text-xs" aria-hidden="true"></i>
                                             @endfor
                                         </div>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">
-                                            {{ $dbReviewCount > 0 ? $dbReviewCount . ' ulasan Verified stay' : ($hotel['jumlahReview'] ?? '0') . ' ulasan' }}
-                                        </p>
+                                        @if($displayReviewCount > 0)
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                                {{ $dbReviewCount > 0 ? $dbReviewCount . ' ulasan Verified stay' : $displayReviewCount . ' ulasan' }}
+                                            </p>
+                                        @endif
                                     </div>
                                 </div>
                             @endif
@@ -884,7 +892,9 @@
                                     <div class="flex items-center gap-1.5 mt-2 text-xs text-gray-300">
                                         <i class="fa-solid fa-star text-amber-400" aria-hidden="true"></i>
                                         <span class="text-white font-semibold">{{ number_format($ratingVal, 1) }}</span>
-                                        <span>&middot; {{ $hotel['jumlahReview'] ?? 0 }} ulasan</span>
+                                        @if($displayReviewCount > 0)
+                                            <span>&middot; {{ $displayReviewCount }} ulasan</span>
+                                        @endif
                                     </div>
                                 @endif
                             </div>

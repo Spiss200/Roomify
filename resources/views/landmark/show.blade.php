@@ -8,7 +8,7 @@
          about="https://roomify.example/ontology#{{ $landmark['id'] }}"
          class="bg-gray-50 dark:bg-gray-950 min-h-screen">
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+        <div class="w-[92%] max-w-[1536px] mx-auto py-8 space-y-10">
 
             <!-- Breadcrumb -->
             <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-400">

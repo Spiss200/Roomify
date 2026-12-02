@@ -116,13 +116,12 @@
 </head>
 <body class="antialiased min-h-screen">
 
-    <!-- Top Live System Clock & Unified Navbar -->
+    <!-- Unified Navbar -->
     <div class="sticky top-0 z-50">
-        <x-live-clock-bar />
         <x-navbar active="semantik" />
     </div>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+    <main class="w-[92%] max-w-[1536px] mx-auto py-8 space-y-10">
 
         <!-- Hero Header -->
         <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm">

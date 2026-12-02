@@ -26,7 +26,7 @@
         <!-- Editorial Hero Header -->
         <section aria-labelledby="msbd-heading" class="relative overflow-hidden bg-navy-900 text-white border-b border-gray-800">
             <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950/80"></div>
-            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="relative w-[92%] max-w-[1536px] mx-auto py-12 sm:py-16">
                 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
                     <div class="max-w-3xl space-y-3">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold tracking-wider uppercase">
@@ -67,7 +67,7 @@
         </section>
 
         <!-- Main Demo Grid -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div class="w-[92%] max-w-[1536px] mx-auto py-10 space-y-6">
 
             {{-- Seksi 1: Summary Cards --}}
             <section id="sec-s1" aria-labelledby="heading-s1" class="scroll-mt-28 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl p-6 shadow-sm">

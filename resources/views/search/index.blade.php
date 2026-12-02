@@ -191,17 +191,16 @@
     <div id="top-loader"></div>
 
     <!-- ============================================================
-         STICKY TOP BAR: LIVE CLOCK & GLASS NAVBAR
+         STICKY TOP BAR: GLASS NAVBAR
     ============================================================ -->
     <div class="sticky top-0 z-50">
-        <x-live-clock-bar />
         <x-navbar active="search" />
     </div>
 
     <!-- ============================================================
          MAIN CONTENT
     ============================================================ -->
-    <main class="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
+    <main class="w-[92%] max-w-[1536px] mx-auto py-8">
 
         <!-- Page Header -->
         <header class="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-gray-100 dark:border-gray-800">

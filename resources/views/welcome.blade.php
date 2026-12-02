@@ -6,7 +6,7 @@
          HERO SECTION PREMIUM (FULL-BLEED BACKDROP + GLASSMORPHIC SEARCH)
     ===================================================================== --}}
     <section aria-labelledby="hero-heading"
-             class="relative min-h-[92vh] flex items-center justify-center pt-32 sm:pt-36 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden bg-navy-950">
+             class="relative min-h-[92vh] flex items-center justify-center pt-32 sm:pt-36 pb-20 overflow-hidden bg-navy-950">
 
         <!-- Full-bleed Hero LCP Image -->
         <img src="{{ asset('images/landmarks/masjid-raya.jpg') }}"
@@ -21,7 +21,7 @@
         <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-b from-navy-950/85 via-navy-900/55 to-navy-950/90"></div>
         <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-r from-navy-950/60 via-transparent to-emerald-950/40"></div>
 
-        <div class="max-w-6xl mx-auto w-full relative z-10">
+        <div class="w-[92%] max-w-[1536px] mx-auto relative z-10">
 
             <!-- Editorial Hero Copy -->
             <div class="text-center max-w-4xl mx-auto mb-10 sm:mb-12 space-y-5">
@@ -232,8 +232,8 @@
     {{-- =====================================================================
          HOTEL PILIHAN PREMIUM MEDAN
     ===================================================================== --}}
-    <section id="hotel-pilihan" data-reveal class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
-        <div class="max-w-7xl mx-auto">
+    <section id="hotel-pilihan" data-reveal class="py-20 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
+        <div class="w-[92%] max-w-[1536px] mx-auto">
 
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
                 <div>
@@ -329,8 +329,8 @@
     {{-- =====================================================================
          DESTINASI LANDMARK MEDAN (24 ICONIC LANDMARKS)
     ===================================================================== --}}
-    <section id="destinasi" data-reveal class="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
-        <div class="max-w-7xl mx-auto">
+    <section id="destinasi" data-reveal class="py-20 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800">
+        <div class="w-[92%] max-w-[1536px] mx-auto">
 
             <div class="text-center max-w-3xl mx-auto mb-14">
                 <span class="inline-block text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-200/80 dark:border-emerald-800/70">
@@ -417,8 +417,8 @@
     {{-- =====================================================================
          KEUNGGULAN MEMESAN DI ROOMIFY
     ===================================================================== --}}
-    <section id="keunggulan" data-reveal class="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
-        <div class="max-w-7xl mx-auto">
+    <section id="keunggulan" data-reveal class="py-20 bg-gray-50 dark:bg-gray-950 border-t border-gray-100 dark:border-gray-800">
+        <div class="w-[92%] max-w-[1536px] mx-auto">
 
             <div class="text-center max-w-3xl mx-auto mb-14">
                 <span class="inline-block text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-1 rounded-full border border-emerald-200/80 dark:border-emerald-800/70">

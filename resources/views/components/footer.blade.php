@@ -1,6 +1,6 @@
 <!-- Editorial 4-Column Footer Component -->
-<footer class="print:hidden bg-gray-900 text-white border-t border-gray-800 pt-16 pb-10 px-4 sm:px-6 lg:px-8 mt-auto">
-    <div class="max-w-7xl mx-auto">
+<footer class="print:hidden bg-gray-900 text-white border-t border-gray-800 pt-16 pb-10 mt-auto">
+    <div class="w-[92%] max-w-[1536px] mx-auto">
 
         <!-- Top Grid: 4 Columns (About, Explore, Support, Social) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">

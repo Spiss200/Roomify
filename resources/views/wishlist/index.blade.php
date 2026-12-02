@@ -115,7 +115,7 @@
         <!-- Editorial Hero Header -->
         <section aria-labelledby="wishlist-heading" class="relative overflow-hidden bg-navy-900 text-white border-b border-gray-800">
             <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-br from-navy-950 via-navy-900 to-emerald-950/85"></div>
-            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="relative w-[92%] max-w-[1536px] mx-auto py-12 sm:py-16">
                 <!-- Breadcrumb -->
                 <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-gray-300 mb-6">
                     <a href="{{ route('home') }}" class="hover:text-emerald-300 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-400 rounded">Beranda</a>
@@ -162,7 +162,7 @@
         </section>
 
         <!-- Main Body -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <div class="w-[92%] max-w-[1536px] mx-auto py-10 space-y-8">
 
             <!-- Filter & Sort Bar (Shown when wishlist is non-empty) -->
             <div x-show="items.length > 0"

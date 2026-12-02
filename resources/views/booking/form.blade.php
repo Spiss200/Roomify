@@ -36,7 +36,7 @@
         })"
         class="bg-gray-50 dark:bg-gray-950 min-h-screen py-8 sm:py-10">
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="w-[92%] max-w-[1536px] mx-auto space-y-8">
             <!-- Breadcrumb -->
             <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
                 <a href="{{ url('/') }}" class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Beranda</a>
