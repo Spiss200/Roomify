@@ -313,21 +313,6 @@
                                 </template>
                             </div>
 
-                            <!-- Semantic Match Score (if stored) -->
-                            <div x-show="Number(item.matchScore) > 0"
-                                 class="mb-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
-                                <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
-                                    <span class="font-medium text-gray-700 dark:text-gray-200">
-                                        <strong class="font-bold text-emerald-700 dark:text-emerald-400" x-text="(item.matchScore || 0) + '%'"></strong> cocok
-                                    </span>
-                                    <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400">Semantik</span>
-                                </div>
-                                <progress :value="Number(item.matchScore || 0)"
-                                          max="100"
-                                          :aria-label="'Kecocokan semantik ' + (item.nama || 'hotel') + ' ' + (item.matchScore || 0) + ' persen'"
-                                          class="w-full h-2 block accent-emerald-600 dark:accent-emerald-500"></progress>
-                            </div>
-
                             <div class="flex-1"></div>
 
                             <!-- Footer Price + CTA -->

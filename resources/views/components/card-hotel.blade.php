@@ -415,22 +415,6 @@
             </div>
         @endif
 
-        <!-- Semantic Match Score Progress Bar -->
-        <div class="mb-3 p-2.5 rounded-2xl bg-gray-50 dark:bg-gray-800/70 border border-gray-100 dark:border-gray-800">
-            <div class="flex items-center justify-between gap-2 text-xs mb-1.5">
-                <span id="match-label-{{ $hotelId }}" class="font-medium text-gray-700 dark:text-gray-200">
-                    <strong class="font-bold text-emerald-700 dark:text-emerald-400">{{ $matchScore }}%</strong> cocok dengan pencarianmu
-                </span>
-                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400 shrink-0" title="Skor dihitung dari fasilitas, jarak landmark, dan rating">
-                    Semantik
-                </span>
-            </div>
-            <progress value="{{ $matchScore }}"
-                      max="100"
-                      aria-labelledby="match-label-{{ $hotelId }}"
-                      class="w-full h-2 block {{ $matchAccentClass }}"></progress>
-        </div>
-
         <!-- Distance Badge from User GPS -->
         <div class="dist-badge {{ !empty($hotel['jarak']) ? '' : 'hidden' }} mb-3 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 rounded-full inline-flex items-center gap-1 self-start">
             <i class="fa-solid fa-location-crosshairs text-[10px]" aria-hidden="true"></i>
