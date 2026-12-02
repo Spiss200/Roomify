@@ -218,6 +218,16 @@
                         @if(request('landmark')) &middot; Dekat <span class="font-semibold text-navy-900 dark:text-white">{{ request('landmark') }}</span>@endif
                     </p>
                 @endif
+                @if(!empty($semanticSummary))
+                    <div class="flex flex-wrap items-center gap-1.5 mt-2" aria-label="Filter semantik terdeteksi">
+                        <span class="text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">Semantik aktif:</span>
+                        @foreach($semanticSummary as $semTag)
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                {{ $semTag }}
+                            </span>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
             <!-- Result Count Badge & Controls -->
@@ -536,14 +546,20 @@
                     @php
                         $selectedFacilities = (array) request('facilities', []);
                         $facilityList = [
-                            ['WiFi',         'fa-wifi',           'WiFi',    'wifi'],
-                            ['Kolam Renang', 'fa-water-ladder',   'Kolam',   'kolam'],
-                            ['AC',           'fa-snowflake',      'AC',      'ac'],
-                            ['Sarapan',      'fa-mug-saucer',     'Sarapan', 'sarapan'],
-                            ['Gym',          'fa-dumbbell',       'Gym',     'gym'],
-                            ['Parkir',       'fa-square-parking', 'Parkir',  'parkir'],
-                            ['Spa',          'fa-spa',            'Spa',     'spa'],
-                            ['Restaurant',   'fa-utensils',       'Resto',   'resto'],
+                            ['WiFi',                 'fa-wifi',           'WiFi',               'wifi'],
+                            ['Kolam Renang',         'fa-water-ladder',   'Kolam Renang',       'kolam'],
+                            ['AC',                   'fa-snowflake',      'AC',                 'ac'],
+                            ['Sarapan',              'fa-mug-saucer',     'Sarapan',            'sarapan'],
+                            ['Gym',                  'fa-dumbbell',       'Gym / Fitness',      'gym'],
+                            ['Parkir',               'fa-square-parking', 'Parkir Gratis',      'parkir'],
+                            ['Spa',                  'fa-spa',            'Spa',                'spa'],
+                            ['Restoran',             'fa-utensils',       'Restoran',           'resto'],
+                            ['Laundry',              'fa-shirt',          'Laundry',            'laundry'],
+                            ['TV',                   'fa-tv',             'TV Kabel',           'tv'],
+                            ['Resepsionis 24 Jam',   'fa-clock',          'Resepsionis 24 Jam', 'resepsionis'],
+                            ['Antar Jemput Bandara', 'fa-plane-arrival',  'Antar Jemput',       'bandara'],
+                            ['Ramah Anak',           'fa-child-reaching', 'Ramah Anak',         'anak'],
+                            ['Akses Kursi Roda',     'fa-wheelchair',     'Akses Kursi Roda',   'kursi roda'],
                         ];
                         $facCounts = [];
                         foreach ($facilityList as [$fVal, $fIcon, $fLabel, $fNeedle]) {

@@ -79,7 +79,7 @@ class SparqlBuilder
             $clauses = [];
             foreach ($this->terms as $t) {
                 $safe = addslashes(strtolower($t));
-                $clauses[] = "(CONTAINS(LCASE(?nama), '$safe') || CONTAINS(LCASE(?alamat), '$safe') || CONTAINS(LCASE(?desc), '$safe'))";
+                $clauses[] = "(CONTAINS(LCASE(?nama), '$safe') || CONTAINS(LCASE(?alamat), '$safe') || CONTAINS(LCASE(?desc), '$safe') || EXISTS { ?h roomify:hasFacility ?fkw . ?fkw roomify:name ?fn . FILTER(CONTAINS(LCASE(?fn), '$safe')) } || EXISTS { ?h roomify:nearLandmark ?lmkw . ?lmkw roomify:name ?ln . FILTER(CONTAINS(LCASE(?ln), '$safe')) })";
             }
             $kwFilter = "FILTER(\n    " . implode(" &&\n    ", $clauses) . "\n  )";
         } elseif ($this->keyword !== '') {
@@ -87,7 +87,9 @@ class SparqlBuilder
             $kwFilter = "FILTER(
       CONTAINS(LCASE(?nama), '$safe') ||
       CONTAINS(LCASE(?alamat), '$safe') ||
-      CONTAINS(LCASE(?desc), '$safe')
+      CONTAINS(LCASE(?desc), '$safe') ||
+      EXISTS { ?h roomify:hasFacility ?fkw . ?fkw roomify:name ?fn . FILTER(CONTAINS(LCASE(?fn), '$safe')) } ||
+      EXISTS { ?h roomify:nearLandmark ?lmkw . ?lmkw roomify:name ?ln . FILTER(CONTAINS(LCASE(?ln), '$safe')) }
     )";
         }
 

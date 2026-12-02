@@ -342,6 +342,11 @@
                     const detailLink = safeUrl(h.detail_url);
                     const imgSrc = safeUrl(h.foto || '/images/placeholder.svg');
                     const starBadge = h.star ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">&#9733; ${escapeHtml(h.star)}</span>` : '';
+                    const lmBadge = h.landmark ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/70">📍 ${escapeHtml(h.landmark)}</span>` : '';
+                    const facArr = Array.isArray(h.fasilitas) ? h.fasilitas : [];
+                    const facHtml = facArr.length > 0
+                        ? `<div class="flex flex-wrap gap-1 pt-1">${lmBadge}${facArr.slice(0, 4).map(f => `<span class="text-[10px] px-2 py-0.5 rounded-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300">${escapeHtml(f)}</span>`).join('')}${facArr.length > 4 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">+${facArr.length - 4}</span>` : ''}</div>`
+                        : (lmBadge ? `<div class="flex flex-wrap gap-1 pt-1">${lmBadge}</div>` : '');
 
                     hotelsHtml += `
                         <div class="p-3 rounded-2xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/80 flex flex-col gap-2">
@@ -362,6 +367,7 @@
                                     </div>
                                 </div>
                             </div>
+                            ${facHtml}
                             <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-gray-200/80 dark:border-gray-800">
                                 <a href="${escapeHtml(mapsLink)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-200 hover:bg-gray-300 dark:bg-gray-800 dark:hover:bg-gray-700 text-navy-900 dark:text-gray-200 flex items-center gap-1 transition-colors motion-reduce:transition-none">
                                     <i class="fa-solid fa-map-location-dot text-emerald-700 dark:text-emerald-400" aria-hidden="true"></i> Rute Maps

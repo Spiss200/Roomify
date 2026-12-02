@@ -431,7 +431,7 @@ class ChatbotController extends Controller
      */
     protected function getHotels(): array
     {
-        return Cache::remember('roomify_chatbot_hotels_v2', 600, function (): array {
+        return Cache::remember('roomify_chatbot_hotels_v3', 600, function (): array {
             $sparql = 'PREFIX roomify: <https://roomify.example/ontology#>
 SELECT ?id ?nama ?alamat ?harga ?rating ?star ?foto ?lat ?lon ?desc WHERE {
   ?h a roomify:Hotel ;
@@ -464,7 +464,21 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
                     }
                 }
 
-                return array_map(function (array $r) use ($facilitiesMap): array {
+                $landmarksMap = [];
+                $lmRows = $this->fuseki->select(
+                    'PREFIX roomify: <https://roomify.example/ontology#>
+SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
+  ?h roomify:nearLandmark ?l . ?l roomify:name ?n .
+  BIND(STRAFTER(STR(?h), "#") AS ?id)
+} GROUP BY ?id'
+                );
+                foreach ($lmRows as $lr) {
+                    if (! empty($lr['id'])) {
+                        $landmarksMap[$lr['id']] = array_values(array_filter(explode('|', (string) ($lr['v'] ?? ''))));
+                    }
+                }
+
+                return array_map(function (array $r) use ($facilitiesMap, $landmarksMap): array {
                     $id = (string) ($r['id'] ?? '');
 
                     return [
@@ -479,6 +493,7 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
                         'longitude' => ! empty($r['lon']) ? (float) $r['lon'] : null,
                         'description' => $r['desc'] ?? null,
                         'facilities' => $facilitiesMap[$id] ?? [],
+                        'landmarks' => $landmarksMap[$id] ?? [],
                     ];
                 }, $rows);
             }
@@ -516,6 +531,7 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
         $maxPrice = null;
         $minPrice = null;
         $minStar = null;
+        $minRating = null;
         $facilities = [];
         $sortBy = null;
 
@@ -541,15 +557,32 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             $minStar = 3;
         }
 
+        if (preg_match('/\brating\s*(?:>=?|minimal|min)?\s*([1-5](?:[.,][0-9])?)\b/iu', $lower, $rm)) {
+            $minRating = (float) str_replace(',', '.', $rm[1]);
+        }
+
         $facilityKeywords = [
-            'kolam renang' => ['kolam renang', 'kolam', 'swimming pool', 'pool'],
-            'sarapan' => ['sarapan', 'breakfast'],
-            'gym' => ['gym', 'fitness'],
-            'wifi' => ['wifi', 'wi-fi', 'internet'],
-            'parkir' => ['parkir', 'parking'],
-            'ac' => ['ac', 'air conditioner'],
-            'spa' => ['spa'],
-            'restoran' => ['restoran', 'restaurant'],
+            'kolam renang'         => ['kolam renang', 'kolam', 'swimming pool', 'pool'],
+            'sarapan'              => ['sarapan', 'breakfast'],
+            'gym'                  => ['gym', 'fitness'],
+            'wifi'                 => ['wifi', 'wi-fi', 'internet'],
+            'parkir'               => ['parkir', 'parking'],
+            'ac'                   => ['ac', 'air conditioner', 'pendingin'],
+            'spa'                  => ['spa', 'pijat', 'massage'],
+            'restoran'             => ['restoran', 'restaurant', 'resto'],
+            'laundry'              => ['laundry', 'cuci'],
+            'tv'                   => ['tv', 'televisi'],
+            'resepsionis 24 jam'   => ['resepsionis 24 jam', 'resepsionis', '24 jam'],
+            'antar jemput bandara' => ['antar jemput bandara', 'antar jemput', 'shuttle', 'bandara'],
+            'ramah anak'           => ['ramah anak', 'keluarga', 'kids'],
+            'akses kursi roda'     => ['akses kursi roda', 'kursi roda', 'difabel', 'wheelchair'],
+            'hewan peliharaan'     => ['hewan peliharaan', 'pet friendly', 'hewan'],
+            'hot tub'              => ['hot tub', 'jacuzzi'],
+            'kedai kopi'           => ['kedai kopi', 'cafe', 'kafe'],
+            'layanan kamar'        => ['layanan kamar', 'room service'],
+            'lounge'               => ['lounge'],
+            'minimarket'           => ['minimarket'],
+            'kamar mandi dalam'    => ['kamar mandi dalam', 'kamar mandi'],
         ];
         foreach ($facilityKeywords as $canonical => $aliases) {
             if (Str::contains($lower, $aliases) || Str::contains($expanded, $aliases)) {
@@ -621,6 +654,7 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             'max_price' => $maxPrice,
             'min_price' => $minPrice,
             'min_star' => $minStar,
+            'min_rating' => $minRating,
             'facilities' => array_values(array_unique($facilities)),
             'sort_by' => $sortBy,
             'matched_location' => $matchedLocation,
@@ -924,6 +958,9 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
                 continue;
             }
             if ($signals['min_star'] !== null && $star < $signals['min_star']) {
+                continue;
+            }
+            if (($signals['min_rating'] ?? null) !== null && $rating < $signals['min_rating']) {
                 continue;
             }
             if (! empty($signals['facilities'])) {
@@ -1265,8 +1302,25 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             $desc = $matchedHotel['description'] ?? 'Hotel pilihan nyaman di pusat Kota Medan dengan fasilitas lengkap.';
             $id = $matchedHotel['id'] ?? '1';
             $facilities = is_array($matchedHotel['facilities'] ?? null) && ! empty($matchedHotel['facilities'])
-                ? implode(', ', array_slice($matchedHotel['facilities'], 0, 5))
+                ? implode(', ', array_slice($matchedHotel['facilities'], 0, 10))
                 : 'WiFi Gratis, AC, Restoran, Parkir';
+            $nearestLm = $matchedHotel['landmarks'][0] ?? null;
+
+            $roomsRows = $this->fuseki->select("PREFIX roomify: <https://roomify.example/ontology#>
+                SELECT ?tipe ?harga ?kapasitas WHERE {
+                  roomify:{$id} roomify:hasRoom ?r .
+                  ?r roomify:roomType ?tipe ;
+                     roomify:pricePerNight ?harga ;
+                     roomify:maxGuests ?kapasitas .
+                } ORDER BY ASC(?harga)");
+            $roomsText = '';
+            if (! empty($roomsRows)) {
+                $roomParts = array_map(
+                    fn (array $r): string => ($r['tipe'] ?? 'Standard') . ' (Rp ' . number_format((int) ($r['harga'] ?? 0), 0, ',', '.') . '/malam, maks ' . ($r['kapasitas'] ?? 2) . ' tamu)',
+                    array_slice($roomsRows, 0, 4)
+                );
+                $roomsText = "\n• **Pilihan Kamar:** " . implode('; ', $roomParts);
+            }
 
             $hotelCard = $this->formatHotelCard($matchedHotel);
             $hLat = isset($matchedHotel['latitude']) ? (float) $matchedHotel['latitude'] : null;
@@ -1283,11 +1337,12 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             ] : null;
 
             return response()->json([
-                'reply' => "🏨 **Informasi & Lokasi {$name}:**\n\n"
+                'reply' => "🏨 **Informasi & Atribut {$name}:**\n\n"
                     ."• **Kelas Hotel:** Bintang {$star} (⭐ {$rating}/5.0)\n"
                     ."• **Harga Mulai:** **{$price}** / malam\n"
                     ."• **Alamat:** {$addr}\n"
-                    ."• **Fasilitas:** {$facilities}\n"
+                    .($nearestLm ? "• **Landmark Terdekat:** {$nearestLm}\n" : '')
+                    ."• **Fasilitas:** {$facilities}{$roomsText}\n"
                     ."• **Deskripsi:** {$desc}\n\n"
                     .'Klik tombol rute peta untuk navigasi langsung di Google Maps atau telusuri detail kamar.',
                 'location' => $locationData,
@@ -1326,38 +1381,53 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             ]);
         }
 
-        // 8. Luxury / Star queries
-        if (($signals['min_star'] !== null && $signals['min_star'] >= 4) || Str::contains($lower, ['bintang 5', 'bintang lima', 'mewah', 'luxury'])) {
+        // 8. Luxury / Star queries (supports combined facilities/location/price attributes)
+        if (($signals['min_star'] !== null && $signals['min_star'] >= 3) || Str::contains($lower, ['bintang 5', 'bintang lima', 'mewah', 'luxury'])) {
             $minStar = $signals['min_star'] ?? 5;
-            $starHotels = array_values(array_filter($hotels, static fn (array $h): bool => ($h['star'] ?? 0) >= $minStar));
-            $starCards = array_map(fn (array $h): array => $this->formatHotelCard($h), array_slice($starHotels, 0, 3));
+            $signals['min_star'] = $minStar;
+            $ranked = $this->rankCandidateHotels($hotels, $signals, 3);
+            $starCards = array_map(fn (array $item): array => $this->formatHotelCard($item['hotel'], $item['distance_km']), $ranked);
+
+            $filterDesc = "bintang {$minStar}+";
+            if (! empty($signals['facilities'])) {
+                $filterDesc .= ' dengan fasilitas ' . implode(', ', array_map('ucwords', $signals['facilities']));
+            }
+            if (! empty($signals['matched_location']['name'])) {
+                $filterDesc .= ' dekat ' . $signals['matched_location']['name'];
+            }
+
+            $listText = ! empty($starCards)
+                ? implode("\n", array_map(fn (array $c): string => "• **{$c['nama']}** ({$c['harga']}) — " . (! empty($c['fasilitas']) ? implode(', ', array_slice($c['fasilitas'], 0, 3)) : $c['alamat']), $starCards))
+                : 'Belum ada hotel yang cocok persis dengan seluruh kombinasi filter tersebut.';
 
             return response()->json([
-                'reply' => "⭐ **Pilihan Hotel Bintang {$minStar} & Mewah di Kota Medan:**\n\n"
-                    ."• **JW Marriott Hotel Medan** (Jl. Putri Hijau)\n"
-                    ."• **Grand City Hall Hotel & Serviced Residences** (Jl. Balai Kota)\n"
-                    ."• **Cambridge Hotel Medan** (Jl. S. Parman)\n"
-                    ."• **Santika Premiere Dyandra Hotel & Convention** (Jl. Kapten Maulana Lubis)\n\n"
-                    .'Semua hotel mewah ini dilengkapi fasilitas spa, kolam renang infinity, fitness center, dan restoran fine-dining.',
+                'reply' => "⭐ **Rekomendasi Hotel {$filterDesc}:**\n\n{$listText}",
                 'hotels' => $starCards,
                 'action' => [
-                    'label' => 'Jelajahi Hotel Mewah',
+                    'label' => 'Jelajahi Hotel Bintang ' . $minStar,
                     'url' => url('/search?star='.$minStar),
                 ],
-                'suggestions' => ['Hotel dekat Sun Plaza', 'Cek pesanan saya', 'Metode pembayaran'],
+                'suggestions' => ['Hotel dekat Sun Plaza', 'Hotel ada kolam renang', 'Cek pesanan saya'],
                 'engine' => 'local',
             ]);
         }
 
-        // 9. Facility-only query (e.g. "hotel ada kolam renang")
-        if (! empty($signals['facilities'])) {
+        // 9. Facility or Rating attribute query (e.g. "hotel ada kolam renang", "hotel rating 4.5")
+        if (! empty($signals['facilities']) || ($signals['min_rating'] ?? null) !== null) {
             $ranked = $this->rankCandidateHotels($hotels, $signals, 3);
-            $cards = array_map(fn (array $item): array => $this->formatHotelCard($item['hotel']), $ranked);
-            $facList = implode(', ', array_map('ucwords', $signals['facilities']));
+            $cards = array_map(fn (array $item): array => $this->formatHotelCard($item['hotel'], $item['distance_km']), $ranked);
+            $parts = [];
+            if (! empty($signals['facilities'])) {
+                $parts[] = 'fasilitas **' . implode(', ', array_map('ucwords', $signals['facilities'])) . '**';
+            }
+            if (($signals['min_rating'] ?? null) !== null) {
+                $parts[] = 'rating >= **' . number_format((float) $signals['min_rating'], 1) . '**';
+            }
+            $criteria = implode(' & ', $parts);
 
             return response()->json([
-                'reply' => "✨ **Rekomendasi Hotel dengan Fasilitas {$facList}:**\n\n"
-                    .'Berikut hotel pilihan di Medan yang menyediakan fasilitas tersebut:',
+                'reply' => "✨ **Rekomendasi Hotel Semantik ({$criteria}):**\n\n"
+                    .'Berikut hotel pilihan di Medan yang sesuai dengan atribut tersebut:',
                 'hotels' => $cards,
                 'action' => [
                     'label' => 'Cari Hotel Lainnya',
@@ -1435,6 +1505,8 @@ SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator="|") AS ?v) WHERE {
             'maps_url' => $mapsUrl,
             'directions_url' => $directionsUrl,
             'search_url' => url('/search?q='.urlencode($name)),
+            'fasilitas' => array_values(array_slice($hotel['facilities'] ?? [], 0, 5)),
+            'landmark' => $hotel['landmarks'][0] ?? null,
         ];
 
         if ($distanceKm !== null) {

@@ -10,6 +10,7 @@ class FusekiClient
     protected ?array $dataset = null;
     protected static ?bool $fusekiOnline = null;
     protected static bool $usedFallback = false;
+    protected static bool $usedFallback = false;
 
     const LANDMARKS = [
         ['id' => 'lm-maimun', 'name' => 'Istana Maimun', 'lat' => 3.5793, 'lon' => 98.682, 'category' => 'Museum', 'address' => 'Jl. Brigjend Katamso, Medan Maimun', 'image' => '/images/landmarks/lm-maimun.jpg', 'rating' => 4.2, 'reviews' => 2000],
@@ -307,10 +308,13 @@ class FusekiClient
         if (preg_match_all('/CONTAINS\(LCASE\(\?nama\),\s*\'([^\']+)\'\)/i', $sparql, $kmAll) && !empty($kmAll[1])) {
             $terms = array_map('strtolower', $kmAll[1]);
             $filtered = array_filter($filtered, function ($h) use ($terms) {
+                $cl = $this->closestLandmark($h['latitude'] ?? null, $h['longitude'] ?? null);
                 $haystack = strtolower(
                     ($h['name'] ?? '') . ' ' .
                     ($h['address'] ?? '') . ' ' .
-                    ($h['description'] ?? '')
+                    ($h['description'] ?? '') . ' ' .
+                    implode(' ', $h['facilities'] ?? []) . ' ' .
+                    ($cl['name'] ?? '')
                 );
                 foreach ($terms as $t) {
                     if (!str_contains($haystack, $t)) {
