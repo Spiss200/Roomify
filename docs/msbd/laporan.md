@@ -74,7 +74,7 @@ Seluruh skrip verifikasi `C01`–`C17` dijalankan berurutan oleh [docs/msbd/veri
 | **C1–C4** | Halaman `/privacy-policy`, `/terms-of-service`, `/refund-policy`, serta tautan di footer + checkbox consent | `docs/pro-booking/verifikasi/C01.sh` .. `C04.sh` | `05035da` .. `bfcefa0` |
 | **D1–D3** | Badge *Verified stay* di kartu & detail hotel, pembatasan form ulasan hanya tamu eligible, cache DB 5 menit (`Cache::remember`) | `docs/pro-booking/verifikasi/D01.sh` .. `D03.sh` | `e8d8520` .. `246199a` |
 | **E1–E4** | Halaman error `404` & `500` on-brand, page transition fade-in + `IntersectionObserver` scroll-reveal (`prefers-reduced-motion`), meta SEO + `public/sitemap.xml`, skeleton loading konsisten | `docs/pro-booking/verifikasi/E01.sh` .. `E04.sh` | `11836cb` .. `b214516` |
-| **F1–F3** | Pembaruan `README.md`, `docs/msbd/laporan.md`, dan skrip sinkronisasi angka repo vs dokumen | `docs/pro-booking/verifikasi/F01.sh` .. `F03.sh` | `94bff68` .. *(commit F2–F3)* |
+| **F1–F3** | Pembaruan `README.md`, `docs/msbd/laporan.md`, dan skrip sinkronisasi angka repo vs dokumen | `docs/pro-booking/verifikasi/F01.sh` .. `F03.sh` | `94bff68`, `6d5b878` *(F1–F2)* |
 
 ### Ringkasan Angka Terkini Repo & Basis Data Live (`roomify`)
 - **Dataset live `roomify.bookings`**: **559** baris (terjaga konstan oleh guard awal/akhir).
