@@ -344,6 +344,12 @@
                                 <i class="fa-solid fa-clock-rotate-left shrink-0" aria-hidden="true"></i>
                                 <span>Check-in 14:00 WIB &bull; Check-out 12:00 WIB</span>
                             </p>
+                            @if(\App\Services\FusekiClient::isFallbackActive())
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-semibold">
+                                    <i class="fa-solid fa-database text-[10px]" aria-hidden="true"></i>
+                                    <span>data cadangan</span>
+                                </span>
+                            @endif
                         </div>
                     </div>
 

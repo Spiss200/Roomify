@@ -9,6 +9,7 @@ class FusekiClient
     protected string $endpoint;
     protected ?array $dataset = null;
     protected static ?bool $fusekiOnline = null;
+    protected static bool $usedFallback = false;
 
     const LANDMARKS = [
         ['id' => 'lm-maimun', 'name' => 'Istana Maimun', 'lat' => 3.5793, 'lon' => 98.682, 'category' => 'Museum', 'address' => 'Jl. Brigjend Katamso, Medan Maimun', 'image' => '/images/landmarks/lm-maimun.jpg', 'rating' => 4.2, 'reviews' => 2000],
@@ -52,6 +53,7 @@ class FusekiClient
 
                 if ($res->successful()) {
                     static::$fusekiOnline = true;
+                    static::$usedFallback = false;
                     return collect($res->json()['results']['bindings'] ?? [])
                         ->map(fn ($row) => array_map(fn ($cell) => $cell['value'] ?? null, $row))
                         ->all();
@@ -66,8 +68,49 @@ class FusekiClient
             return [];
         }
 
+        static::$usedFallback = true;
         \Illuminate\Support\Facades\Log::warning('Fuseki tidak tersedia, memakai fallback hotels_complete.json');
         return $this->fallback($sparql);
+    }
+
+    public static function isFallbackActive(): bool
+    {
+        return static::$usedFallback || static::$fusekiOnline === false;
+    }
+
+    public static function resetRuntimeStatus(): void
+    {
+        static::$fusekiOnline = null;
+        static::$usedFallback = false;
+    }
+
+    public static function healthStatus(): array
+    {
+        return \Illuminate\Support\Facades\Cache::remember('fuseki_health_status', 30, function () {
+            $endpoint = env('FUSEKI_ENDPOINT', 'http://localhost:3030/Roomify/query');
+            try {
+                $res = Http::withHeaders(['Accept' => 'application/sparql-results+json'])
+                    ->connectTimeout(0.4)
+                    ->timeout(1.2)
+                    ->get($endpoint, ['query' => 'ASK { ?s ?p ?o }']);
+
+                if ($res->successful() && ($res->json()['boolean'] ?? false) === true) {
+                    return [
+                        'status'   => 'live',
+                        'label'    => 'Fuseki Live',
+                        'endpoint' => $endpoint,
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // Fall back to fallback status below
+            }
+
+            return [
+                'status'   => 'fallback',
+                'label'    => 'data cadangan',
+                'endpoint' => $endpoint,
+            ];
+        });
     }
 
     protected function loadDataset(): array
@@ -217,6 +260,14 @@ class FusekiClient
                             'tipe'      => $r['room_type'] ?? 'Standard',
                             'harga'     => (string)($r['price'] ?? $h['start_price'] ?? 0),
                             'kapasitas' => (string)($r['max_guests'] ?? 2),
+                        ];
+                    }
+                    if (empty($rooms)) {
+                        $base = (!empty($h['start_price']) && (int) $h['start_price'] > 0) ? (int) $h['start_price'] : 350000;
+                        $rooms = [
+                            ['tipe' => 'Standard Room', 'harga' => (string) $base, 'kapasitas' => '2'],
+                            ['tipe' => 'Deluxe Room',   'harga' => (string) (int) round($base * 1.35), 'kapasitas' => '2'],
+                            ['tipe' => 'Suite Room',    'harga' => (string) (int) round($base * 1.85), 'kapasitas' => '3'],
                         ];
                     }
                     return $rooms;

@@ -223,6 +223,12 @@
 
             <!-- Result Count Badge & Controls -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                @if(\App\Services\FusekiClient::isFallbackActive())
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                        <i class="fa-solid fa-database text-[10px]" aria-hidden="true"></i>
+                        <span>data cadangan</span>
+                    </span>
+                @endif
                 <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 shadow-xs">
                     <i class="fa-solid fa-hotel text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
                     <span id="hotel-count-badge">{{ count($hotels ?? []) }}</span> Hotel Ditemukan

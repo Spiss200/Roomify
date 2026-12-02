@@ -297,6 +297,12 @@
                             <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full motion-safe:animate-pulse" aria-hidden="true"></span>
                             <span>Tersedia</span>
                         </span>
+                        @if(\App\Services\FusekiClient::isFallbackActive())
+                            <span class="inline-flex items-center gap-1.5 text-xs text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3 py-1 rounded-full font-semibold">
+                                <i class="fa-solid fa-database text-[10px]" aria-hidden="true"></i>
+                                <span>data cadangan</span>
+                            </span>
+                        @endif
                         @if($hasRooms)
                             <button type="button" onclick="scrollToBooking()"
                                     class="ml-auto px-6 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600">
