@@ -198,6 +198,50 @@ class SearchController extends Controller
             }
         }
 
+        // Typo correction logic starts here.
+        if (!empty($terms)) {
+            // Build a dictionary of known hotel and landmark names.
+            $hotelRows = $this->fuseki->select(
+                'PREFIX roomify: <https://roomify.example/ontology#>
+                 SELECT ?nama WHERE { ?h a roomify:Hotel ; roomify:name ?nama }'
+            );
+            $dictionary = array_map(fn($r) => mb_strtolower($r['nama']), $hotelRows);
+            foreach (FusekiClient::LANDMARKS as $lm) {
+                $dictionary[] = mb_strtolower($lm['name']);
+            }
+            $dictionary = array_unique($dictionary);
+
+            $correctedTerms = [];
+            foreach ($terms as $term) {
+                // Don't correct short terms, as they are likely partial words.
+                if (mb_strlen($term) < 4) {
+                    $correctedTerms[] = $term;
+                    continue;
+                }
+
+                $bestMatch = $term; // Default to the original term.
+                $shortestDistance = 999; // A high initial value.
+                $threshold = mb_strlen($term) > 5 ? 2 : 1;
+
+                foreach ($dictionary as $dictWord) {
+                    // If the term is a substring of a dictionary word, it's a valid partial search.
+                    if (str_contains($dictWord, $term)) {
+                        $bestMatch = $term;
+                        $shortestDistance = 0;
+                        break; // Exact or partial match found, no need to check further.
+                    }
+
+                    $distance = levenshtein($term, $dictWord);
+                    if ($distance <= $threshold && $distance < $shortestDistance) {
+                        $bestMatch = $dictWord;
+                        $shortestDistance = $distance;
+                    }
+                }
+                $correctedTerms[] = $bestMatch;
+            }
+            $terms = array_unique($correctedTerms);
+        }
+
         return [
             'terms'      => $terms,
             'facilities' => array_unique($facilities),
@@ -219,19 +263,47 @@ class SearchController extends Controller
     public function suggest(Request $request)
     {
         $q = mb_strtolower(trim((string) $request->query('q', '')));
-        if (mb_strlen($q) < 3) return response()->json([]);
+        $qLen = mb_strlen($q);
+        if ($qLen < 3) {
+            return response()->json([]);
+        }
 
         $rows = $this->fuseki->select(
             'PREFIX roomify: <https://roomify.example/ontology#>
              SELECT ?nama WHERE { ?h a roomify:Hotel ; roomify:name ?nama }'
         );
 
-        $out = [];
+        $suggestions = [];
+        // Allow 1 typo for short words, 2 for longer ones.
+        $threshold = $qLen > 5 ? 2 : 1;
+
         foreach ($rows as $r) {
-            if (str_contains(mb_strtolower($r['nama']), $q)) $out[] = $r['nama'];
-            if (count($out) >= 5) break;
+            $name = $r['nama'];
+            $nameLower = mb_strtolower($name);
+
+            // Calculate Levenshtein distance for typo tolerance.
+            $distance = levenshtein($q, $nameLower);
+
+            // Prioritize exact substring matches by giving them a distance of 0.
+            // This ensures they appear first.
+            if (str_contains($nameLower, $q)) {
+                $distance = 0;
+            }
+
+            // Add to suggestions if it's a close enough match.
+            if ($distance <= $threshold) {
+                // Use the name as a key to avoid duplicates.
+                $suggestions[$name] = $distance;
+            }
         }
-        return response()->json($out);
+
+        // Sort suggestions by distance, making the best matches appear first.
+        asort($suggestions);
+
+        // Take the top 5 suggestions.
+        $finalSuggestions = array_keys(array_slice($suggestions, 0, 5, true));
+
+        return response()->json($finalSuggestions);
     }
 
     protected function grouped(string $sparql): array
