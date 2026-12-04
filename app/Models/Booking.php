@@ -61,8 +61,24 @@ class Booking extends Model
         'subtotal' => 'integer',
         'tax' => 'integer',
         'total_price' => 'integer',
-        'no_ktp' => 'encrypted',
     ];
+
+    public function getNoKtpAttribute($value)
+    {
+        if (empty($value)) {
+            return null;
+        }
+        try {
+            return decrypt($value);
+        } catch (\Throwable $e) {
+            return '[Data KTP Tidak Valid]';
+        }
+    }
+
+    public function setNoKtpAttribute($value)
+    {
+        $this->attributes['no_ktp'] = !empty($value) ? encrypt($value) : null;
+    }
 
     public function getRoomPriceAttribute(): ?int
     {

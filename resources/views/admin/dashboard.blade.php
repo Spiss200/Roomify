@@ -5,7 +5,6 @@
 
     <div class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
 
-        <!-- Flash Notifications -->
         @if(session('success'))
             <div class="mb-6 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center justify-between text-xs font-bold shadow-sm">
                 <div class="flex items-center gap-2">
@@ -30,7 +29,6 @@
             </div>
         @endif
 
-        <!-- Admin Header Banner -->
         <div class="rounded-3xl p-6 sm:p-8 mb-8 text-white relative overflow-hidden shadow-xl"
              style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);">
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -59,7 +57,6 @@
             </div>
         </div>
 
-        <!-- 4 Stats Cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             <div class="p-5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xs flex items-center gap-4">
                 <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xl shrink-0">
@@ -102,7 +99,6 @@
             </div>
         </div>
 
-        <!-- Ringkasan MV & View Detail (MSBD) -->
         @if(isset($monthlyReport) && $monthlyReport->isNotEmpty())
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
@@ -163,7 +159,6 @@
         </div>
         @endif
 
-        <!-- Navigation Tabs -->
         <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 mb-6 overflow-x-auto pb-1 text-xs">
             <a href="{{ route('admin.dashboard', ['tab' => 'overview']) }}" class="px-4 py-2.5 rounded-xl font-bold flex items-center gap-2 transition {{ $tab === 'overview' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}">
                 <i class="fa-solid fa-users-gear"></i>
@@ -179,7 +174,6 @@
             </a>
         </div>
 
-        <!-- TAB 1: DATA AKUN & TUJUAN PESANAN ("kemana dia") -->
         @if($tab === 'overview')
             <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -287,16 +281,14 @@
             </div>
         @endif
 
-        <!-- TAB 2: KELOLA RESERVASI BOOKING -->
         @if($tab === 'bookings')
             <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
                 <div class="p-5 border-b border-slate-100 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Daftar Transaksi Reservasi Hotel</h3>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Pantau tiket kode reservasi, NIK KTP tamu, serta verifikasi status pembayaran.</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Pantau tiket kode reservasi, siapa yang memesan ("siapa yang booking"), NIK KTP tamu, serta verifikasi status pembayaran.</p>
                     </div>
 
-                    <!-- Search Filter Form -->
                     <form action="{{ route('admin.dashboard') }}" method="GET" class="flex items-center gap-2">
                         <input type="hidden" name="tab" value="bookings">
                         <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode booking / nama / NIK..." class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -311,6 +303,7 @@
                         <thead>
                             <tr class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 font-bold uppercase text-[10px] tracking-wider">
                                 <th class="py-3.5 px-4">Kode Booking</th>
+                                <th class="py-3.5 px-4">Siapa yang Memesan</th>
                                 <th class="py-3.5 px-4">Tamu & Kontak</th>
                                 <th class="py-3.5 px-4">Hotel & Kamar</th>
                                 <th class="py-3.5 px-4">Jadwal Menginap</th>
@@ -323,6 +316,21 @@
                                 <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition">
                                     <td class="py-4 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
                                         {{ $b->booking_code }}
+                                    </td>
+                                    <td class="py-4 px-4">
+                                        @if($b->user)
+                                            <div class="flex items-center gap-2">
+                                                <div class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 font-bold flex items-center justify-center shrink-0 text-[10px]">
+                                                    {{ strtoupper(substr($b->user->name, 0, 1)) }}
+                                                </div>
+                                                <div>
+                                                    <div class="font-extrabold text-slate-900 dark:text-white text-[11px]">{{ $b->user->name }}</div>
+                                                    <div class="text-[10px] text-slate-400">{{ $b->user->email }}</div>
+                                                </div>
+                                            </div>
+                                        @else
+                                            <span class="text-slate-400 text-[10px] italic">Tamu (belum terhubung akun)</span>
+                                        @endif
                                     </td>
                                     <td class="py-4 px-4">
                                         <div class="font-extrabold text-slate-900 dark:text-white">{{ $b->guest_name }}</div>
@@ -389,7 +397,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data reservasi yang cocok.</td>
+                                    <td colspan="7" class="py-8 text-center text-slate-400">Tidak ada data reservasi yang cocok.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -404,7 +412,6 @@
             </div>
         @endif
 
-        <!-- TAB 3: MODERASI RATING & REVIEW HOTEL -->
         @if($tab === 'moderation')
             <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
