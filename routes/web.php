@@ -71,7 +71,7 @@ Route::get('/msbd', [MsbdDemoController::class, 'index'])->name('msbd.index');
 
 // Search & Autocomplete
 Route::get('/search', [SearchController::class, 'index'])->name('search');
-Route::get('/suggest', [SearchController::class, 'suggest'])->name('suggest');
+Route::get('/suggest', [SearchController::class, 'suggest'])->middleware('throttle:suggest')->name('suggest');
 Route::view('/wishlist', 'wishlist.index')->name('wishlist');
 Route::view('/privacy-policy', 'legal.privacy')->name('legal.privacy');
 Route::view('/terms-of-service', 'legal.terms')->name('legal.terms');

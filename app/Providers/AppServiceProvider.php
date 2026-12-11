@@ -25,5 +25,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('booking-lookup', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });
+
+        RateLimiter::for('suggest', function (Request $request) {
+            $limit = max(5, (int) config('search.suggest_rate_limit_per_minute', 30));
+            $key = $request->ip() ?: ($request->hasSession() ? $request->session()->getId() : 'unknown');
+            return Limit::perMinute($limit)->by((string) $key);
+        });
     }
 }

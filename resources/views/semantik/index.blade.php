@@ -118,6 +118,7 @@
 
     <!-- Unified Navbar -->
     <div class="sticky top-0 z-50">
+        <x-live-clock-bar />
         <x-navbar active="semantik" />
     </div>
 
@@ -818,5 +819,6 @@ SELECT ?nama ?kat ?rating ?ulasan WHERE {
 
     <!-- AI Chatbot Widget -->
     <x-ai-chat-widget />
+    @include('partials.roomify-polish')
 </body>
 </html>

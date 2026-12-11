@@ -111,5 +111,6 @@
         </a>
     </div>
 
+    @include('partials.roomify-polish')
 </body>
 </html>

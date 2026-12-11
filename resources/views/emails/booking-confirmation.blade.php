@@ -91,5 +91,6 @@
             </td>
         </tr>
     </table>
+    @include('partials.roomify-polish')
 </body>
 </html>

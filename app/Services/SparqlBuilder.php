@@ -17,7 +17,21 @@ class SparqlBuilder
 
     public function terms(array $terms): self
     {
-        $this->terms = array_filter(array_map('trim', $terms));
+        $clean = [];
+        foreach ($terms as $t) {
+            if (is_array($t)) {
+                $alts = array_values(array_filter(array_map(fn ($x) => trim((string) $x), $t)));
+                if (!empty($alts)) {
+                    $clean[] = $alts;
+                }
+            } else {
+                $s = trim((string) $t);
+                if ($s !== '') {
+                    $clean[] = $s;
+                }
+            }
+        }
+        $this->terms = $clean;
         return $this;
     }
 
@@ -29,7 +43,10 @@ class SparqlBuilder
 
     public function facility(string $fac): self
     {
-        $this->patterns[] = "?h roomify:hasFacility roomify:$fac .";
+        $safeFac = preg_replace('/[^a-zA-Z0-9_-]/', '', $fac) ?? '';
+        if ($safeFac !== '') {
+            $this->patterns[] = "?h roomify:hasFacility roomify:$safeFac .";
+        }
         return $this;
     }
 
@@ -57,9 +74,16 @@ class SparqlBuilder
         return $this;
     }
 
+    public static function escapeLiteral(string $value): string
+    {
+        $clean = preg_replace('/[\x00-\x1F\x7F]/u', ' ', $value) ?? '';
+        $clean = str_replace(['\\', '"', "'"], ['\\\\', '\\"', "\\'"], $clean);
+        return trim($clean);
+    }
+
     public function landmark(string $name): self
     {
-        $safe = addslashes($name);
+        $safe = self::escapeLiteral($name);
         $this->patterns[] = "?h roomify:nearLandmark ?lmf . ?lmf roomify:name \"$safe\" .";
         return $this;
     }
@@ -78,12 +102,29 @@ class SparqlBuilder
         if (!empty($this->terms)) {
             $clauses = [];
             foreach ($this->terms as $t) {
-                $safe = addslashes(strtolower($t));
-                $clauses[] = "(CONTAINS(LCASE(?nama), '$safe') || CONTAINS(LCASE(?alamat), '$safe') || CONTAINS(LCASE(?desc), '$safe'))";
+                if (is_array($t)) {
+                    $altClauses = [];
+                    foreach ($t as $alt) {
+                        $safe = self::escapeLiteral(mb_strtolower(trim((string) $alt), 'UTF-8'));
+                        if ($safe !== '') {
+                            $altClauses[] = "(CONTAINS(LCASE(?nama), '$safe') || CONTAINS(LCASE(?alamat), '$safe') || CONTAINS(LCASE(?desc), '$safe'))";
+                        }
+                    }
+                    if (!empty($altClauses)) {
+                        $clauses[] = '(' . implode(' || ', $altClauses) . ')';
+                    }
+                } else {
+                    $safe = self::escapeLiteral(mb_strtolower(trim((string) $t), 'UTF-8'));
+                    if ($safe !== '') {
+                        $clauses[] = "(CONTAINS(LCASE(?nama), '$safe') || CONTAINS(LCASE(?alamat), '$safe') || CONTAINS(LCASE(?desc), '$safe'))";
+                    }
+                }
             }
-            $kwFilter = "FILTER(\n    " . implode(" &&\n    ", $clauses) . "\n  )";
+            if (!empty($clauses)) {
+                $kwFilter = "FILTER(\n    " . implode(" &&\n    ", $clauses) . "\n  )";
+            }
         } elseif ($this->keyword !== '') {
-            $safe = addslashes(strtolower($this->keyword));
+            $safe = self::escapeLiteral(mb_strtolower($this->keyword, 'UTF-8'));
             $kwFilter = "FILTER(
       CONTAINS(LCASE(?nama), '$safe') ||
       CONTAINS(LCASE(?alamat), '$safe') ||

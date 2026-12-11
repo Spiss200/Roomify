@@ -194,6 +194,7 @@
          STICKY TOP BAR: GLASS NAVBAR
     ============================================================ -->
     <div class="sticky top-0 z-50">
+        <x-live-clock-bar />
         <x-navbar active="search" />
     </div>
 
@@ -212,10 +213,15 @@
                 <h1 class="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-navy-900 dark:text-white">
                     Hotel di <span class="italic text-emerald-700 dark:text-emerald-400">Medan</span>
                 </h1>
-                @if(request('q') || request('landmark'))
+                @if(request('q') || ($selectedLandmark ?? request('landmark')))
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                         @if(request('q'))<span class="font-semibold text-navy-900 dark:text-white">"{{ request('q') }}"</span>@endif
-                        @if(request('landmark')) &middot; Dekat <span class="font-semibold text-navy-900 dark:text-white">{{ request('landmark') }}</span>@endif
+                        @if($selectedLandmark ?? request('landmark')) &middot; Dekat <span class="font-semibold text-navy-900 dark:text-white">{{ $selectedLandmark ?? request('landmark') }}</span>@endif
+                    </p>
+                @endif
+                @if(!empty($selectedLandmark))
+                    <p class="text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-1">
+                        Menampilkan hotel terdekat dari <span class="font-semibold">{{ $selectedLandmark }}</span>
                     </p>
                 @endif
             </div>
@@ -223,9 +229,9 @@
             <!-- Result Count Badge & Controls -->
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 @if(\App\Services\FusekiClient::isFallbackActive())
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800" role="status">
                         <i class="fa-solid fa-database text-[10px]" aria-hidden="true"></i>
-                        <span>data cadangan</span>
+                        <span>hasil dari data cadangan</span>
                     </span>
                 @endif
                 <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 shadow-xs">
@@ -245,18 +251,57 @@
             </div>
         </header>
 
+        @if(!($rawMode ?? false) && (!empty($detectedLandmark) || !empty($resolved['corrected_from']) || !empty($resolved['entities'])))
+            <div class="mb-5 flex flex-wrap items-center gap-2.5 text-xs" role="status" aria-live="polite">
+                @if(!empty($detectedLandmark))
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-semibold">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
+                        <span>Terdeteksi: Landmark {{ $detectedLandmark['label'] }}</span>
+                        <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['raw' => '1'])) }}"
+                           aria-label="Hapus deteksi landmark {{ $detectedLandmark['label'] }}"
+                           class="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-200/80 dark:bg-emerald-800 hover:bg-emerald-300 dark:hover:bg-emerald-700 text-emerald-900 dark:text-emerald-100 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    </span>
+                @endif
+
+                @foreach(($resolved['facilities'] ?? []) as $detFac)
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 font-semibold">
+                        <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+                        <span>Fasilitas: {{ $detFac['label'] ?? $detFac['id'] }}</span>
+                    </span>
+                @endforeach
+
+                @if(!empty($resolved['corrected_from']) && !empty($resolved['corrected_to']))
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
+                        <span>Menampilkan hasil untuk <strong class="font-semibold">{{ $resolved['corrected_to'] }}</strong>.</span>
+                        <a href="{{ route('search', array_merge(request()->except('page'), ['raw' => '1'])) }}"
+                           class="underline font-semibold hover:text-amber-950 dark:hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-amber-600 rounded">
+                            Tetap cari {{ $resolved['corrected_from'] }}?
+                        </a>
+                    </span>
+                @endif
+
+                <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['raw' => '1'])) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                    <i class="fa-solid fa-font text-[10px]" aria-hidden="true"></i>
+                    <span>Cari sebagai teks biasa</span>
+                </a>
+            </div>
+        @endif
+
         <!-- Landmark Quick Filter Rail (All 24 Landmarks) -->
         <nav aria-label="Filter cepat landmark" class="mb-6 overflow-x-auto pb-2 flex items-center gap-2 scrollbar-none">
             <span class="text-xs font-semibold text-gray-600 dark:text-gray-400 shrink-0 uppercase tracking-wider mr-1">
                 <i class="fa-solid fa-location-dot text-emerald-600 dark:text-emerald-400 mr-1" aria-hidden="true"></i> Landmark:
             </span>
             <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['landmark' => ''])) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ !request('landmark') ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ !($selectedLandmark ?? request('landmark')) ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
                 Semua (24)
             </a>
             @foreach($landmarks ?? [] as $lm)
             <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['landmark' => $lm['nama']])) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ request('landmark') == $lm['nama'] ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ ($selectedLandmark ?? request('landmark')) == $lm['nama'] ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
                 {{ $lm['nama'] }}
             </a>
             @endforeach
@@ -338,7 +383,8 @@
                                  }
                              },
                              selectSuggestion(item) {
-                                 this.query = item;
+                                 const label = typeof item === 'string' ? item : (item?.label || '');
+                                 this.query = label;
                                  this.open = false;
                                  this.$nextTick(() => document.getElementById('search-filter-form')?.submit());
                              }
@@ -352,7 +398,7 @@
                         </label>
                         <div class="relative">
                             <input type="text" id="q" name="q" x-model="query"
-                                   x-on:input.debounce.250ms="fetchSuggest()"
+                                   x-on:input.debounce.200ms="fetchSuggest()"
                                    x-on:focus="if (suggestions.length) open = true"
                                    x-on:keydown.arrow-down.prevent="if (open && suggestions.length) activeIdx = (activeIdx + 1) % suggestions.length"
                                    x-on:keydown.arrow-up.prevent="if (open && suggestions.length) activeIdx = (activeIdx - 1 + suggestions.length) % suggestions.length"
@@ -364,7 +410,7 @@
                                    :aria-expanded="open.toString()"
                                    :aria-activedescendant="activeIdx >= 0 ? 'q-suggest-opt-' + activeIdx : null"
                                    autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
-                                   placeholder="Nama hotel, jalan, area..."
+                                   placeholder="Nama hotel, jalan, landmark, fasilitas..."
                                    class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pl-9 pr-8 text-xs text-navy-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none">
                             <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-[11px]" aria-hidden="true"></i>
                             <button type="button" x-show="query.length > 0" x-cloak
@@ -375,17 +421,31 @@
                             </button>
                         </div>
                         <ul id="q-suggest-list" x-show="open && suggestions.length > 0" x-cloak
-                            role="listbox" aria-label="Saran nama hotel"
-                            class="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl py-1.5 max-h-52 overflow-y-auto">
-                            <template x-for="(item, idx) in suggestions" :key="item">
+                            role="listbox" aria-label="Saran pencarian semantik"
+                            class="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl py-1.5 max-h-64 overflow-y-auto">
+                            <template x-for="(item, idx) in suggestions" :key="(item.type || 'item') + '-' + (item.id || idx)">
                                 <li :id="'q-suggest-opt-' + idx" role="option" :aria-selected="(activeIdx === idx).toString()">
                                     <button type="button"
                                             x-on:click="selectSuggestion(item)"
                                             x-on:mouseenter="activeIdx = idx"
                                             :class="activeIdx === idx ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'text-navy-900 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                                            class="w-full text-left px-3 py-2 text-xs flex items-center gap-2 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-emerald-50">
-                                        <i class="fa-solid fa-hotel text-emerald-600 dark:text-emerald-400 text-[10px] shrink-0" aria-hidden="true"></i>
-                                        <span class="truncate font-medium" x-text="item"></span>
+                                            class="w-full text-left px-3 py-2 text-xs flex items-start gap-2.5 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-emerald-50">
+                                        <i class="fa-solid mt-0.5 text-[11px] shrink-0 text-emerald-600 dark:text-emerald-400"
+                                           :class="item.type === 'landmark' ? 'fa-landmark' : (item.type === 'facility' ? 'fa-concierge-bell' : (item.type === 'street' ? 'fa-road' : 'fa-hotel'))"
+                                           aria-hidden="true"></i>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                                                  x-show="item.corrected"
+                                                  x-text="'Mungkin maksud Anda: ' + item.label"></span>
+                                            <span class="flex items-center justify-between gap-2">
+                                                <span class="truncate font-semibold" x-text="item.label || item"></span>
+                                                <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                                                      x-text="item.type === 'landmark' ? 'Landmark' : (item.type === 'facility' ? 'Fasilitas' : (item.type === 'street' ? 'Jalan' : 'Hotel'))"></span>
+                                            </span>
+                                            <span class="block text-[10px] text-gray-500 dark:text-gray-400 truncate"
+                                                  x-show="item.sublabel"
+                                                  x-text="item.sublabel"></span>
+                                        </span>
                                     </button>
                                 </li>
                             </template>
@@ -401,8 +461,11 @@
                             <select id="landmark" name="landmark" onchange="focusLandmarkDropdown(this.value)"
                                     class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pr-8 text-xs text-navy-900 dark:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none appearance-none">
                                 <option value="">Semua Landmark Medan (24 Lokasi)</option>
+                                @if(($selectedLandmark ?? '') === 'USU')
+                                    <option value="USU" selected>USU (Kampus)</option>
+                                @endif
                                 @foreach($landmarks ?? [] as $lm)
-                                    <option value="{{ $lm['nama'] }}" {{ request('landmark') == $lm['nama'] ? 'selected' : '' }}>
+                                    <option value="{{ $lm['nama'] }}" {{ ($selectedLandmark ?? request('landmark')) == $lm['nama'] ? 'selected' : '' }}>
                                         {{ $lm['nama'] }} ({{ $lm['kat'] ?? 'Landmark' }})
                                     </option>
                                 @endforeach
@@ -764,6 +827,41 @@
                         @endfor
                     </div>
 
+                    @if(($explainMode ?? false) && !empty($hotels))
+                        <section aria-label="Rincian skor peringkat" class="mb-5 p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-700 text-xs font-mono overflow-x-auto">
+                            <div class="font-semibold text-emerald-300 mb-2">Mode Penjelasan Peringkat (?explain=1)</div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="py-1 pr-3">Hotel</th>
+                                        <th class="py-1 pr-3">Total</th>
+                                        <th class="py-1 pr-3">Exact</th>
+                                        <th class="py-1 pr-3">Prefix</th>
+                                        <th class="py-1 pr-3">Fuzzy</th>
+                                        <th class="py-1 pr-3">Entity</th>
+                                        <th class="py-1 pr-3">Rating</th>
+                                        <th class="py-1">DistInv</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach(array_slice($hotels, 0, 10) as $expHotel)
+                                        @php $ex = $expHotel['rank_explain'] ?? []; @endphp
+                                        <tr class="border-b border-slate-800/70">
+                                            <td class="py-1 pr-3 font-sans font-medium text-white">{{ $expHotel['nama'] }}</td>
+                                            <td class="py-1 pr-3 text-emerald-300 font-bold">{{ $ex['total'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['exact'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['prefix'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['fuzzy'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['entity_match'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['rating_normal'] ?? 0 }}</td>
+                                            <td class="py-1">{{ $ex['distance_inverse'] ?? 0 }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </section>
+                    @endif
+
                     <!-- Results Grid -->
                     <div id="hotel-results-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                         @forelse ($hotels ?? [] as $item)
@@ -785,9 +883,35 @@
                                     </div>
 
                                     <h3 class="font-serif text-2xl text-navy-900 dark:text-white mb-2">Hotel Tidak Ditemukan</h3>
-                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 max-w-sm mx-auto">
-                                        Tidak ada hotel yang cocok dengan filter pencarian Anda di Medan. Coba ubah kata kunci atau hapus beberapa filter.
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-5 max-w-md mx-auto">
+                                        Tidak ada hotel yang cocok dengan filter pencarian Anda di Medan. Coba ubah kata kunci, pilih saran di bawah, atau hapus beberapa filter.
                                     </p>
+
+                                    @if(!empty($emptySuggestions))
+                                        <div class="mb-6">
+                                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Mungkin maksud Anda:</p>
+                                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                                @foreach($emptySuggestions as $sug)
+                                                    <a href="{{ route('search', ['q' => $sug['label']]) }}"
+                                                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors">
+                                                        {{ $sug['label'] }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="mb-6">
+                                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Saran pencarian populer:</p>
+                                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                                @foreach(['Istana Maimun', 'Sun Plaza', 'Merdeka Walk', 'Grand Sakura Hotel', 'Kolam Renang'] as $pop)
+                                                    <a href="{{ route('search', ['q' => $pop]) }}"
+                                                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-navy-900 dark:text-gray-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors">
+                                                        {{ $pop }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
 
                                     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                                         <a href="{{ route('search') }}"
@@ -1630,5 +1754,6 @@
     <!-- Roomify AI Chatbot Concierge Component -->
     <x-ai-chat-widget />
 
+    @include('partials.roomify-polish')
 </body>
 </html>

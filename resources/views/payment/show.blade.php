@@ -75,6 +75,7 @@
 <div>
     {{-- STICKY NAVBAR --}}
     <div class="sticky top-0 z-50">
+        <x-live-clock-bar />
         <x-navbar active="search" />
     </div>
 
@@ -516,5 +517,6 @@
 
     <!-- Branded Footer -->
     <x-footer />
+    @include('partials.roomify-polish')
 </body>
 </html>
