@@ -101,5 +101,6 @@
     <footer class="bg-gray-900 text-gray-300 text-xs py-6 text-center border-t border-gray-800">
         Roomify Medan &bull; Pemesanan Hotel Kurasi &amp; Navigasi Semantik
     </footer>
+    @include('partials.roomify-polish')
 </body>
 </html>

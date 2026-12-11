@@ -819,5 +819,6 @@ SELECT ?nama ?kat ?rating ?ulasan WHERE {
 
     <!-- AI Chatbot Widget -->
     <x-ai-chat-widget />
+    @include('partials.roomify-polish')
 </body>
 </html>

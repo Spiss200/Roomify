@@ -1754,5 +1754,6 @@
     <!-- Roomify AI Chatbot Concierge Component -->
     <x-ai-chat-widget />
 
+    @include('partials.roomify-polish')
 </body>
 </html>

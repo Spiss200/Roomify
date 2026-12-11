@@ -246,5 +246,6 @@
     </script>
 
     @stack('scripts')
+    @include('partials.roomify-polish')
 </body>
 </html>

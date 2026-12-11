@@ -517,5 +517,6 @@
 
     <!-- Branded Footer -->
     <x-footer />
+    @include('partials.roomify-polish')
 </body>
 </html>
