@@ -8,6 +8,7 @@ use App\Services\Search\FuzzyMatcher;
 use App\Services\Search\SearchRanker;
 use App\Services\SparqlBuilder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class SearchController extends Controller
@@ -132,19 +133,34 @@ class SearchController extends Controller
             $b->onlyWithPrice();
         }
 
-        // Retrieve up to 400 hotels (entire Medan database of 312 hotels)
-        $rows = $this->fuseki->select($b->build(400));
+        $cacheTtl = max(0, (int) config('search.popular_cache_ttl', 60));
+        $sparqlQuery = $b->build(400);
+        $cacheKey = 'search:query:v1:' . md5($sparqlQuery);
+
+        // Retrieve up to 400 hotels (cached 60s untuk kueri populer)
+        $rows = $cacheTtl > 0
+            ? Cache::remember($cacheKey, $cacheTtl, fn () => $this->fuseki->select($sparqlQuery))
+            : $this->fuseki->select($sparqlQuery);
 
         $p = 'PREFIX roomify: <https://roomify.example/ontology#>';
-        $fac = $this->grouped("$p SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator='|') AS ?v) WHERE {
-            ?h roomify:hasFacility ?f . ?f roomify:name ?n .
-            BIND(STRAFTER(STR(?h), '#') AS ?id) } GROUP BY ?id");
-        $lm = $this->grouped("$p SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator='|') AS ?v) WHERE {
-            ?h roomify:nearLandmark ?l . ?l roomify:name ?n .
-            BIND(STRAFTER(STR(?h), '#') AS ?id) } GROUP BY ?id");
+        $fac = $cacheTtl > 0
+            ? Cache::remember('search:fac_map:v1', $cacheTtl, fn () => $this->grouped("$p SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator='|') AS ?v) WHERE {
+                ?h roomify:hasFacility ?f . ?f roomify:name ?n .
+                BIND(STRAFTER(STR(?h), '#') AS ?id) } GROUP BY ?id"))
+            : $this->grouped("$p SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator='|') AS ?v) WHERE {
+                ?h roomify:hasFacility ?f . ?f roomify:name ?n .
+                BIND(STRAFTER(STR(?h), '#') AS ?id) } GROUP BY ?id");
+
+        $lm = $cacheTtl > 0
+            ? Cache::remember('search:lm_map:v1', $cacheTtl, fn () => $this->grouped("$p SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator='|') AS ?v) WHERE {
+                ?h roomify:nearLandmark ?l . ?l roomify:name ?n .
+                BIND(STRAFTER(STR(?h), '#') AS ?id) } GROUP BY ?id"))
+            : $this->grouped("$p SELECT ?id (GROUP_CONCAT(DISTINCT ?n; separator='|') AS ?v) WHERE {
+                ?h roomify:nearLandmark ?l . ?l roomify:name ?n .
+                BIND(STRAFTER(STR(?h), '#') AS ?id) } GROUP BY ?id");
 
         // Retrieve all 24 landmarks via SPARQL
-        $landmarks = $this->fuseki->select("$p
+        $landmarksQuery = "$p
             SELECT ?id ?nama ?lat ?lon ?kat ?foto ?rating ?ulasan WHERE {
               ?lm a roomify:Landmark ;
                   roomify:name ?nama ;
@@ -155,7 +171,10 @@ class SearchController extends Controller
               OPTIONAL { ?lm roomify:rating ?rating }
               OPTIONAL { ?lm roomify:reviewCount ?ulasan }
               BIND(STRAFTER(STR(?lm), '#') AS ?id)
-            } ORDER BY DESC(?ulasan)");
+            } ORDER BY DESC(?ulasan)";
+        $landmarks = $cacheTtl > 0
+            ? Cache::remember('search:landmarks_list:v1', $cacheTtl, fn () => $this->fuseki->select($landmarksQuery))
+            : $this->fuseki->select($landmarksQuery);
 
         $userLat = $request->filled('user_lat') ? (float)$request->input('user_lat') : null;
         $userLng = $request->filled('user_lng') ? (float)$request->input('user_lng') : null;

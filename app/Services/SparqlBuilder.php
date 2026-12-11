@@ -43,7 +43,10 @@ class SparqlBuilder
 
     public function facility(string $fac): self
     {
-        $this->patterns[] = "?h roomify:hasFacility roomify:$fac .";
+        $safeFac = preg_replace('/[^a-zA-Z0-9_-]/', '', $fac) ?? '';
+        if ($safeFac !== '') {
+            $this->patterns[] = "?h roomify:hasFacility roomify:$safeFac .";
+        }
         return $this;
     }
 
