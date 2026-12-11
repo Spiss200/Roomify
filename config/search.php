@@ -76,6 +76,50 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Alias & Entitas Landmark Tambahan (FASE S2 & S4)
+    |--------------------------------------------------------------------------
+    */
+    'landmark_aliases' => [
+        'lm-maimun' => ['maimun', 'istana maimun', 'istana'],
+        'lm-mashun' => ['mashun', 'masjid raya', 'masjid agung', 'al-mashun'],
+        'lm-tjong' => ['tjong', 'tjong a fie', 'mansion'],
+        'lm-merdeka' => ['lapangan merdeka', 'merdeka'],
+        'lm-merdekawalk' => ['merdeka walk'],
+        'lm-tirtanadi' => ['tirtanadi', 'menara air'],
+        'lm-mariamman' => ['mariamman', 'kuil mariamman', 'kampung madras'],
+        'lm-velangkanni' => ['velangkanni', 'annai velangkanni', 'graha maria'],
+        'lm-vihara' => ['maha vihara', 'vihara maitreya', 'cemara asri'],
+        'lm-sunplaza' => ['sun plaza', 'sunplaza'],
+        'lm-centrepoint' => ['centre point', 'center point', 'mall centre point'],
+        'lm-zoo' => ['zoo', 'medan zoo', 'kebun binatang'],
+        'lm-rahmat' => ['rahmat', 'galeri rahmat', 'wildlife museum'],
+        'lm-museumsumut' => ['museum sumut', 'museum negeri'],
+        'lm-gunungtimur' => ['gunung timur', 'vihara gunung timur'],
+        'lm-meriampungtung' => ['meriam puntung'],
+        'lm-sib' => ['bundaran sib', 'majestik', 'sib'],
+        'lm-cadika' => ['cadika', 'taman cadika'],
+        'lm-alosmani' => ['al-osmani', 'osmani', 'labuhan'],
+        'lm-musperin' => ['museum perkebunan', 'musperin'],
+        'lm-posbloc' => ['pos bloc', 'posbloc'],
+        'lm-buaya' => ['asam kumbang', 'penangkaran buaya'],
+        'lm-pubbarama' => ['pubbarama'],
+        'lm-titi' => ['titi gantung'],
+    ],
+
+    'extra_landmarks' => [
+        [
+            'id' => 'lm-usu',
+            'name' => 'USU',
+            'aliases' => ['usu', 'universitas sumatera utara', 'kampus usu', 'padang bulan'],
+            'lat' => 3.5625,
+            'lon' => 98.6560,
+            'category' => 'Kampus',
+            'address' => 'Jl. Dr. T. Mansur No. 9, Padang Bulan, Medan',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Sinonim Fasilitas (FASE S2 & S4)
     |--------------------------------------------------------------------------
     */
