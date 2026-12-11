@@ -339,7 +339,8 @@
                                  }
                              },
                              selectSuggestion(item) {
-                                 this.query = item;
+                                 const label = typeof item === 'string' ? item : (item?.label || '');
+                                 this.query = label;
                                  this.open = false;
                                  this.$nextTick(() => document.getElementById('search-filter-form')?.submit());
                              }
@@ -353,7 +354,7 @@
                         </label>
                         <div class="relative">
                             <input type="text" id="q" name="q" x-model="query"
-                                   x-on:input.debounce.250ms="fetchSuggest()"
+                                   x-on:input.debounce.200ms="fetchSuggest()"
                                    x-on:focus="if (suggestions.length) open = true"
                                    x-on:keydown.arrow-down.prevent="if (open && suggestions.length) activeIdx = (activeIdx + 1) % suggestions.length"
                                    x-on:keydown.arrow-up.prevent="if (open && suggestions.length) activeIdx = (activeIdx - 1 + suggestions.length) % suggestions.length"
@@ -365,7 +366,7 @@
                                    :aria-expanded="open.toString()"
                                    :aria-activedescendant="activeIdx >= 0 ? 'q-suggest-opt-' + activeIdx : null"
                                    autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
-                                   placeholder="Nama hotel, jalan, area..."
+                                   placeholder="Nama hotel, jalan, landmark, fasilitas..."
                                    class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pl-9 pr-8 text-xs text-navy-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none">
                             <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-[11px]" aria-hidden="true"></i>
                             <button type="button" x-show="query.length > 0" x-cloak
@@ -376,17 +377,31 @@
                             </button>
                         </div>
                         <ul id="q-suggest-list" x-show="open && suggestions.length > 0" x-cloak
-                            role="listbox" aria-label="Saran nama hotel"
-                            class="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl py-1.5 max-h-52 overflow-y-auto">
-                            <template x-for="(item, idx) in suggestions" :key="item">
+                            role="listbox" aria-label="Saran pencarian semantik"
+                            class="absolute left-0 right-0 top-full mt-1.5 z-30 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-xl py-1.5 max-h-64 overflow-y-auto">
+                            <template x-for="(item, idx) in suggestions" :key="(item.type || 'item') + '-' + (item.id || idx)">
                                 <li :id="'q-suggest-opt-' + idx" role="option" :aria-selected="(activeIdx === idx).toString()">
                                     <button type="button"
                                             x-on:click="selectSuggestion(item)"
                                             x-on:mouseenter="activeIdx = idx"
                                             :class="activeIdx === idx ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300' : 'text-navy-900 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800'"
-                                            class="w-full text-left px-3 py-2 text-xs flex items-center gap-2 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-emerald-50">
-                                        <i class="fa-solid fa-hotel text-emerald-600 dark:text-emerald-400 text-[10px] shrink-0" aria-hidden="true"></i>
-                                        <span class="truncate font-medium" x-text="item"></span>
+                                            class="w-full text-left px-3 py-2 text-xs flex items-start gap-2.5 transition motion-reduce:transition-none focus-visible:outline-none focus-visible:bg-emerald-50">
+                                        <i class="fa-solid mt-0.5 text-[11px] shrink-0 text-emerald-600 dark:text-emerald-400"
+                                           :class="item.type === 'landmark' ? 'fa-landmark' : (item.type === 'facility' ? 'fa-concierge-bell' : (item.type === 'street' ? 'fa-road' : 'fa-hotel'))"
+                                           aria-hidden="true"></i>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="block text-[10px] font-semibold text-amber-700 dark:text-amber-300"
+                                                  x-show="item.corrected"
+                                                  x-text="'Mungkin maksud Anda: ' + item.label"></span>
+                                            <span class="flex items-center justify-between gap-2">
+                                                <span class="truncate font-semibold" x-text="item.label || item"></span>
+                                                <span class="shrink-0 px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                                                      x-text="item.type === 'landmark' ? 'Landmark' : (item.type === 'facility' ? 'Fasilitas' : (item.type === 'street' ? 'Jalan' : 'Hotel'))"></span>
+                                            </span>
+                                            <span class="block text-[10px] text-gray-500 dark:text-gray-400 truncate"
+                                                  x-show="item.sublabel"
+                                                  x-text="item.sublabel"></span>
+                                        </span>
                                     </button>
                                 </li>
                             </template>

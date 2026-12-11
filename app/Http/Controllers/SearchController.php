@@ -260,50 +260,47 @@ class SearchController extends Controller
         return $earthRadius * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 
-    public function suggest(Request $request)
-    {
-        $q = mb_strtolower(trim((string) $request->query('q', '')));
-        $qLen = mb_strlen($q);
-        if ($qLen < 3) {
+    public function suggest(
+        Request $request,
+        \App\Services\Search\QueryNormalizer $normalizer,
+        \App\Services\Search\FuzzyMatcher $matcher
+    ) {
+        $raw = (string) $request->query('q', '');
+        $maxLen = max(20, (int) config('search.max_query_length', 120));
+        $clipped = mb_substr($raw, 0, $maxLen, 'UTF-8');
+        $norm = $normalizer->normalize($clipped);
+        $needle = $norm['normalized'];
+
+        if (mb_strlen($needle, 'UTF-8') < 3) {
             return response()->json([]);
         }
 
-        $rows = $this->fuseki->select(
-            'PREFIX roomify: <https://roomify.example/ontology#>
-             SELECT ?nama WHERE { ?h a roomify:Hotel ; roomify:name ?nama }'
-        );
+        $limit = max(1, min(15, (int) config('search.suggest_limit', 8)));
+        $matches = $matcher->match($needle, ['hotel', 'landmark', 'facility', 'street'], $limit);
 
-        $suggestions = [];
-        // Allow 1 typo for short words, 2 for longer ones.
-        $threshold = $qLen > 5 ? 2 : 1;
+        $out = [];
+        foreach ($matches as $m) {
+            $corrected = ($m['match_type'] ?? '') === 'fuzzy';
+            $defaultSub = match ($m['type']) {
+                'landmark' => 'Landmark Medan',
+                'facility' => 'Fasilitas Hotel',
+                'street'   => 'Jalan / Area Medan',
+                default    => 'Hotel di Medan',
+            };
+            $sublabel = !empty($m['sublabel']) ? (string) $m['sublabel'] : $defaultSub;
 
-        foreach ($rows as $r) {
-            $name = $r['nama'];
-            $nameLower = mb_strtolower($name);
-
-            // Calculate Levenshtein distance for typo tolerance.
-            $distance = levenshtein($q, $nameLower);
-
-            // Prioritize exact substring matches by giving them a distance of 0.
-            // This ensures they appear first.
-            if (str_contains($nameLower, $q)) {
-                $distance = 0;
-            }
-
-            // Add to suggestions if it's a close enough match.
-            if ($distance <= $threshold) {
-                // Use the name as a key to avoid duplicates.
-                $suggestions[$name] = $distance;
-            }
+            $out[] = [
+                'type'         => $m['type'],
+                'id'           => $m['id'],
+                'label'        => $m['label'],
+                'sublabel'     => $sublabel,
+                'score'        => round((float) $m['score'], 3),
+                'corrected'    => $corrected,
+                'did_you_mean' => $corrected ? ('Mungkin maksud Anda: ' . $m['label']) : null,
+            ];
         }
 
-        // Sort suggestions by distance, making the best matches appear first.
-        asort($suggestions);
-
-        // Take the top 5 suggestions.
-        $finalSuggestions = array_keys(array_slice($suggestions, 0, 5, true));
-
-        return response()->json($finalSuggestions);
+        return response()->json(array_slice($out, 0, $limit));
     }
 
     protected function grouped(string $sparql): array

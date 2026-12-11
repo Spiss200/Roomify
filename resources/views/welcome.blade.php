@@ -50,29 +50,38 @@
                         checkout: @js((string) request('checkout', date('Y-m-d', strtotime('+1 day')))),
                         suggestions: [],
                         openSuggest: false,
+                        activeIdx: -1,
                         timer: null,
+                        abortCtrl: null,
                         fetchSuggestions() {
                             clearTimeout(this.timer);
                             const q = this.query.trim();
-                            if (q.length < 2) {
+                            if (q.length < 3) {
                                 this.suggestions = [];
                                 this.openSuggest = false;
+                                this.activeIdx = -1;
                                 return;
                             }
                             this.timer = setTimeout(async () => {
+                                if (this.abortCtrl) this.abortCtrl.abort();
+                                this.abortCtrl = new AbortController();
                                 try {
-                                    const res = await fetch('{{ url('/suggest') }}?q=' + encodeURIComponent(q));
+                                    const res = await fetch('{{ url('/suggest') }}?q=' + encodeURIComponent(q), { signal: this.abortCtrl.signal });
                                     const data = await res.json();
-                                    this.suggestions = Array.isArray(data) ? data.slice(0, 6) : [];
+                                    this.suggestions = Array.isArray(data) ? data.slice(0, 8) : [];
                                     this.openSuggest = this.suggestions.length > 0;
+                                    this.activeIdx = -1;
                                 } catch (e) {
-                                    this.suggestions = [];
-                                    this.openSuggest = false;
+                                    if (e.name !== 'AbortError') {
+                                        this.suggestions = [];
+                                        this.openSuggest = false;
+                                    }
                                 }
-                            }, 220);
+                            }, 200);
                         },
-                        pickSuggestion(name) {
-                            this.query = name;
+                        pickSuggestion(item) {
+                            const label = typeof item === 'string' ? item : (item?.label || '');
+                            this.query = label;
                             this.openSuggest = false;
                             this.$nextTick(() => this.$refs.heroForm.submit());
                         },
@@ -106,6 +115,10 @@
                                    x-model="query"
                                    @input="fetchSuggestions()"
                                    @focus="if (suggestions.length) openSuggest = true"
+                                   @keydown.arrow-down.prevent="if (openSuggest && suggestions.length) { activeIdx = (activeIdx + 1) % suggestions.length; }"
+                                   @keydown.arrow-up.prevent="if (openSuggest && suggestions.length) { activeIdx = (activeIdx - 1 + suggestions.length) % suggestions.length; }"
+                                   @keydown.enter="if (openSuggest && activeIdx >= 0 && suggestions[activeIdx]) { $event.preventDefault(); pickSuggestion(suggestions[activeIdx]); }"
+                                   @keydown.escape="openSuggest = false; activeIdx = -1;"
                                    list="hero-landmarks-datalist"
                                    autocomplete="off"
                                    autocorrect="off"
@@ -125,14 +138,33 @@
                                 style="display: none;"
                                 role="listbox"
                                 aria-label="Saran hotel dan landmark"
-                                class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-xl overflow-hidden z-50 divide-y divide-gray-100 dark:divide-gray-800">
-                                <template x-for="(item, idx) in suggestions" :key="idx">
-                                    <li>
+                                class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl shadow-xl overflow-hidden z-50 divide-y divide-gray-100 dark:divide-gray-800 max-h-80 overflow-y-auto">
+                                <template x-for="(item, idx) in suggestions" :key="(item.type || 'item') + '-' + (item.id || idx)">
+                                    <li role="option" :aria-selected="activeIdx === idx">
                                         <button type="button"
                                                 @click="pickSuggestion(item)"
-                                                class="w-full text-left px-4 py-3 text-sm text-navy-900 dark:text-gray-100 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center gap-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
-                                            <i class="fa-solid fa-hotel text-emerald-600 dark:text-emerald-400 text-xs" aria-hidden="true"></i>
-                                            <span x-text="item" class="truncate font-medium"></span>
+                                                @mouseenter="activeIdx = idx"
+                                                :class="activeIdx === idx ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300' : 'text-navy-900 dark:text-gray-100'"
+                                                class="w-full text-left px-4 py-2.5 text-sm hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 flex items-center justify-between gap-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                                            <div class="flex items-center gap-2.5 min-w-0">
+                                                <i class="fa-solid text-xs shrink-0"
+                                                   :class="{
+                                                       'fa-hotel text-emerald-600 dark:text-emerald-400': item.type === 'hotel',
+                                                       'fa-landmark text-amber-600 dark:text-amber-400': item.type === 'landmark',
+                                                       'fa-sparkles text-sky-600 dark:text-sky-400': item.type === 'facility',
+                                                       'fa-road text-purple-600 dark:text-purple-400': item.type === 'street'
+                                                   }"
+                                                   aria-hidden="true"></i>
+                                                <div class="min-w-0">
+                                                    <div x-show="idx === 0 && item.did_you_mean" class="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">
+                                                        Mungkin maksud Anda: <span x-text="item.did_you_mean"></span>
+                                                    </div>
+                                                    <div x-text="item.label" class="truncate font-medium"></div>
+                                                    <div x-show="item.sublabel" x-text="item.sublabel" class="text-[11px] text-gray-500 dark:text-gray-400 truncate"></div>
+                                                </div>
+                                            </div>
+                                            <span class="shrink-0 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"
+                                                  x-text="item.type === 'hotel' ? 'Hotel' : (item.type === 'landmark' ? 'Landmark' : (item.type === 'facility' ? 'Fasilitas' : 'Jalan'))"></span>
                                         </button>
                                     </li>
                                 </template>
