@@ -171,8 +171,9 @@
         $currentNavActive = $navActive ?? (isset($attributes) ? $attributes->get('nav-active') : null) ?? (request()->routeIs('home') ? 'home' : 'dashboard');
     @endphp
 
-    <!-- STICKY / OVERLAY TOP BAR: NAVBAR -->
+    <!-- STICKY / OVERLAY TOP BAR: LIVE CLOCK & NAVBAR -->
     <div class="{{ $isTransparentNav ? 'fixed inset-x-0 top-0 z-50' : 'sticky top-0 z-50' }} print:hidden">
+        <x-live-clock-bar />
         <x-navbar :active="$currentNavActive" :transparent="$isTransparentNav" />
     </div>
 
