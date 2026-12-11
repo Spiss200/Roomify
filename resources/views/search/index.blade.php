@@ -213,10 +213,15 @@
                 <h1 class="font-serif text-3xl sm:text-4xl font-normal tracking-tight text-navy-900 dark:text-white">
                     Hotel di <span class="italic text-emerald-700 dark:text-emerald-400">Medan</span>
                 </h1>
-                @if(request('q') || request('landmark'))
+                @if(request('q') || ($selectedLandmark ?? request('landmark')))
                     <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                         @if(request('q'))<span class="font-semibold text-navy-900 dark:text-white">"{{ request('q') }}"</span>@endif
-                        @if(request('landmark')) &middot; Dekat <span class="font-semibold text-navy-900 dark:text-white">{{ request('landmark') }}</span>@endif
+                        @if($selectedLandmark ?? request('landmark')) &middot; Dekat <span class="font-semibold text-navy-900 dark:text-white">{{ $selectedLandmark ?? request('landmark') }}</span>@endif
+                    </p>
+                @endif
+                @if(!empty($selectedLandmark))
+                    <p class="text-xs text-emerald-700 dark:text-emerald-400 font-medium mt-1">
+                        Menampilkan hotel terdekat dari <span class="font-semibold">{{ $selectedLandmark }}</span>
                     </p>
                 @endif
             </div>
@@ -246,18 +251,57 @@
             </div>
         </header>
 
+        @if(!($rawMode ?? false) && (!empty($detectedLandmark) || !empty($resolved['corrected_from']) || !empty($resolved['entities'])))
+            <div class="mb-5 flex flex-wrap items-center gap-2.5 text-xs" role="status" aria-live="polite">
+                @if(!empty($detectedLandmark))
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-semibold">
+                        <i class="fa-solid fa-wand-magic-sparkles text-emerald-600 dark:text-emerald-400" aria-hidden="true"></i>
+                        <span>Terdeteksi: Landmark {{ $detectedLandmark['label'] }}</span>
+                        <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['raw' => '1'])) }}"
+                           aria-label="Hapus deteksi landmark {{ $detectedLandmark['label'] }}"
+                           class="ml-1 inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-200/80 dark:bg-emerald-800 hover:bg-emerald-300 dark:hover:bg-emerald-700 text-emerald-900 dark:text-emerald-100 transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    </span>
+                @endif
+
+                @foreach(($resolved['facilities'] ?? []) as $detFac)
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 font-semibold">
+                        <i class="fa-solid fa-check text-[10px]" aria-hidden="true"></i>
+                        <span>Fasilitas: {{ $detFac['label'] ?? $detFac['id'] }}</span>
+                    </span>
+                @endforeach
+
+                @if(!empty($resolved['corrected_from']) && !empty($resolved['corrected_to']))
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
+                        <span>Menampilkan hasil untuk <strong class="font-semibold">{{ $resolved['corrected_to'] }}</strong>.</span>
+                        <a href="{{ route('search', array_merge(request()->except('page'), ['raw' => '1'])) }}"
+                           class="underline font-semibold hover:text-amber-950 dark:hover:text-amber-100 focus-visible:outline-2 focus-visible:outline-amber-600 rounded">
+                            Tetap cari {{ $resolved['corrected_from'] }}?
+                        </a>
+                    </span>
+                @endif
+
+                <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['raw' => '1'])) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-emerald-600">
+                    <i class="fa-solid fa-font text-[10px]" aria-hidden="true"></i>
+                    <span>Cari sebagai teks biasa</span>
+                </a>
+            </div>
+        @endif
+
         <!-- Landmark Quick Filter Rail (All 24 Landmarks) -->
         <nav aria-label="Filter cepat landmark" class="mb-6 overflow-x-auto pb-2 flex items-center gap-2 scrollbar-none">
             <span class="text-xs font-semibold text-gray-600 dark:text-gray-400 shrink-0 uppercase tracking-wider mr-1">
                 <i class="fa-solid fa-location-dot text-emerald-600 dark:text-emerald-400 mr-1" aria-hidden="true"></i> Landmark:
             </span>
             <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['landmark' => ''])) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ !request('landmark') ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ !($selectedLandmark ?? request('landmark')) ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
                 Semua (24)
             </a>
             @foreach($landmarks ?? [] as $lm)
             <a href="{{ route('search', array_merge(request()->except('landmark', 'page'), ['landmark' => $lm['nama']])) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ request('landmark') == $lm['nama'] ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 {{ ($selectedLandmark ?? request('landmark')) == $lm['nama'] ? 'bg-emerald-700 text-white shadow-sm' : 'bg-white dark:bg-gray-900 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:border-emerald-500 hover:text-emerald-700' }}">
                 {{ $lm['nama'] }}
             </a>
             @endforeach
@@ -417,8 +461,11 @@
                             <select id="landmark" name="landmark" onchange="focusLandmarkDropdown(this.value)"
                                     class="w-full bg-gray-50 dark:bg-gray-800/80 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 pr-8 text-xs text-navy-900 dark:text-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:border-transparent transition motion-reduce:transition-none appearance-none">
                                 <option value="">Semua Landmark Medan (24 Lokasi)</option>
+                                @if(($selectedLandmark ?? '') === 'USU')
+                                    <option value="USU" selected>USU (Kampus)</option>
+                                @endif
                                 @foreach($landmarks ?? [] as $lm)
-                                    <option value="{{ $lm['nama'] }}" {{ request('landmark') == $lm['nama'] ? 'selected' : '' }}>
+                                    <option value="{{ $lm['nama'] }}" {{ ($selectedLandmark ?? request('landmark')) == $lm['nama'] ? 'selected' : '' }}>
                                         {{ $lm['nama'] }} ({{ $lm['kat'] ?? 'Landmark' }})
                                     </option>
                                 @endforeach
@@ -801,9 +848,35 @@
                                     </div>
 
                                     <h3 class="font-serif text-2xl text-navy-900 dark:text-white mb-2">Hotel Tidak Ditemukan</h3>
-                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-6 max-w-sm mx-auto">
-                                        Tidak ada hotel yang cocok dengan filter pencarian Anda di Medan. Coba ubah kata kunci atau hapus beberapa filter.
+                                    <p class="text-gray-600 dark:text-gray-400 text-sm mb-5 max-w-md mx-auto">
+                                        Tidak ada hotel yang cocok dengan filter pencarian Anda di Medan. Coba ubah kata kunci, pilih saran di bawah, atau hapus beberapa filter.
                                     </p>
+
+                                    @if(!empty($emptySuggestions))
+                                        <div class="mb-6">
+                                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Mungkin maksud Anda:</p>
+                                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                                @foreach($emptySuggestions as $sug)
+                                                    <a href="{{ route('search', ['q' => $sug['label']]) }}"
+                                                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors">
+                                                        {{ $sug['label'] }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @else
+                                        <div class="mb-6">
+                                            <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Saran pencarian populer:</p>
+                                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                                @foreach(['Istana Maimun', 'Sun Plaza', 'Merdeka Walk', 'Grand Sakura Hotel', 'Kolam Renang'] as $pop)
+                                                    <a href="{{ route('search', ['q' => $pop]) }}"
+                                                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-navy-900 dark:text-gray-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors">
+                                                        {{ $pop }}
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
 
                                     <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                                         <a href="{{ route('search') }}"

@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Services\FusekiClient;
+use App\Services\Search\EntityResolver;
+use App\Services\Search\FuzzyMatcher;
 use App\Services\SparqlBuilder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class SearchController extends Controller
 {
@@ -19,25 +22,100 @@ class SearchController extends Controller
 
     public function index(Request $request)
     {
-        $q = (string) $request->input('q', '');
+        $maxLen = max(20, (int) config('search.max_query_length', 120));
+        $rawInput = (string) $request->input('q', '');
+        $rawInput = preg_replace('/[\x00-\x1F\x7F]/u', ' ', $rawInput) ?? '';
+        $q = mb_substr(trim($rawInput), 0, $maxLen, 'UTF-8');
         $query = $q;
         $sort = (string) $request->input('sort', 'relevansi');
+        $rawMode = $request->boolean('raw');
 
         $b = new SparqlBuilder();
         $b->sort($sort);
 
-        // Smart Natural Language & Significant Terms extraction
-        $extracted = $this->extractTermsAndFilters($q);
-        foreach ($extracted['facilities'] as $facSlug) {
+        /** @var EntityResolver $resolver */
+        $resolver = app(EntityResolver::class);
+        $resolved = $resolver->resolve($q, ! $rawMode);
+
+        $detectedLandmark = null;
+        $extraLandmarkInfo = null;
+        $selectedLandmark = (string) $request->input('landmark', '');
+
+        if ($selectedLandmark === '' && ! $rawMode && ! empty($resolved['landmark'])) {
+            $lmEntity = $resolved['landmark'];
+            $detectedLandmark = $lmEntity;
+            $selectedLandmark = (string) ($lmEntity['label'] ?? '');
+
+            $extraLandmarks = (array) config('search.extra_landmarks', []);
+            foreach ($extraLandmarks as $ex) {
+                if (($ex['id'] ?? '') === ($lmEntity['id'] ?? '')) {
+                    $extraLandmarkInfo = [
+                        'id' => $ex['id'],
+                        'name' => $ex['name'],
+                        'lat' => $ex['lat'],
+                        'lon' => $ex['lon'],
+                    ];
+                    break;
+                }
+            }
+
+            if ($extraLandmarkInfo === null && $selectedLandmark !== '') {
+                $request->merge(['landmark' => $selectedLandmark]);
+            }
+        }
+
+        // Gabungkan fasilitas dari EntityResolver (jika bukan mode teks biasa) + filter manual
+        $facilitySlugs = [];
+        if (! $rawMode) {
+            foreach ((array) ($resolved['facilities'] ?? []) as $facEntity) {
+                $id = (string) ($facEntity['id'] ?? '');
+                if ($id !== '') {
+                    $facilitySlugs[] = str_starts_with($id, 'fac-') ? $id : 'fac-' . Str::slug($id);
+                }
+            }
+        }
+        foreach ((array) $request->input('facilities', []) as $f) {
+            $slug = (string) $f;
+            if ($slug !== '') {
+                $facilitySlugs[] = str_starts_with($slug, 'fac-') ? $slug : 'fac-' . Str::slug($slug);
+            }
+        }
+        foreach (array_values(array_unique($facilitySlugs)) as $facSlug) {
             $b->facility($facSlug);
         }
-        if (!empty($extracted['landmark']) && !$request->filled('landmark')) {
-            $request->merge(['landmark' => $extracted['landmark']]);
-        }
-        if (!empty($extracted['terms'])) {
-            $b->terms($extracted['terms']);
-        } elseif ($q !== '') {
-            $b->keyword($q);
+
+        // Terapkan kata kunci / entitas ke SparqlBuilder
+        $maxTokens = max(3, (int) config('search.max_tokens', 12));
+        $expandStreetToken = static function (string $tok): string|array {
+            return $tok === 'jalan' ? ['jalan', 'jl'] : $tok;
+        };
+
+        if ($rawMode) {
+            if ($q !== '') {
+                $b->keyword($q);
+            }
+        } elseif (! empty($resolved['hotels'])) {
+            $hotelLabel = (string) ($resolved['hotels'][0]['label'] ?? '');
+            $hotelTokens = array_slice(preg_split('/\s+/u', mb_strtolower($hotelLabel, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, $maxTokens);
+            if (! empty($hotelTokens)) {
+                $b->terms($hotelTokens);
+            }
+        } elseif (! empty($resolved['streets']) && ($resolved['residual_query'] ?? '') === '') {
+            $streetLabel = (string) ($resolved['streets'][0]['label'] ?? '');
+            $streetTokens = array_slice(preg_split('/\s+/u', mb_strtolower($streetLabel, 'UTF-8'), -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, $maxTokens);
+            if (! empty($streetTokens)) {
+                $b->terms(array_map($expandStreetToken, $streetTokens));
+            }
+        } elseif (($resolved['residual_query'] ?? '') !== '') {
+            $resTokens = array_slice(preg_split('/\s+/u', (string) $resolved['residual_query'], -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, $maxTokens);
+            if (! empty($resTokens)) {
+                $b->terms(array_map($expandStreetToken, $resTokens));
+            }
+        } elseif (empty($resolved['entities']) && ($resolved['normalized'] ?? '') !== '') {
+            $normTokens = array_slice(preg_split('/\s+/u', (string) $resolved['normalized'], -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, $maxTokens);
+            if (! empty($normTokens)) {
+                $b->terms(array_map($expandStreetToken, $normTokens));
+            }
         }
 
         if ($request->filled('max_price'))  $b->maxPrice((int) $request->input('max_price'));
@@ -46,12 +124,11 @@ class SearchController extends Controller
         if ($request->filled('min_rating')) $b->minRating((float) $request->input('min_rating'));
         if ($request->filled('star'))       $b->minStar((int) $request->input('star'));
         if ($request->filled('rating'))     $b->minStar((int) $request->input('rating'));
-        if ($request->filled('landmark'))   $b->landmark((string) $request->input('landmark'));
+        if ($selectedLandmark !== '' && $extraLandmarkInfo === null) {
+            $b->landmark($selectedLandmark);
+        }
         if ($request->boolean('with_price') || $request->input('has_price') === '1') {
             $b->onlyWithPrice();
-        }
-        foreach ((array) $request->input('facilities', []) as $f) {
-            $b->facility('fac-' . \Illuminate\Support\Str::slug($f));
         }
 
         // Retrieve up to 400 hotels (entire Medan database of 312 hotels)
@@ -121,9 +198,47 @@ class SearchController extends Controller
             ];
         }, $rows);
 
+        $landmarkInfo = $extraLandmarkInfo;
+        if ($landmarkInfo === null && $selectedLandmark !== '') {
+            foreach (FusekiClient::LANDMARKS as $lmItem) {
+                if (str_contains(strtolower($lmItem['name']), strtolower($selectedLandmark)) || str_contains(strtolower($selectedLandmark), strtolower($lmItem['name']))) {
+                    $landmarkInfo = $lmItem;
+                    break;
+                }
+            }
+        }
+
+        if ($landmarkInfo !== null && isset($landmarkInfo['lat'], $landmarkInfo['lon'])) {
+            $lmLat = (float) $landmarkInfo['lat'];
+            $lmLon = (float) $landmarkInfo['lon'];
+            foreach ($hotels as &$h) {
+                if (! empty($h['latitude']) && ! empty($h['longitude'])) {
+                    $d = $this->haversineKm($lmLat, $lmLon, (float) $h['latitude'], (float) $h['longitude']);
+                    $h['landmark_distance_km'] = $d;
+                    if ($h['jarak_km'] === null) {
+                        $h['jarak_km'] = $d;
+                        $h['jarak'] = $d < 1
+                            ? round($d * 1000) . ' m'
+                            : number_format($d, 1, ',', '.') . ' km';
+                    }
+                } else {
+                    $h['landmark_distance_km'] = null;
+                }
+            }
+            unset($h);
+        }
+
         // Algoritma Rekomendasi Pintar Roomify:
-        // 1. Jika koordinat lokasi user terdeteksi (atau sort 'terdekat' / relevansi), urutkan hotel terdekat dari user
-        if ($userLat && $userLng && ($sort === 'terdekat' || $sort === 'relevansi' || empty($request->input('sort')))) {
+        if ($landmarkInfo !== null && ($sort === 'relevansi' || $sort === 'terdekat' || empty($request->input('sort')))) {
+            usort($hotels, function ($a, $b) {
+                $da = $a['landmark_distance_km'] ?? $a['jarak_km'] ?? INF;
+                $db = $b['landmark_distance_km'] ?? $b['jarak_km'] ?? INF;
+                return $da <=> $db;
+            });
+            if ($extraLandmarkInfo !== null && count($hotels) > 40) {
+                $hotels = array_slice($hotels, 0, 40);
+            }
+        } elseif ($userLat && $userLng && ($sort === 'terdekat' || $sort === 'relevansi' || empty($request->input('sort')))) {
             usort($hotels, function ($a, $b) {
                 if ($a['jarak_km'] === null) return 1;
                 if ($b['jarak_km'] === null) return -1;
@@ -135,23 +250,33 @@ class SearchController extends Controller
                 if ($b['jarak_km'] === null) return -1;
                 return $a['jarak_km'] <=> $b['jarak_km'];
             });
-        } elseif (empty($q) && ! $request->filled('landmark') && ! $request->filled('star') && ! $request->filled('max_price') && ! $request->filled('price_max') && (! $request->filled('sort') || $sort === 'relevansi')) {
-            // 2. Pas tidak ada filter pencarian dan belum ada lokasi GPS: acak (shuffle) agar tampilan segar dan dinamis
+        } elseif (empty($q) && $selectedLandmark === '' && ! $request->filled('star') && ! $request->filled('max_price') && ! $request->filled('price_max') && (! $request->filled('sort') || $sort === 'relevansi')) {
+            // Pas tidak ada filter pencarian dan belum ada lokasi GPS: acak (shuffle) agar tampilan segar dan dinamis
             shuffle($hotels);
         }
 
-        $selectedLandmark = (string) $request->input('landmark', '');
-        $landmarkInfo = null;
-        if ($selectedLandmark) {
-            foreach (FusekiClient::LANDMARKS as $lmItem) {
-                if (str_contains(strtolower($lmItem['name']), strtolower($selectedLandmark)) || str_contains(strtolower($selectedLandmark), strtolower($lmItem['name']))) {
-                    $landmarkInfo = $lmItem;
-                    break;
-                }
-            }
+        $emptySuggestions = [];
+        if (empty($hotels) && $q !== '') {
+            /** @var FuzzyMatcher $matcher */
+            $matcher = app(FuzzyMatcher::class);
+            $emptySuggestions = $matcher->match($q, null, 5);
         }
 
-        return view('search.index', compact('hotels', 'landmarks', 'q', 'query', 'selectedLandmark', 'landmarkInfo', 'userLat', 'userLng', 'sort'));
+        return view('search.index', compact(
+            'hotels',
+            'landmarks',
+            'q',
+            'query',
+            'selectedLandmark',
+            'landmarkInfo',
+            'userLat',
+            'userLng',
+            'sort',
+            'resolved',
+            'detectedLandmark',
+            'rawMode',
+            'emptySuggestions'
+        ));
     }
 
     protected function extractTermsAndFilters(string $q): array

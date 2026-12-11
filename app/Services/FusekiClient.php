@@ -313,6 +313,12 @@ class FusekiClient
                     ($h['description'] ?? '')
                 );
                 foreach ($terms as $t) {
+                    if ($t === 'jalan' || $t === 'jl') {
+                        if (!str_contains($haystack, 'jalan') && !preg_match('/\bjl\.?\s/i', $haystack)) {
+                            return false;
+                        }
+                        continue;
+                    }
                     if (!str_contains($haystack, $t)) {
                         // try without dot (e.g. hm vs h.m)
                         $tNoDot = str_replace('.', '', $t);
