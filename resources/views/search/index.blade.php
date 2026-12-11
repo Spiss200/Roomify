@@ -827,6 +827,41 @@
                         @endfor
                     </div>
 
+                    @if(($explainMode ?? false) && !empty($hotels))
+                        <section aria-label="Rincian skor peringkat" class="mb-5 p-4 rounded-2xl bg-slate-900 text-slate-100 border border-slate-700 text-xs font-mono overflow-x-auto">
+                            <div class="font-semibold text-emerald-300 mb-2">Mode Penjelasan Peringkat (?explain=1)</div>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-slate-700 text-slate-400">
+                                        <th class="py-1 pr-3">Hotel</th>
+                                        <th class="py-1 pr-3">Total</th>
+                                        <th class="py-1 pr-3">Exact</th>
+                                        <th class="py-1 pr-3">Prefix</th>
+                                        <th class="py-1 pr-3">Fuzzy</th>
+                                        <th class="py-1 pr-3">Entity</th>
+                                        <th class="py-1 pr-3">Rating</th>
+                                        <th class="py-1">DistInv</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach(array_slice($hotels, 0, 10) as $expHotel)
+                                        @php $ex = $expHotel['rank_explain'] ?? []; @endphp
+                                        <tr class="border-b border-slate-800/70">
+                                            <td class="py-1 pr-3 font-sans font-medium text-white">{{ $expHotel['nama'] }}</td>
+                                            <td class="py-1 pr-3 text-emerald-300 font-bold">{{ $ex['total'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['exact'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['prefix'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['fuzzy'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['entity_match'] ?? 0 }}</td>
+                                            <td class="py-1 pr-3">{{ $ex['rating_normal'] ?? 0 }}</td>
+                                            <td class="py-1">{{ $ex['distance_inverse'] ?? 0 }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </section>
+                    @endif
+
                     <!-- Results Grid -->
                     <div id="hotel-results-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                         @forelse ($hotels ?? [] as $item)

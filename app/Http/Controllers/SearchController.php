@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\FusekiClient;
 use App\Services\Search\EntityResolver;
 use App\Services\Search\FuzzyMatcher;
+use App\Services\Search\SearchRanker;
 use App\Services\SparqlBuilder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -228,15 +229,27 @@ class SearchController extends Controller
             unset($h);
         }
 
+        $explainMode = app()->environment('local', 'testing') && $request->boolean('explain');
+
         // Algoritma Rekomendasi Pintar Roomify:
-        if ($landmarkInfo !== null && ($sort === 'relevansi' || $sort === 'terdekat' || empty($request->input('sort')))) {
-            usort($hotels, function ($a, $b) {
-                $da = $a['landmark_distance_km'] ?? $a['jarak_km'] ?? INF;
-                $db = $b['landmark_distance_km'] ?? $b['jarak_km'] ?? INF;
-                return $da <=> $db;
-            });
-            if ($extraLandmarkInfo !== null && count($hotels) > 40) {
-                $hotels = array_slice($hotels, 0, 40);
+        if (! empty($hotels) && ($q !== '' || $landmarkInfo !== null || ! empty($facilitySlugs) || $explainMode)) {
+            /** @var SearchRanker $ranker */
+            $ranker = app(SearchRanker::class);
+            if ($sort === 'relevansi' || empty($request->input('sort'))) {
+                $hotels = $ranker->rank($hotels, $resolved, $q, $explainMode);
+                if ($extraLandmarkInfo !== null && count($hotels) > 40) {
+                    $hotels = array_slice($hotels, 0, 40);
+                }
+            } elseif ($explainMode) {
+                $ranked = $ranker->rank($hotels, $resolved, $q, true);
+                $explainById = [];
+                foreach ($ranked as $rh) {
+                    $explainById[$rh['id']] = $rh['rank_explain'] ?? null;
+                }
+                foreach ($hotels as &$h) {
+                    $h['rank_explain'] = $explainById[$h['id']] ?? null;
+                }
+                unset($h);
             }
         } elseif ($userLat && $userLng && ($sort === 'terdekat' || $sort === 'relevansi' || empty($request->input('sort')))) {
             usort($hotels, function ($a, $b) {
@@ -275,7 +288,8 @@ class SearchController extends Controller
             'resolved',
             'detectedLandmark',
             'rawMode',
-            'emptySuggestions'
+            'emptySuggestions',
+            'explainMode'
         ));
     }
 
